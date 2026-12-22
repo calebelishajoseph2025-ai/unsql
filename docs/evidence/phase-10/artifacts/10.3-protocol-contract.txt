@@ -1,0 +1,48 @@
+=== PYTEST test_ui_protocol_schema ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 23 items
+
+tests/unit/test_ui_protocol_schema.py::test_client_hello_frame_roundtrip PASSED [  4%]
+tests/unit/test_ui_protocol_schema.py::test_submit_request_frame_roundtrip PASSED [  8%]
+tests/unit/test_ui_protocol_schema.py::test_approval_response_frame_roundtrip PASSED [ 13%]
+tests/unit/test_ui_protocol_schema.py::test_clarification_response_frame_roundtrip PASSED [ 17%]
+tests/unit/test_ui_protocol_schema.py::test_cancel_frame_roundtrip PASSED [ 21%]
+tests/unit/test_ui_protocol_schema.py::test_command_frame_roundtrip PASSED [ 26%]
+tests/unit/test_ui_protocol_schema.py::test_switch_model_frame_roundtrip PASSED [ 30%]
+tests/unit/test_ui_protocol_schema.py::test_switch_connection_frame_roundtrip PASSED [ 34%]
+tests/unit/test_ui_protocol_schema.py::test_core_hello_ack_frame_roundtrip PASSED [ 39%]
+tests/unit/test_ui_protocol_schema.py::test_event_frame_roundtrip PASSED [ 43%]
+tests/unit/test_ui_protocol_schema.py::test_approval_request_frame_roundtrip PASSED [ 47%]
+tests/unit/test_ui_protocol_schema.py::test_clarification_request_frame_roundtrip PASSED [ 52%]
+tests/unit/test_ui_protocol_schema.py::test_status_frame_roundtrip PASSED [ 56%]
+tests/unit/test_ui_protocol_schema.py::test_error_frame_roundtrip PASSED [ 60%]
+tests/unit/test_ui_protocol_schema.py::test_frame_size_limit_exceeded PASSED [ 65%]
+tests/unit/test_ui_protocol_schema.py::test_malformed_json_fails_closed PASSED [ 69%]
+tests/unit/test_ui_protocol_schema.py::test_invalid_utf8_fails_closed PASSED [ 73%]
+tests/unit/test_ui_protocol_schema.py::test_empty_line_fails_closed PASSED [ 78%]
+tests/unit/test_ui_protocol_schema.py::test_non_object_json_fails_closed PASSED [ 82%]
+tests/unit/test_ui_protocol_schema.py::test_unsupported_version_fails_closed PASSED [ 86%]
+tests/unit/test_ui_protocol_schema.py::test_unknown_discriminant_type_fails_closed PASSED [ 91%]
+tests/unit/test_ui_protocol_schema.py::test_extra_fields_forbidden PASSED [ 95%]
+tests/unit/test_ui_protocol_schema.py::test_missing_required_fields_forbidden PASSED [100%]
+
+============================= 23 passed in 0.43s ==============================
+
+=== RUFF CHECK ===
+All checks passed!
+
+=== RUFF FORMAT ===
+452 files already formatted
+
+=== MYPY ===
+Success: no issues found in 228 source files
+
+=== CHECK_DOCS ===
+check_docs: OK (145 decisions, 25 phases, 208 packets)
+

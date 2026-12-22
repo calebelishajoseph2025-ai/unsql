@@ -1,0 +1,104 @@
+{
+  "canonical_prompt": "Compute department hierarchy depths using recursive subquery factoring over departments, and rank customers by gross spend using DENSE_RANK() window functions.",
+  "case_id": "BM-047",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Recursive hierarchy depth reaches 0, 1, 2 and customers are ranked"
+    ],
+    "expected_reads": [
+      "departments",
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_programmable_window_recursive_cte",
+    "required_step_kinds": [
+      "programmable",
+      "verification"
+    ],
+    "required_tables": [
+      "departments",
+      "customers",
+      "orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "programmable_window_recursive_cte",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Run recursive subquery factoring over departments hierarchy.",
+      "expected_risk": "safe",
+      "kind": "programmable",
+      "read_tables": [
+        "departments"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "WITH r (dept_id, dept_name, parent_dept_id, depth) AS (  SELECT dept_id, dept_name, parent_dept_id, 0 AS depth   FROM departments WHERE parent_dept_id IS NULL   UNION ALL   SELECT d.dept_id, d.dept_name, d.parent_dept_id, r.depth + 1   FROM departments d JOIN r ON d.parent_dept_id = r.dept_id) SELECT dept_id, dept_name, depth FROM r ORDER BY depth, dept_id",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_recursive_cte_window_analytics",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_recursive_cte_window_analytics"
+      ],
+      "description": "Compute customer rank via window functions.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS gross_cents, RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS rnk, DENSE_RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS dense_rnk FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.full_name ORDER BY gross_cents DESC, c.customer_id ASC",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_customer_window_rank",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "cte",
+    "window_functions"
+  ],
+  "title": "Oracle Recursive Subquery Factoring & Window Analytics: Department Rollup",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Compute dept hierarchy depths using recursive subquery factoring over depts, and rank custs by gross spend using DENSE_RANK() window functions. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 471,
+      "semantic_equivalence_hash": "40230e7f748756cba58211bed03fe783adf173fd5b5222c062aa60b7e81c8bf6",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). uh basically, Compute department hierarchy depths using reucrsive subquery factorign over departments, u know,, and rank customers by gross spend using DENSE_RANK() window functions.",
+      "seed": 472,
+      "semantic_equivalence_hash": "40230e7f748756cba58211bed03fe783adf173fd5b5222c062aa60b7e81c8bf6",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

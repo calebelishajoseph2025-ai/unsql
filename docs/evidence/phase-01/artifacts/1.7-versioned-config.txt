@@ -1,0 +1,27 @@
+=== RUN: uv run pytest tests/unit/test_config.py -v ===
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 10 items
+
+tests/unit/test_config.py::test_default_config_loading PASSED            [ 10%]
+tests/unit/test_config.py::test_user_config_layering PASSED              [ 20%]
+tests/unit/test_config.py::test_project_config_trust_lifecycle PASSED    [ 30%]
+tests/unit/test_config.py::test_env_var_overlay PASSED                   [ 40%]
+tests/unit/test_config.py::test_explicit_overrides_have_highest_precedence PASSED [ 50%]
+tests/unit/test_config.py::test_secret_reference_resolution PASSED       [ 60%]
+tests/unit/test_config.py::test_plaintext_secret_rejection PASSED        [ 70%]
+tests/unit/test_config.py::test_credential_shaped_value_rejection PASSED [ 80%]
+tests/unit/test_config.py::test_migration_harness_happy_path PASSED      [ 90%]
+tests/unit/test_config.py::test_migration_harness_failure_preserves_original PASSED [100%]
+
+============================= 10 passed in 0.62s ==============================
+
+=== RUN: uv run ruff check src/unsql/config tests/unit/test_config.py ===
+All checks passed!
+
+=== RUN: uv run --all-extras mypy src/unsql/config tests/unit/test_config.py ===
+Success: no issues found in 4 source files

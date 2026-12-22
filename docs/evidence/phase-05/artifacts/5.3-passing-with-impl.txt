@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/unit/test_single_step_planner.py::test_plan_proposal_from_model PASSED [ 16%]
+tests/unit/test_single_step_planner.py::test_plan_proposal_bounded_format_repair PASSED [ 33%]
+tests/unit/test_single_step_planner.py::test_plan_proposal_format_repair_exhausted PASSED [ 50%]
+tests/unit/test_single_step_planner.py::test_plan_proposal_untrusted_prompt_wrapping PASSED [ 66%]
+tests/unit/test_single_step_planner.py::test_plan_proposal_rejects_hallucinated_target PASSED [ 83%]
+tests/unit/test_single_step_planner.py::test_plan_proposal_deterministic_for_raw_sql PASSED [100%]
+
+============================== 6 passed in 0.64s ==============================

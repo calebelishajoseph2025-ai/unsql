@@ -1,0 +1,509 @@
+{
+  "$defs": {
+    "ApprovalRequestFrame": {
+      "additionalProperties": false,
+      "description": "Core issuance of an approval challenge with single-use challenge_id.",
+      "properties": {
+        "challenge_id": {
+          "title": "Challenge Id",
+          "type": "string"
+        },
+        "expected_confirmation_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Confirmation Text"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "masked_parameters": {
+          "additionalProperties": true,
+          "title": "Masked Parameters",
+          "type": "object"
+        },
+        "requires_typed_confirmation": {
+          "default": false,
+          "title": "Requires Typed Confirmation",
+          "type": "boolean"
+        },
+        "risk_class": {
+          "title": "Risk Class",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "statement_fingerprint": {
+          "title": "Statement Fingerprint",
+          "type": "string"
+        },
+        "statement_sql": {
+          "title": "Statement Sql",
+          "type": "string"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "turn_id": {
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "approval_request",
+          "default": "approval_request",
+          "title": "Type",
+          "type": "string"
+        },
+        "undo_available": {
+          "title": "Undo Available",
+          "type": "boolean"
+        },
+        "undo_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Undo Reason"
+        },
+        "verification_plan": {
+          "title": "Verification Plan",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "challenge_id",
+        "turn_id",
+        "step_id",
+        "statement_fingerprint",
+        "statement_sql",
+        "risk_class",
+        "targets",
+        "masked_parameters",
+        "undo_available",
+        "verification_plan"
+      ],
+      "title": "ApprovalRequestFrame",
+      "type": "object"
+    },
+    "ClarificationQuestion": {
+      "additionalProperties": false,
+      "description": "One required selection with an optional operator-supplied answer.",
+      "properties": {
+        "custom_allowed": {
+          "default": true,
+          "title": "Custom Allowed",
+          "type": "boolean"
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "object"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "title",
+        "options"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    },
+    "ClarificationRequestFrame": {
+      "additionalProperties": false,
+      "description": "Core issuance of a clarifying question.",
+      "properties": {
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "input_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "positive_number"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Type"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "question_text": {
+          "title": "Question Text",
+          "type": "string"
+        },
+        "questions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ClarificationQuestion"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Questions"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "turn_id": {
+          "title": "Turn Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "clarification_request",
+          "default": "clarification_request",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "question_id",
+        "turn_id",
+        "question_text"
+      ],
+      "title": "ClarificationRequestFrame",
+      "type": "object"
+    },
+    "CoreHelloAckFrame": {
+      "additionalProperties": false,
+      "description": "Core acknowledgment of handshake.",
+      "properties": {
+        "access_level": {
+          "title": "Access Level",
+          "type": "string"
+        },
+        "connection_id": {
+          "title": "Connection Id",
+          "type": "string"
+        },
+        "database_name": {
+          "title": "Database Name",
+          "type": "string"
+        },
+        "database_user": {
+          "default": "",
+          "title": "Database User",
+          "type": "string"
+        },
+        "engine": {
+          "default": "",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "default": "",
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "server_version": {
+          "title": "Server Version",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "hello_ack",
+          "default": "hello_ack",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "server_version",
+        "session_id",
+        "connection_id",
+        "database_name",
+        "mode",
+        "access_level"
+      ],
+      "title": "CoreHelloAckFrame",
+      "type": "object"
+    },
+    "ErrorFrame": {
+      "additionalProperties": false,
+      "description": "Core notification of an error.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "recoverable": {
+          "default": false,
+          "title": "Recoverable",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "code",
+        "message"
+      ],
+      "title": "ErrorFrame",
+      "type": "object"
+    },
+    "EventFrame": {
+      "additionalProperties": false,
+      "description": "Core notification of a redacted runtime event.",
+      "properties": {
+        "event_type": {
+          "title": "Event Type",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "event",
+          "default": "event",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "event_type",
+        "payload"
+      ],
+      "title": "EventFrame",
+      "type": "object"
+    },
+    "StatusFrame": {
+      "additionalProperties": false,
+      "description": "Core state synchronization notification.",
+      "properties": {
+        "access_level": {
+          "title": "Access Level",
+          "type": "string"
+        },
+        "active_model": {
+          "title": "Active Model",
+          "type": "string"
+        },
+        "active_turn_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Active Turn Id"
+        },
+        "connection_id": {
+          "title": "Connection Id",
+          "type": "string"
+        },
+        "database_name": {
+          "title": "Database Name",
+          "type": "string"
+        },
+        "database_user": {
+          "default": "",
+          "title": "Database User",
+          "type": "string"
+        },
+        "engine": {
+          "default": "",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "default": "",
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "step_summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Summary"
+        },
+        "type": {
+          "const": "status",
+          "default": "status",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "mode",
+        "access_level",
+        "connection_id",
+        "database_name",
+        "active_model"
+      ],
+      "title": "StatusFrame",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "approval_request": "#/$defs/ApprovalRequestFrame",
+      "clarification_request": "#/$defs/ClarificationRequestFrame",
+      "error": "#/$defs/ErrorFrame",
+      "event": "#/$defs/EventFrame",
+      "hello_ack": "#/$defs/CoreHelloAckFrame",
+      "status": "#/$defs/StatusFrame"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/CoreHelloAckFrame"
+    },
+    {
+      "$ref": "#/$defs/EventFrame"
+    },
+    {
+      "$ref": "#/$defs/ApprovalRequestFrame"
+    },
+    {
+      "$ref": "#/$defs/ClarificationRequestFrame"
+    },
+    {
+      "$ref": "#/$defs/StatusFrame"
+    },
+    {
+      "$ref": "#/$defs/ErrorFrame"
+    }
+  ]
+}

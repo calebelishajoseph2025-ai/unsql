@@ -1,0 +1,16 @@
+{
+  "case_id": "SL-1",
+  "engine": "sqlite",
+  "sqlite_version": "3.53.1",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "consecutive_passes": 3,
+  "verified_at": "2026-11-17T10:50:46.836924",
+  "evidence": {
+    "has_recursive": true,
+    "has_loop_guard": true,
+    "has_concat": true,
+    "returned_rows_count": 50,
+    "emp1_found": true,
+    "turn_outcome": "Success"
+  }
+}

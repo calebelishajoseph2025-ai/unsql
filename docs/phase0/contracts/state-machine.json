@@ -1,0 +1,61 @@
+{
+  "turn_machine": {
+    "initial_state": "RECEIVED",
+    "terminal_states": [
+      "TURN_SUCCEEDED",
+      "TURN_PARTIAL",
+      "TURN_FAILED",
+      "CANCELLED",
+      "OUTCOME_UNKNOWN"
+    ],
+    "transitions": {
+      "RECEIVED": ["ROUTED", "TURN_FAILED", "CANCELLED"],
+      "ROUTED": ["GROUNDED", "TURN_SUCCEEDED", "TURN_FAILED", "CANCELLED"],
+      "GROUNDED": ["PLANNED", "TURN_FAILED", "CANCELLED"],
+      "PLANNED": ["PLAN_VALIDATED", "TURN_FAILED", "CANCELLED"],
+      "PLAN_VALIDATED": ["STEPS_IN_PROGRESS", "TURN_FAILED", "CANCELLED"],
+      "STEPS_IN_PROGRESS": [
+        "TURN_SUCCEEDED",
+        "TURN_PARTIAL",
+        "TURN_FAILED",
+        "CANCELLED",
+        "OUTCOME_UNKNOWN"
+      ]
+    }
+  },
+  "step_machine": {
+    "initial_state": "STEP_READY",
+    "terminal_states": [
+      "STEP_SUCCEEDED",
+      "STEP_FAILED",
+      "CANCELLED",
+      "OUTCOME_UNKNOWN"
+    ],
+    "transitions": {
+      "STEP_READY": ["SQL_PROPOSED", "CANCELLED", "STEP_FAILED"],
+      "SQL_PROPOSED": ["SQL_ANALYZED", "STEP_FAILED", "CANCELLED"],
+      "SQL_ANALYZED": ["POLICY_DECIDED", "STEP_FAILED", "CANCELLED"],
+      "POLICY_DECIDED": [
+        "AWAITING_APPROVAL",
+        "EXECUTING",
+        "STEP_FAILED",
+        "CANCELLED"
+      ],
+      "AWAITING_APPROVAL": ["EXECUTING", "STEP_FAILED", "CANCELLED"],
+      "EXECUTING": [
+        "VERIFYING",
+        "STEP_FAILED",
+        "CANCELLED",
+        "OUTCOME_UNKNOWN"
+      ],
+      "VERIFYING": [
+        "STEP_SUCCEEDED",
+        "REPAIRING",
+        "STEP_FAILED",
+        "CANCELLED",
+        "OUTCOME_UNKNOWN"
+      ],
+      "REPAIRING": ["SQL_PROPOSED", "STEP_FAILED", "CANCELLED"]
+    }
+  }
+}

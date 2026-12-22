@@ -1,0 +1,23 @@
+=== UNSQL Phase 10 Packet 10.4: Approval Modal and Safety UX Verification ===
+Date: 2026-11-08
+Command: uv run pytest tests/unit/test_tui_approval_modal.py -v
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collected 6 items
+
+tests/unit/test_tui_approval_modal.py::test_approval_modal_initial_focus_is_strictly_on_deny[asyncio] PASSED [ 16%]
+tests/unit/test_tui_approval_modal.py::test_approval_modal_deny_button_returns_denied[asyncio] PASSED [ 33%]
+tests/unit/test_tui_approval_modal.py::test_approval_modal_escape_key_denies[asyncio] PASSED [ 50%]
+tests/unit/test_tui_approval_modal.py::test_approval_modal_context_rendering[asyncio] PASSED [ 66%]
+tests/unit/test_tui_approval_modal.py::test_destructive_action_requires_typed_confirmation[asyncio] PASSED [ 83%]
+tests/unit/test_tui_approval_modal.py::test_bare_enter_in_input_does_not_approve_destructive_action[asyncio] PASSED [100%]
+
+============================== 6 passed in 2.10s ==============================
+
+Screenshots generated:
+- docs/evidence/phase-10/artifacts/10.4-modal-deny-focused.svg
+- docs/evidence/phase-10/artifacts/10.4-modal-destructive-confirmed.svg

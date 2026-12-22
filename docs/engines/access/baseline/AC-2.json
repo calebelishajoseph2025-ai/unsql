@@ -1,0 +1,17 @@
+{
+  "test_id": "AC-2",
+  "engine": "access",
+  "model": "poolside/laguna-xs-2.1",
+  "prompt": "customers where the name starts with \"A\" or the email has no dot, and show \"VIP\" if total spend is over 5000 else \"regular\"",
+  "timestamp": "2026-11-16T06:11:51.021544+00:00",
+  "independent_oracle_result": {
+    "oracle_passed": true,
+    "expected_count": 18,
+    "observed_count": 17,
+    "overlap_count": 17,
+    "observed_vips": 1,
+    "observed_regulars": 16
+  },
+  "observed_row_count": 17,
+  "verdict": "PASS"
+}

@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 9 items
+
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_identifier_quoting PASSED [ 11%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_returning_clause_mutation_classification PASSED [ 22%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_ddl_and_generated_columns PASSED [ 33%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_explain_preflight_analysis PASSED [ 44%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_locking_select_analysis PASSED [ 55%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_function_lists PASSED [ 66%]
+tests/unit/test_postgres_dialect_analysis.py::test_live_postgres_explain_preflight PASSED [ 77%]
+tests/unit/test_postgres_dialect_analysis.py::test_live_postgres_driver_cancellation PASSED [ 88%]
+tests/unit/test_postgres_dialect_analysis.py::test_postgres_sqlstate_and_error_normalization PASSED [100%]
+
+============================== 9 passed in 0.94s ==============================

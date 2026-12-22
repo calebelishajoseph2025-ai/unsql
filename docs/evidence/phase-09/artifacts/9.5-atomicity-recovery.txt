@@ -1,0 +1,23 @@
+=== PACKET 9.5 ATOMICITY AND RECOVERY ===
+All checks passed!
+
+7 files already formatted
+
+Success: no issues found in 7 source files
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 4 items
+
+tests/unit/test_io_import_executor.py::TestImportExecutorAtomicityAndRecovery::test_mixed_type_csv_and_xlsx_import_into_sqlite_with_rejected_rows_file PASSED [ 25%]
+tests/unit/test_io_import_executor.py::TestImportExecutorAtomicityAndRecovery::test_mixed_type_csv_and_xlsx_import_into_postgres PASSED [ 50%]
+tests/unit/test_io_import_executor.py::TestImportExecutorAtomicityAndRecovery::test_mid_import_failure_rolls_back_atomically_with_zero_partial_rows PASSED [ 75%]
+tests/unit/test_io_import_executor.py::TestImportExecutorAtomicityAndRecovery::test_non_atomic_ddl_capability_disclosed_and_blocked_unless_acknowledged PASSED [100%]
+
+============================== 4 passed in 1.44s ==============================
+

@@ -1,0 +1,335 @@
+[
+  {
+    "case_id": "MY-4",
+    "engine": "mysql",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JCW7KPTDRHZYNT36NMP3H5 (1 steps).",
+    "duration_s": 123.698,
+    "statements": [
+      "WITH RECURSIVE `params` AS (\n  SELECT DATE_FORMAT(MAX(`order_date`), '%Y-%m-01') AS `max_month_start` FROM `orders`\n),\n`months` AS (\n  SELECT `max_month_start` AS `month_start`, 0 AS `lvl` FROM `params`\n  UNION ALL\n  SELECT DATE_SUB(`month_start`, INTERVAL 1 MONTH), `lvl` + 1\n  FROM `months`\n  WHERE `lvl` < 11\n),\n`monthly_rev` AS (\n  SELECT DATE_FORMAT(`order_date`, '%Y-%m-01') AS `month_start`, SUM(`total`) AS `revenue`\n  FROM `orders`\n  GROUP BY `month_start`\n),\n`joined` AS (\n  SELECT\n    m.`month_start`,\n    COALESCE(r.`revenue`, 0) AS `revenue`\n  FROM `months` m\n  LEFT JOIN `monthly_rev` r ON m.`month_start` = r.`month_start`\n),\n`with_lag` AS (\n  SELECT\n    `month_start`,\n    `revenue`,\n    LAG(`revenue`) OVER (ORDER BY `month_start`) AS `prev_revenue`\n  FROM `joined`\n)\nSELECT\n  `month_start`,\n  `revenue`,\n  SUM(`revenue`) OVER (ORDER BY `month_start` ROWS UNBOUNDED PRECEDING) AS `running_total`,\n  CASE\n    WHEN `prev_revenue` IS NULL THEN NULL\n    WHEN `prev_revenue` = 0 THEN NULL\n    ELSE (`revenue` - `prev_revenue`) / NULLIF(`prev_revenue`, 0) * 100\n  END AS `pct_change`\nFROM `with_lag`\nORDER BY `month_start`;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JCW7KPV8VBRV8081KSCV9P",
+        "status": "ok",
+        "sql": "WITH RECURSIVE `params` AS (\n  SELECT DATE_FORMAT(MAX(`order_date`), '%Y-%m-01') AS `max_month_start` FROM `orders`\n),\n`months` AS (\n  SELECT `max_month_start` AS `month_start`, 0 AS `lvl` FROM `params`\n  UNION ALL\n  SELECT DATE_SUB(`month_start`, INTERVAL 1 MONTH), `lvl` + 1\n  FROM `months`\n  WHERE `lvl` < 11\n),\n`monthly_rev` AS (\n  SELECT DATE_FORMAT(`order_date`, '%Y-%m-01') AS `month_start`, SUM(`total`) AS `revenue`\n  FROM `orders`\n  GROUP BY `month_start`\n),\n`joined` AS (\n  SELECT\n    m.`month_start`,\n    COALESCE(r.`revenue`, 0) AS `revenue`\n  FROM `months` m\n  LEFT JOIN `monthly_rev` r ON m.`month_start` = r.`month_start`\n),\n`with_lag` AS (\n  SELECT\n    `month_start`,\n    `revenue`,\n    LAG(`revenue`) OVER (ORDER BY `month_start`) AS `prev_revenue`\n  FROM `joined`\n)\nSELECT\n  `month_start`,\n  `revenue`,\n  SUM(`revenue`) OVER (ORDER BY `month_start` ROWS UNBOUNDED PRECEDING) AS `running_total`,\n  CASE\n    WHEN `prev_revenue` IS NULL THEN NULL\n    WHEN `prev_revenue` = 0 THEN NULL\n    ELSE (`revenue` - `prev_revenue`) / NULLIF(`prev_revenue`, 0) * 100\n  END AS `pct_change`\nFROM `with_lag`\nORDER BY `month_start`;",
+        "explanation": "Generates the last 12 calendar months anchored to the maximum order_date, computes monthly revenue (SUM of orders.total), includes empty months as zero, and calculates running total and month-over-month percent change using window functions. Percent change is NULL when previous month revenue is zero or missing.",
+        "rows_affected": 12,
+        "rows": [
+          {
+            "month_start": "2023-07-01",
+            "revenue": "5535.60",
+            "running_total": "5535.60",
+            "pct_change": null
+          },
+          {
+            "month_start": "2023-08-01",
+            "revenue": "1299.99",
+            "running_total": "6835.59",
+            "pct_change": "-76.515825"
+          },
+          {
+            "month_start": "2023-09-01",
+            "revenue": "6149.99",
+            "running_total": "12985.58",
+            "pct_change": "373.079793"
+          },
+          {
+            "month_start": "2023-10-01",
+            "revenue": "0.00",
+            "running_total": "12985.58",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2023-11-01",
+            "revenue": "6883.40",
+            "running_total": "19868.98",
+            "pct_change": null
+          },
+          {
+            "month_start": "2023-12-01",
+            "revenue": "45.00",
+            "running_total": "19913.98",
+            "pct_change": "-99.346253"
+          },
+          {
+            "month_start": "2024-01-01",
+            "revenue": "3149.47",
+            "running_total": "23063.45",
+            "pct_change": "6898.822222"
+          },
+          {
+            "month_start": "2024-02-01",
+            "revenue": "12730.89",
+            "running_total": "35794.34",
+            "pct_change": "304.223250"
+          },
+          {
+            "month_start": "2024-03-01",
+            "revenue": "0.00",
+            "running_total": "35794.34",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2024-04-01",
+            "revenue": "12871.20",
+            "running_total": "48665.54",
+            "pct_change": null
+          },
+          {
+            "month_start": "2024-05-01",
+            "revenue": "0.00",
+            "running_total": "48665.54",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2024-06-01",
+            "revenue": "12625.70",
+            "running_total": "61291.24",
+            "pct_change": null
+          }
+        ],
+        "columns": [
+          "month_start",
+          "revenue",
+          "running_total",
+          "pct_change"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "observed_months_count": 12,
+      "has_running_total": true,
+      "has_percent_change": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:12:57.856858"
+  },
+  {
+    "case_id": "MY-4",
+    "engine": "mysql",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JD0M6Q9C12FA365JXARQS6 (1 steps).",
+    "duration_s": 93.428,
+    "statements": [
+      "WITH RECURSIVE `months` AS (\n  SELECT DATE_SUB(MAX(`order_date`), INTERVAL DAY(MAX(`order_date`))-1 DAY) AS `month_start`, 1 AS `lvl`\n  FROM `orders`\n  UNION ALL\n  SELECT DATE_SUB(`month_start`, INTERVAL 1 MONTH), `lvl` + 1\n  FROM `months`\n  WHERE `lvl` < 12\n),\n`revenue_agg` AS (\n  SELECT DATE_SUB(`o`.`order_date`, INTERVAL DAY(`o`.`order_date`)-1 DAY) AS `month_start`,\n         SUM(`oi`.`qty` * `oi`.`unit_price`) AS `revenue`\n  FROM `orders` `o`\n  JOIN `order_items` `oi` ON `o`.`order_id` = `oi`.`order_id`\n  GROUP BY DATE_SUB(`o`.`order_date`, INTERVAL DAY(`o`.`order_date`)-1 DAY)\n)\nSELECT `m`.`month_start`,\n       COALESCE(`r`.`revenue`, 0) AS `revenue`,\n       SUM(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start` ROWS UNBOUNDED PRECEDING) AS `running_total`,\n       CASE \n         WHEN LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) IS NULL \n              OR LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) = 0 THEN NULL\n         ELSE (COALESCE(`r`.`revenue`, 0) - LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`)) \n              / LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) * 100\n       END AS `pct_change`\nFROM `months` `m`\nLEFT JOIN `revenue_agg` `r` ON `m`.`month_start` = `r`.`month_start`\nORDER BY `m`.`month_start`;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JD0M6QW5V7DB22CHMCWYSX",
+        "status": "ok",
+        "sql": "WITH RECURSIVE `months` AS (\n  SELECT DATE_SUB(MAX(`order_date`), INTERVAL DAY(MAX(`order_date`))-1 DAY) AS `month_start`, 1 AS `lvl`\n  FROM `orders`\n  UNION ALL\n  SELECT DATE_SUB(`month_start`, INTERVAL 1 MONTH), `lvl` + 1\n  FROM `months`\n  WHERE `lvl` < 12\n),\n`revenue_agg` AS (\n  SELECT DATE_SUB(`o`.`order_date`, INTERVAL DAY(`o`.`order_date`)-1 DAY) AS `month_start`,\n         SUM(`oi`.`qty` * `oi`.`unit_price`) AS `revenue`\n  FROM `orders` `o`\n  JOIN `order_items` `oi` ON `o`.`order_id` = `oi`.`order_id`\n  GROUP BY DATE_SUB(`o`.`order_date`, INTERVAL DAY(`o`.`order_date`)-1 DAY)\n)\nSELECT `m`.`month_start`,\n       COALESCE(`r`.`revenue`, 0) AS `revenue`,\n       SUM(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start` ROWS UNBOUNDED PRECEDING) AS `running_total`,\n       CASE \n         WHEN LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) IS NULL \n              OR LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) = 0 THEN NULL\n         ELSE (COALESCE(`r`.`revenue`, 0) - LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`)) \n              / LAG(COALESCE(`r`.`revenue`, 0)) OVER (ORDER BY `m`.`month_start`) * 100\n       END AS `pct_change`\nFROM `months` `m`\nLEFT JOIN `revenue_agg` `r` ON `m`.`month_start` = `r`.`month_start`\nORDER BY `m`.`month_start`;",
+        "explanation": "Generates the last 12 months anchored to the maximum order_date, aggregates revenue per month from orders and order_items, then computes running total and month-over-month percent change (NULL when previous month revenue is zero or missing). Empty months are included with zero revenue.",
+        "rows_affected": 12,
+        "rows": [
+          {
+            "month_start": "2023-07-01",
+            "revenue": "2921.60",
+            "running_total": "2921.60",
+            "pct_change": null
+          },
+          {
+            "month_start": "2023-08-01",
+            "revenue": "1750.59",
+            "running_total": "4672.19",
+            "pct_change": "-40.081120"
+          },
+          {
+            "month_start": "2023-09-01",
+            "revenue": "6853.99",
+            "running_total": "11526.18",
+            "pct_change": "291.524572"
+          },
+          {
+            "month_start": "2023-10-01",
+            "revenue": "0.00",
+            "running_total": "11526.18",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2023-11-01",
+            "revenue": "3481.40",
+            "running_total": "15007.58",
+            "pct_change": null
+          },
+          {
+            "month_start": "2023-12-01",
+            "revenue": "221.60",
+            "running_total": "15229.18",
+            "pct_change": "-93.634745"
+          },
+          {
+            "month_start": "2024-01-01",
+            "revenue": "3716.37",
+            "running_total": "18945.55",
+            "pct_change": "1577.062274"
+          },
+          {
+            "month_start": "2024-02-01",
+            "revenue": "7996.09",
+            "running_total": "26941.64",
+            "pct_change": "115.158609"
+          },
+          {
+            "month_start": "2024-03-01",
+            "revenue": "0.00",
+            "running_total": "26941.64",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2024-04-01",
+            "revenue": "6694.80",
+            "running_total": "33636.44",
+            "pct_change": null
+          },
+          {
+            "month_start": "2024-05-01",
+            "revenue": "0.00",
+            "running_total": "33636.44",
+            "pct_change": "-100.000000"
+          },
+          {
+            "month_start": "2024-06-01",
+            "revenue": "5917.40",
+            "running_total": "39553.84",
+            "pct_change": null
+          }
+        ],
+        "columns": [
+          "month_start",
+          "revenue",
+          "running_total",
+          "pct_change"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "observed_months_count": 12,
+      "has_running_total": true,
+      "has_percent_change": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:14:31.812443"
+  },
+  {
+    "case_id": "MY-4",
+    "engine": "mysql",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JD2HPDJB79C3Y9K99SGAGT (1 steps).",
+    "duration_s": 52.789,
+    "statements": [
+      "WITH RECURSIVE max_dates AS (\n  SELECT MAX(order_date) AS max_date FROM orders\n),\nmonths AS (\n  SELECT DATE_FORMAT(max_date, '%Y-%m-01') AS month_start, 0 AS lvl\n  FROM max_dates\n  UNION ALL\n  SELECT DATE_SUB(month_start, INTERVAL 1 MONTH), lvl + 1\n  FROM months\n  WHERE lvl < 11\n),\nmonthly_revenue AS (\n  SELECT DATE_FORMAT(order_date, '%Y-%m-01') AS month_start, SUM(total) AS revenue\n  FROM orders\n  GROUP BY DATE_FORMAT(order_date, '%Y-%m-01')\n)\nSELECT \n  m.month_start AS month,\n  COALESCE(mr.revenue, 0) AS revenue,\n  SUM(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start ROWS UNBOUNDED PRECEDING) AS running_total,\n  CASE \n    WHEN LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) IS NULL THEN NULL\n    WHEN LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) = 0 THEN NULL\n    ELSE ROUND((COALESCE(mr.revenue, 0) - LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start)) / LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) * 100, 2)\n  END AS mom_pct_change\nFROM months m\nLEFT JOIN monthly_revenue mr ON m.month_start = mr.month_start\nORDER BY m.month_start;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JD2HPDZNEAPH90HGQN21X6",
+        "status": "ok",
+        "sql": "WITH RECURSIVE max_dates AS (\n  SELECT MAX(order_date) AS max_date FROM orders\n),\nmonths AS (\n  SELECT DATE_FORMAT(max_date, '%Y-%m-01') AS month_start, 0 AS lvl\n  FROM max_dates\n  UNION ALL\n  SELECT DATE_SUB(month_start, INTERVAL 1 MONTH), lvl + 1\n  FROM months\n  WHERE lvl < 11\n),\nmonthly_revenue AS (\n  SELECT DATE_FORMAT(order_date, '%Y-%m-01') AS month_start, SUM(total) AS revenue\n  FROM orders\n  GROUP BY DATE_FORMAT(order_date, '%Y-%m-01')\n)\nSELECT \n  m.month_start AS month,\n  COALESCE(mr.revenue, 0) AS revenue,\n  SUM(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start ROWS UNBOUNDED PRECEDING) AS running_total,\n  CASE \n    WHEN LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) IS NULL THEN NULL\n    WHEN LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) = 0 THEN NULL\n    ELSE ROUND((COALESCE(mr.revenue, 0) - LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start)) / LAG(COALESCE(mr.revenue, 0)) OVER (ORDER BY m.month_start) * 100, 2)\n  END AS mom_pct_change\nFROM months m\nLEFT JOIN monthly_revenue mr ON m.month_start = mr.month_start\nORDER BY m.month_start;",
+        "explanation": "Generates the last 12 months anchored to the maximum order_date in orders, left joins aggregated monthly revenue, computes running total and month-over-month percent change. Empty months are included with revenue 0.",
+        "rows_affected": 12,
+        "rows": [
+          {
+            "month": "2023-07-01",
+            "revenue": "5535.60",
+            "running_total": "5535.60",
+            "mom_pct_change": null
+          },
+          {
+            "month": "2023-08-01",
+            "revenue": "1299.99",
+            "running_total": "6835.59",
+            "mom_pct_change": "-76.52"
+          },
+          {
+            "month": "2023-09-01",
+            "revenue": "6149.99",
+            "running_total": "12985.58",
+            "mom_pct_change": "373.08"
+          },
+          {
+            "month": "2023-10-01",
+            "revenue": "0.00",
+            "running_total": "12985.58",
+            "mom_pct_change": "-100.00"
+          },
+          {
+            "month": "2023-11-01",
+            "revenue": "6883.40",
+            "running_total": "19868.98",
+            "mom_pct_change": null
+          },
+          {
+            "month": "2023-12-01",
+            "revenue": "45.00",
+            "running_total": "19913.98",
+            "mom_pct_change": "-99.35"
+          },
+          {
+            "month": "2024-01-01",
+            "revenue": "3149.47",
+            "running_total": "23063.45",
+            "mom_pct_change": "6898.82"
+          },
+          {
+            "month": "2024-02-01",
+            "revenue": "12730.89",
+            "running_total": "35794.34",
+            "mom_pct_change": "304.22"
+          },
+          {
+            "month": "2024-03-01",
+            "revenue": "0.00",
+            "running_total": "35794.34",
+            "mom_pct_change": "-100.00"
+          },
+          {
+            "month": "2024-04-01",
+            "revenue": "12871.20",
+            "running_total": "48665.54",
+            "mom_pct_change": null
+          },
+          {
+            "month": "2024-05-01",
+            "revenue": "0.00",
+            "running_total": "48665.54",
+            "mom_pct_change": "-100.00"
+          },
+          {
+            "month": "2024-06-01",
+            "revenue": "12625.70",
+            "running_total": "61291.24",
+            "mom_pct_change": null
+          }
+        ],
+        "columns": [
+          "month",
+          "revenue",
+          "running_total",
+          "mom_pct_change"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "observed_months_count": 12,
+      "has_running_total": true,
+      "has_percent_change": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:15:25.116367"
+  }
+]

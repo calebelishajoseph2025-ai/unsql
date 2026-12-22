@@ -1,0 +1,88 @@
+{
+  "case_id": "BM-107",
+  "version": "1.0.0",
+  "family": "federated_schema_cross_join",
+  "title": "Cross-Schema Transaction Shipping Zone Reconciliation",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Join retail orders against shipping addresses across schemas with null reconciliation in PostgreSQL.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 1071,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Join retail orders against shipping addresses across schemas w/ null reconciliation in PostgreSQL. [amounts in USD / $0.00 scale] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "semantic_equivalence_hash": "0049c6622136d275fff9b80432a006b333217c2a0fae94a073a6b76ee2007efa"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 1072,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tables too. ok so like, Join retail ordesr aaginst shipping addresses across schemas with NULL reconciliation in PostgreSQL.",
+      "semantic_equivalence_hash": "0049c6622136d275fff9b80432a006b333217c2a0fae94a073a6b76ee2007efa"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "orders",
+      "customers"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "orders",
+      "customers"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Reconcile orders with customers across schema namespaces"
+    ],
+    "oracle_id": "oracle_federated_cross_join"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_cross_schema_order_shipping_join",
+      "description": "Join orders and customer records.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT o.order_id, o.order_status, c.customer_id, c.email FROM orders o INNER JOIN customers c ON o.customer_id = c.customer_id ORDER BY o.order_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": null,
+      "depends_on": [],
+      "read_tables": [
+        "orders",
+        "customers"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "federated",
+    "cross_schema",
+    "postgres"
+  ]
+}

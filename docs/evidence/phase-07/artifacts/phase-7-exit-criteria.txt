@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 5 items
+
+tests/integration/test_phase7_exit_criteria.py::test_exit_criterion_1_full_single_and_multistep_against_real_postgres PASSED [ 20%]
+tests/integration/test_phase7_exit_criteria.py::test_exit_criterion_2_cross_engine_no_lowest_common_denominator PASSED [ 40%]
+tests/integration/test_phase7_exit_criteria.py::test_exit_criterion_3_capability_truth_transactional_ddl_and_timeout PASSED [ 60%]
+tests/integration/test_phase7_exit_criteria.py::test_exit_criterion_4_readonly_db_credentials_block_mutation PASSED [ 80%]
+tests/integration/test_phase7_exit_criteria.py::test_exit_criterion_5_sqlite_behavior_remains_green PASSED [100%]
+
+============================== 5 passed in 1.03s ==============================

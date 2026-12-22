@@ -1,0 +1,44 @@
+# Denied constructs for SQLite (D-120, D-118)
+# SQLite accepts CREATE TRIGGER (BEFORE, AFTER, INSTEAD OF; analysis 'full') and views.
+# Has no stored procedures, packages, or cursors.
+
+[dynamic_sql]
+keywords = []
+
+[transaction_control]
+keywords = [
+    "begin",
+    "commit",
+    "rollback",
+    "savepoint",
+    "release",
+]
+
+[languages]
+allowed = []
+denied = [
+    "plpgsql",
+    "plsql",
+    "python",
+    "javascript",
+    "lua",
+]
+
+[functions]
+denied = [
+    "load_extension",
+    "eval",
+    "edit",
+    "readfile",
+    "writefile",
+]
+
+[packages]
+denied = []
+
+[commands]
+denied = [
+    "attach",
+    "detach",
+    "pragma",
+]

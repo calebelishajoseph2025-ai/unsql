@@ -1,0 +1,14 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_parser_differential.py::TestParserDifferentialCorpus::test_corpus_count_meets_minimum_specification PASSED [ 33%]
+tests/unit/test_parser_differential.py::TestParserDifferentialCorpus::test_corpus_differential_verification PASSED [ 66%]
+tests/unit/test_parser_differential.py::TestParserDifferentialCorpus::test_hypothesis_generated_queries_never_mutate_under_read PASSED [100%]
+
+============================== 3 passed in 0.74s ==============================

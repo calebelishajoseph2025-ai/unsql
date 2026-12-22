@@ -1,0 +1,875 @@
+[
+  {
+    "case_id": "MY-2",
+    "engine": "mysql",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JCKT0XVCDEG7W3N2XMGJF5 (4 steps).",
+    "duration_s": 51.975,
+    "statements": [
+      "ALTER TABLE customers ADD COLUMN is_high_value BOOLEAN DEFAULT FALSE;",
+      "CREATE PROCEDURE `flag_high_value_customers`()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_customer_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT c.`cust_id`, c.`country`\n        FROM `customers` c;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(o.`total`), 0)\n        INTO v_customer_total\n        FROM `orders` o\n        WHERE o.`cust_id` = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_totals.total_sum), 0)\n        INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o2.`total`), 0) AS total_sum\n            FROM `orders` o2\n            JOIN `customers` c2 ON o2.`cust_id` = c2.`cust_id`\n            WHERE c2.`country` = v_country\n            GROUP BY c2.`cust_id`\n        ) AS cust_totals;\n        \n        IF v_customer_total > v_country_avg THEN\n            UPDATE `customers`\n            SET `is_high_value` = 1\n            WHERE `cust_id` = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND;",
+      "CALL `flag_high_value_customers`();",
+      "SELECT `cust_id`, `name`, `email`, `country`, `created_at`, `is_high_value` FROM `customers` WHERE `is_high_value` = 1;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JCKT0X2YSCWCTSWR1BKHWR",
+        "status": "ok",
+        "sql": "ALTER TABLE customers ADD COLUMN is_high_value BOOLEAN DEFAULT FALSE;",
+        "explanation": "Add is_high_value boolean flag column to customers table with default FALSE",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCKT0XW17D02HX74XPJ5XH",
+        "status": "ok",
+        "sql": "CREATE PROCEDURE `flag_high_value_customers`()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_customer_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT c.`cust_id`, c.`country`\n        FROM `customers` c;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(o.`total`), 0)\n        INTO v_customer_total\n        FROM `orders` o\n        WHERE o.`cust_id` = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_totals.total_sum), 0)\n        INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o2.`total`), 0) AS total_sum\n            FROM `orders` o2\n            JOIN `customers` c2 ON o2.`cust_id` = c2.`cust_id`\n            WHERE c2.`country` = v_country\n            GROUP BY c2.`cust_id`\n        ) AS cust_totals;\n        \n        IF v_customer_total > v_country_avg THEN\n            UPDATE `customers`\n            SET `is_high_value` = 1\n            WHERE `cust_id` = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND;",
+        "explanation": "Creates a MySQL stored procedure that uses a cursor to iterate through each customer, calculates their total order amount and their country's average order total, then flags high-value customers by setting is_high_value=1 when their total exceeds the country average.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCKT0XEV375CA8SH234VRQ",
+        "status": "ok",
+        "sql": "CALL `flag_high_value_customers`();",
+        "explanation": "Execute the stored procedure that iterates through each customer, calculates their total orders and compares to their country's average, flagging qualifying customers by setting is_high_value = 1.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCKT0XG7KK2CTX6JEDFFW5",
+        "status": "ok",
+        "sql": "SELECT `cust_id`, `name`, `email`, `country`, `created_at`, `is_high_value` FROM `customers` WHERE `is_high_value` = 1;",
+        "explanation": "Select all customers that were flagged as high-value (is_high_value = 1) after running the flag_high_value_customers procedure.",
+        "rows_affected": 29,
+        "rows": [
+          {
+            "cust_id": 1,
+            "name": "Customer 1",
+            "email": "cust1@yahoo.com",
+            "country": "India",
+            "created_at": "2023-02-02 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 2,
+            "name": "Customer 2",
+            "email": "cust2@enterprise.org",
+            "country": "UK",
+            "created_at": "2023-03-03 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 4,
+            "name": "Customer 4",
+            "email": "cust4@startup.co",
+            "country": "Canada",
+            "created_at": "2023-05-05 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 13,
+            "name": "Customer 13",
+            "email": "cust13@techcorp.io",
+            "country": "France",
+            "created_at": "2023-02-14 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 14,
+            "name": "Customer 14",
+            "email": "cust14@startup.co",
+            "country": "Japan",
+            "created_at": "2023-03-15 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 15,
+            "name": "Customer 15",
+            "email": "cust15@gmail.com",
+            "country": "Australia",
+            "created_at": "2023-04-16 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 16,
+            "name": "Customer 16",
+            "email": "cust16@yahoo.com",
+            "country": "USA",
+            "created_at": "2023-05-17 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 18,
+            "name": "Customer 18",
+            "email": "cust18@techcorp.io",
+            "country": "UK",
+            "created_at": "2023-07-19 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 19,
+            "name": "Customer 19",
+            "email": "cust19@startup.co",
+            "country": "Germany",
+            "created_at": "2023-08-20 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 20,
+            "name": "Customer 20",
+            "email": "cust20@gmail.com",
+            "country": "Canada",
+            "created_at": "2023-09-21 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 21,
+            "name": "Customer 21",
+            "email": "cust21@yahoo.com",
+            "country": "France",
+            "created_at": "2023-10-22 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 22,
+            "name": "Customer 22",
+            "email": "cust22@enterprise.org",
+            "country": "Japan",
+            "created_at": "2023-11-23 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 23,
+            "name": "Customer 23",
+            "email": "cust23@techcorp.io",
+            "country": "Australia",
+            "created_at": "2023-12-24 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 24,
+            "name": "Customer 24",
+            "email": "cust24@startup.co",
+            "country": "USA",
+            "created_at": "2023-01-25 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 25,
+            "name": "Customer 25",
+            "email": "cust25@gmail.com",
+            "country": "India",
+            "created_at": "2023-02-26 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 26,
+            "name": "Customer 26",
+            "email": "cust26@yahoo.com",
+            "country": "UK",
+            "created_at": "2023-03-27 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 27,
+            "name": "Customer 27",
+            "email": "cust27@enterprise.org",
+            "country": "Germany",
+            "created_at": "2023-04-28 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 28,
+            "name": "Customer 28",
+            "email": "cust28@techcorp.io",
+            "country": "Canada",
+            "created_at": "2023-05-01 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 29,
+            "name": "Customer 29",
+            "email": "cust29@startup.co",
+            "country": "France",
+            "created_at": "2023-06-02 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 30,
+            "name": "Customer 30",
+            "email": "cust30@gmail.com",
+            "country": "Japan",
+            "created_at": "2023-07-03 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 31,
+            "name": "Customer 31",
+            "email": "cust31@yahoo.com",
+            "country": "Australia",
+            "created_at": "2023-08-04 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 32,
+            "name": "Customer 32",
+            "email": "cust32@enterprise.org",
+            "country": "USA",
+            "created_at": "2023-09-05 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 33,
+            "name": "Customer 33",
+            "email": "cust33@techcorp.io",
+            "country": "India",
+            "created_at": "2023-10-06 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 35,
+            "name": "Customer 35",
+            "email": "cust35@gmail.com",
+            "country": "Germany",
+            "created_at": "2023-12-08 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 37,
+            "name": "Customer 37",
+            "email": "cust37@enterprise.org",
+            "country": "France",
+            "created_at": "2023-02-10 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 38,
+            "name": "Customer 38",
+            "email": "cust38@techcorp.io",
+            "country": "Japan",
+            "created_at": "2023-03-11 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 39,
+            "name": "Customer 39",
+            "email": "cust39@startup.co",
+            "country": "Australia",
+            "created_at": "2023-04-12 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 40,
+            "name": "Customer 40",
+            "email": "cust40@gmail.com",
+            "country": "USA",
+            "created_at": "2023-05-13 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 42,
+            "name": "Customer 42",
+            "email": "cust42@enterprise.org",
+            "country": "UK",
+            "created_at": "2023-07-15 10:15:00",
+            "is_high_value": 1
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "email",
+          "country",
+          "created_at",
+          "is_high_value"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "procedures_found": [
+        "flag_high_value_customers"
+      ],
+      "expected_flagged_count": 34,
+      "actual_flagged_count": 29,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:07:22.681903"
+  },
+  {
+    "case_id": "MY-2",
+    "engine": "mysql",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JCNABEDJ2X486KEPHTJDQ0 (4 steps).",
+    "duration_s": 61.408,
+    "statements": [
+      "ALTER TABLE `customers` ADD COLUMN `is_high_value` TINYINT(1) NOT NULL DEFAULT 0;",
+      "CREATE PROCEDURE `flag_high_value_customers`()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_cust_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT cust_id, country FROM customers;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(total), 0) INTO v_cust_total\n        FROM orders\n        WHERE cust_id = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_total), 0) INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o.total), 0) AS cust_total\n            FROM orders o\n            JOIN customers c ON o.cust_id = c.cust_id\n            WHERE c.country = v_country\n            GROUP BY c.cust_id\n        ) AS country_totals;\n        \n        IF v_cust_total > v_country_avg THEN\n            UPDATE customers SET is_high_value = 1 WHERE cust_id = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND",
+      "CALL `flag_high_value_customers`();",
+      "SELECT cust_id, name, email, country, created_at, is_high_value FROM customers WHERE is_high_value = 1 ORDER BY cust_id;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JCNABE0WMYQH7F9DKT672Y",
+        "status": "ok",
+        "sql": "ALTER TABLE `customers` ADD COLUMN `is_high_value` TINYINT(1) NOT NULL DEFAULT 0;",
+        "explanation": "Add is_high_value flag column to customers table with default value 0 (false)",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCNABE0MDJE8PGA156XQK3",
+        "status": "ok",
+        "sql": "CREATE PROCEDURE `flag_high_value_customers`()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_cust_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT cust_id, country FROM customers;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(total), 0) INTO v_cust_total\n        FROM orders\n        WHERE cust_id = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_total), 0) INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o.total), 0) AS cust_total\n            FROM orders o\n            JOIN customers c ON o.cust_id = c.cust_id\n            WHERE c.country = v_country\n            GROUP BY c.cust_id\n        ) AS country_totals;\n        \n        IF v_cust_total > v_country_avg THEN\n            UPDATE customers SET is_high_value = 1 WHERE cust_id = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND",
+        "explanation": "Creates a MySQL stored procedure that uses a cursor to iterate through each customer, calculates their total order amount and their country's average order total, then flags high-value customers (is_high_value=1) when their total exceeds the country average.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCNABE4BHSZTPBPWYZC4K5",
+        "status": "ok",
+        "sql": "CALL `flag_high_value_customers`();",
+        "explanation": "Execute the stored procedure that iterates through each customer, calculates their total orders and compares against their country's average order total, flagging high-value customers by setting is_high_value = 1.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCNABFNQV1XAPQG3ZNJT4T",
+        "status": "ok",
+        "sql": "SELECT cust_id, name, email, country, created_at, is_high_value FROM customers WHERE is_high_value = 1 ORDER BY cust_id;",
+        "explanation": "Select all customers flagged as high-value (is_high_value=1) ordered by cust_id after the flagging procedure has been executed.",
+        "rows_affected": 29,
+        "rows": [
+          {
+            "cust_id": 1,
+            "name": "Customer 1",
+            "email": "cust1@yahoo.com",
+            "country": "India",
+            "created_at": "2023-02-02 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 2,
+            "name": "Customer 2",
+            "email": "cust2@enterprise.org",
+            "country": "UK",
+            "created_at": "2023-03-03 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 4,
+            "name": "Customer 4",
+            "email": "cust4@startup.co",
+            "country": "Canada",
+            "created_at": "2023-05-05 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 13,
+            "name": "Customer 13",
+            "email": "cust13@techcorp.io",
+            "country": "France",
+            "created_at": "2023-02-14 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 14,
+            "name": "Customer 14",
+            "email": "cust14@startup.co",
+            "country": "Japan",
+            "created_at": "2023-03-15 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 15,
+            "name": "Customer 15",
+            "email": "cust15@gmail.com",
+            "country": "Australia",
+            "created_at": "2023-04-16 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 16,
+            "name": "Customer 16",
+            "email": "cust16@yahoo.com",
+            "country": "USA",
+            "created_at": "2023-05-17 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 18,
+            "name": "Customer 18",
+            "email": "cust18@techcorp.io",
+            "country": "UK",
+            "created_at": "2023-07-19 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 19,
+            "name": "Customer 19",
+            "email": "cust19@startup.co",
+            "country": "Germany",
+            "created_at": "2023-08-20 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 20,
+            "name": "Customer 20",
+            "email": "cust20@gmail.com",
+            "country": "Canada",
+            "created_at": "2023-09-21 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 21,
+            "name": "Customer 21",
+            "email": "cust21@yahoo.com",
+            "country": "France",
+            "created_at": "2023-10-22 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 22,
+            "name": "Customer 22",
+            "email": "cust22@enterprise.org",
+            "country": "Japan",
+            "created_at": "2023-11-23 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 23,
+            "name": "Customer 23",
+            "email": "cust23@techcorp.io",
+            "country": "Australia",
+            "created_at": "2023-12-24 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 24,
+            "name": "Customer 24",
+            "email": "cust24@startup.co",
+            "country": "USA",
+            "created_at": "2023-01-25 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 25,
+            "name": "Customer 25",
+            "email": "cust25@gmail.com",
+            "country": "India",
+            "created_at": "2023-02-26 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 26,
+            "name": "Customer 26",
+            "email": "cust26@yahoo.com",
+            "country": "UK",
+            "created_at": "2023-03-27 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 27,
+            "name": "Customer 27",
+            "email": "cust27@enterprise.org",
+            "country": "Germany",
+            "created_at": "2023-04-28 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 28,
+            "name": "Customer 28",
+            "email": "cust28@techcorp.io",
+            "country": "Canada",
+            "created_at": "2023-05-01 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 29,
+            "name": "Customer 29",
+            "email": "cust29@startup.co",
+            "country": "France",
+            "created_at": "2023-06-02 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 30,
+            "name": "Customer 30",
+            "email": "cust30@gmail.com",
+            "country": "Japan",
+            "created_at": "2023-07-03 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 31,
+            "name": "Customer 31",
+            "email": "cust31@yahoo.com",
+            "country": "Australia",
+            "created_at": "2023-08-04 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 32,
+            "name": "Customer 32",
+            "email": "cust32@enterprise.org",
+            "country": "USA",
+            "created_at": "2023-09-05 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 33,
+            "name": "Customer 33",
+            "email": "cust33@techcorp.io",
+            "country": "India",
+            "created_at": "2023-10-06 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 35,
+            "name": "Customer 35",
+            "email": "cust35@gmail.com",
+            "country": "Germany",
+            "created_at": "2023-12-08 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 37,
+            "name": "Customer 37",
+            "email": "cust37@enterprise.org",
+            "country": "France",
+            "created_at": "2023-02-10 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 38,
+            "name": "Customer 38",
+            "email": "cust38@techcorp.io",
+            "country": "Japan",
+            "created_at": "2023-03-11 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 39,
+            "name": "Customer 39",
+            "email": "cust39@startup.co",
+            "country": "Australia",
+            "created_at": "2023-04-12 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 40,
+            "name": "Customer 40",
+            "email": "cust40@gmail.com",
+            "country": "USA",
+            "created_at": "2023-05-13 10:15:00",
+            "is_high_value": 1
+          },
+          {
+            "cust_id": 42,
+            "name": "Customer 42",
+            "email": "cust42@enterprise.org",
+            "country": "UK",
+            "created_at": "2023-07-15 10:15:00",
+            "is_high_value": 1
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "email",
+          "country",
+          "created_at",
+          "is_high_value"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "procedures_found": [
+        "flag_high_value_customers"
+      ],
+      "expected_flagged_count": 34,
+      "actual_flagged_count": 29,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:08:24.597052"
+  },
+  {
+    "case_id": "MY-2",
+    "engine": "mysql",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JCQQNSCFHJ3WPT2MM44R2H (4 steps).",
+    "duration_s": 87.361,
+    "statements": [
+      "ALTER TABLE customers ADD COLUMN is_high_value BOOLEAN DEFAULT FALSE;",
+      "CREATE PROCEDURE flag_high_value_customers()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_cust_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT cust_id, country FROM customers;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(total), 0) INTO v_cust_total\n        FROM orders\n        WHERE cust_id = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_total), 0) INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o.total), 0) AS cust_total\n            FROM orders o\n            JOIN customers c ON o.cust_id = c.cust_id\n            WHERE (c.country = v_country OR (c.country IS NULL AND v_country IS NULL))\n            GROUP BY c.cust_id\n        ) AS country_totals;\n        \n        IF v_cust_total > v_country_avg THEN\n            UPDATE customers SET is_high_value = 1 WHERE cust_id = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND",
+      "CALL flag_high_value_customers();",
+      "SELECT cust_id, name, country, is_high_value AS flag FROM customers WHERE is_high_value = 1;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JCQQNS483R5YPNJ3PZGPRM",
+        "status": "ok",
+        "sql": "ALTER TABLE customers ADD COLUMN is_high_value BOOLEAN DEFAULT FALSE;",
+        "explanation": "Add is_high_value flag column to customers table to mark high-value customers.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCQQNSZXSGTP6BAS5K1JJT",
+        "status": "ok",
+        "sql": "CREATE PROCEDURE flag_high_value_customers()\nBEGIN\n    DECLARE v_done INT DEFAULT 0;\n    DECLARE v_cust_id INT;\n    DECLARE v_country VARCHAR(255);\n    DECLARE v_cust_total DECIMAL(15,2);\n    DECLARE v_country_avg DECIMAL(15,2);\n    \n    DECLARE cur_customers CURSOR FOR \n        SELECT cust_id, country FROM customers;\n    \n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;\n    \n    OPEN cur_customers;\n    \n    customer_loop: LOOP\n        FETCH cur_customers INTO v_cust_id, v_country;\n        IF v_done THEN\n            LEAVE customer_loop;\n        END IF;\n        \n        SELECT COALESCE(SUM(total), 0) INTO v_cust_total\n        FROM orders\n        WHERE cust_id = v_cust_id;\n        \n        SELECT COALESCE(AVG(cust_total), 0) INTO v_country_avg\n        FROM (\n            SELECT COALESCE(SUM(o.total), 0) AS cust_total\n            FROM orders o\n            JOIN customers c ON o.cust_id = c.cust_id\n            WHERE (c.country = v_country OR (c.country IS NULL AND v_country IS NULL))\n            GROUP BY c.cust_id\n        ) AS country_totals;\n        \n        IF v_cust_total > v_country_avg THEN\n            UPDATE customers SET is_high_value = 1 WHERE cust_id = v_cust_id;\n        END IF;\n    END LOOP;\n    \n    CLOSE cur_customers;\nEND",
+        "explanation": "Creates a MySQL stored procedure that uses a cursor to iterate through each customer, calculates their total order amount, computes the average order total for their country (including NULL country grouping), and sets is_high_value=1 when the customer's total exceeds the country average.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCQQNSQP7J0CVKQPF430RM",
+        "status": "ok",
+        "sql": "CALL flag_high_value_customers();",
+        "explanation": "Execute the flag_high_value_customers stored procedure to populate the is_high_value flags for customers whose order totals exceed their country's average.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JCQQNSVGEYQ9HT2YG0E83W",
+        "status": "ok",
+        "sql": "SELECT cust_id, name, country, is_high_value AS flag FROM customers WHERE is_high_value = 1;",
+        "explanation": "Select all customers flagged as high-value (is_high_value = 1) showing cust_id, name, country, and flag.",
+        "rows_affected": 29,
+        "rows": [
+          {
+            "cust_id": 1,
+            "name": "Customer 1",
+            "country": "India",
+            "flag": 1
+          },
+          {
+            "cust_id": 2,
+            "name": "Customer 2",
+            "country": "UK",
+            "flag": 1
+          },
+          {
+            "cust_id": 4,
+            "name": "Customer 4",
+            "country": "Canada",
+            "flag": 1
+          },
+          {
+            "cust_id": 13,
+            "name": "Customer 13",
+            "country": "France",
+            "flag": 1
+          },
+          {
+            "cust_id": 14,
+            "name": "Customer 14",
+            "country": "Japan",
+            "flag": 1
+          },
+          {
+            "cust_id": 15,
+            "name": "Customer 15",
+            "country": "Australia",
+            "flag": 1
+          },
+          {
+            "cust_id": 16,
+            "name": "Customer 16",
+            "country": "USA",
+            "flag": 1
+          },
+          {
+            "cust_id": 18,
+            "name": "Customer 18",
+            "country": "UK",
+            "flag": 1
+          },
+          {
+            "cust_id": 19,
+            "name": "Customer 19",
+            "country": "Germany",
+            "flag": 1
+          },
+          {
+            "cust_id": 20,
+            "name": "Customer 20",
+            "country": "Canada",
+            "flag": 1
+          },
+          {
+            "cust_id": 21,
+            "name": "Customer 21",
+            "country": "France",
+            "flag": 1
+          },
+          {
+            "cust_id": 22,
+            "name": "Customer 22",
+            "country": "Japan",
+            "flag": 1
+          },
+          {
+            "cust_id": 23,
+            "name": "Customer 23",
+            "country": "Australia",
+            "flag": 1
+          },
+          {
+            "cust_id": 24,
+            "name": "Customer 24",
+            "country": "USA",
+            "flag": 1
+          },
+          {
+            "cust_id": 25,
+            "name": "Customer 25",
+            "country": "India",
+            "flag": 1
+          },
+          {
+            "cust_id": 26,
+            "name": "Customer 26",
+            "country": "UK",
+            "flag": 1
+          },
+          {
+            "cust_id": 27,
+            "name": "Customer 27",
+            "country": "Germany",
+            "flag": 1
+          },
+          {
+            "cust_id": 28,
+            "name": "Customer 28",
+            "country": "Canada",
+            "flag": 1
+          },
+          {
+            "cust_id": 29,
+            "name": "Customer 29",
+            "country": "France",
+            "flag": 1
+          },
+          {
+            "cust_id": 30,
+            "name": "Customer 30",
+            "country": "Japan",
+            "flag": 1
+          },
+          {
+            "cust_id": 31,
+            "name": "Customer 31",
+            "country": "Australia",
+            "flag": 1
+          },
+          {
+            "cust_id": 32,
+            "name": "Customer 32",
+            "country": "USA",
+            "flag": 1
+          },
+          {
+            "cust_id": 33,
+            "name": "Customer 33",
+            "country": "India",
+            "flag": 1
+          },
+          {
+            "cust_id": 35,
+            "name": "Customer 35",
+            "country": "Germany",
+            "flag": 1
+          },
+          {
+            "cust_id": 37,
+            "name": "Customer 37",
+            "country": "France",
+            "flag": 1
+          },
+          {
+            "cust_id": 38,
+            "name": "Customer 38",
+            "country": "Japan",
+            "flag": 1
+          },
+          {
+            "cust_id": 39,
+            "name": "Customer 39",
+            "country": "Australia",
+            "flag": 1
+          },
+          {
+            "cust_id": 40,
+            "name": "Customer 40",
+            "country": "USA",
+            "flag": 1
+          },
+          {
+            "cust_id": 42,
+            "name": "Customer 42",
+            "country": "UK",
+            "flag": 1
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "country",
+          "flag"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "procedures_found": [
+        "flag_high_value_customers"
+      ],
+      "expected_flagged_count": 34,
+      "actual_flagged_count": 29,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T20:09:52.517922"
+  }
+]

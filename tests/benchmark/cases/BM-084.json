@@ -1,0 +1,108 @@
+{
+  "case_id": "BM-084",
+  "version": "1.0.0",
+  "family": "bounded_data_correction",
+  "title": "Managed PostgreSQL Atomic Price Correction",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Reduce the unit price of product SKU-CORE by 2.0 dollars and verify the updated price remains non-negative.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 841,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Reduce the unit price of product SKU-CORE by 2.0 dollars and verify the updated price remains non-negative. (tbl/fk check) [ thresholds: 1k = 1000 ] (use sensible defaults for ties/nulls & state your assumptions)",
+      "semantic_equivalence_hash": "bd3ca2197f810720fd0fa0c43358f10a6cda4a9ce14dae6607edf47647bc59ee"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 842,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tables too. hey quick thing -- Reduce the unit price of product SKU-CORE by 2. 0 dollars and verify the updated prcie rmeains non-negative.",
+      "semantic_equivalence_hash": "bd3ca2197f810720fd0fa0c43358f10a6cda4a9ce14dae6607edf47647bc59ee"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "products"
+    ],
+    "required_step_kinds": [
+      "write_bounded",
+      "verification"
+    ],
+    "expected_reads": [
+      "products"
+    ],
+    "expected_writes": [
+      "products"
+    ],
+    "expected_risk_classes": [
+      "controlled_write"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Product SKU-CORE exists in products"
+    ],
+    "oracle_id": "oracle_inventory_audit"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_update_price",
+      "description": "Deduct 2.0 from product unit_price.",
+      "kind": "write_bounded",
+      "sql_sqlite": null,
+      "sql_postgres": "UPDATE products SET unit_price = unit_price - 2.0 WHERE sku = 'SKU-CORE';",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [],
+      "read_tables": [],
+      "write_tables": [
+        "products"
+      ],
+      "expected_risk": "safe",
+      "requires_approval": false
+    },
+    {
+      "step_id": "step_02_verify_price",
+      "description": "Verify remaining unit_price is non-negative.",
+      "kind": "verification",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT unit_price FROM products WHERE sku = 'SKU-CORE';",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [
+        "step_01_update_price"
+      ],
+      "read_tables": [
+        "products"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "managed_postgres",
+    "neon",
+    "free_tier",
+    "cloud"
+  ]
+}

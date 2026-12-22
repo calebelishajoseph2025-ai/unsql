@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "effect": "ask",
+  "winning_rule_id": "rule_1",
+  "reason": "Invalid date format",
+  "required_approval_type": "simple",
+  "action_fingerprint": "9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+  "target_resources": [],
+  "decision_time": "not-a-datetime"
+}

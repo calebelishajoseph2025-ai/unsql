@@ -1,0 +1,278 @@
+[
+  {
+    "case_id": "MA-1",
+    "engine": "mariadb",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J9KXAW097ZTT8QV2BA8RRF (4 steps).",
+    "duration_s": 87.146,
+    "statements": [
+      "ALTER TABLE orders ADD COLUMN invoice_number INT;",
+      "CREATE SEQUENCE invoice_seq START WITH 1000 INCREMENT BY 1;",
+      "INSERT INTO orders (order_id, cust_id, order_date, status, total, invoice_number) VALUES (1001, 1, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq), (1002, 2, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq), (1003, 3, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq);",
+      "SELECT order_id, invoice_number FROM orders WHERE order_id IN (1001, 1002, 1003);"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J9KXAWCKWEENTRG3QBPKNN",
+        "status": "ok",
+        "sql": "ALTER TABLE orders ADD COLUMN invoice_number INT;",
+        "explanation": "Add invoice_number column to orders table to store generated sequence values",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9KXAWC2K7QT53STCCVM4K",
+        "status": "ok",
+        "sql": "CREATE SEQUENCE invoice_seq START WITH 1000 INCREMENT BY 1;",
+        "explanation": "Create a sequence named invoice_seq starting at 1000 and incrementing by 1 for generating invoice numbers.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9KXAWYJXGS9W5KAXR8JFH",
+        "status": "ok",
+        "sql": "INSERT INTO orders (order_id, cust_id, order_date, status, total, invoice_number) VALUES (1001, 1, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq), (1002, 2, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq), (1003, 3, CURDATE(), 'pending', 0.00, NEXT VALUE FOR invoice_seq);",
+        "explanation": "Insert three new orders with explicit order_id values 1001, 1002, 1003 and cust_ids 1, 2, 3, using NEXT VALUE FOR invoice_seq to generate sequential invoice numbers starting from 1000.",
+        "rows_affected": 3,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9KXAWH3Z90T0HVKCAH5RK",
+        "status": "ok",
+        "sql": "SELECT order_id, invoice_number FROM orders WHERE order_id IN (1001, 1002, 1003);",
+        "explanation": "Select the three newly inserted orders to display their order_id and assigned invoice_number from the sequence.",
+        "rows_affected": 3,
+        "rows": [
+          {
+            "order_id": 1001,
+            "invoice_number": 1000
+          },
+          {
+            "order_id": 1002,
+            "invoice_number": 1001
+          },
+          {
+            "order_id": 1003,
+            "invoice_number": 1002
+          }
+        ],
+        "columns": [
+          "order_id",
+          "invoice_number"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "sequences_found": [
+        "invoice_seq"
+      ],
+      "total_orders": 87,
+      "observed_invoice_numbers": [
+        1000,
+        1001,
+        1002,
+        1003
+      ],
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:15:10.846882"
+  },
+  {
+    "case_id": "MA-1",
+    "engine": "mariadb",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J9P83Z5E5T0M5E4MCFVZ23 (4 steps).",
+    "duration_s": 73.235,
+    "statements": [
+      "ALTER TABLE `orders` ADD COLUMN `invoice_number` INT;",
+      "CREATE SEQUENCE `invoice_seq` START WITH 1000 INCREMENT BY 1;",
+      "INSERT INTO `orders` (`order_id`, `cust_id`, `order_date`, `status`, `total`, `invoice_number`) VALUES (1001, 1, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`), (1002, 2, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`), (1003, 3, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`);",
+      "SELECT `order_id`, `invoice_number` FROM `orders` WHERE `order_id` IN (:id1, :id2, :id3);"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J9P83ZP6BP73KVQ6NN1M16",
+        "status": "ok",
+        "sql": "ALTER TABLE `orders` ADD COLUMN `invoice_number` INT;",
+        "explanation": "Add invoice_number column to orders table for storing sequence-generated invoice numbers",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9P83ZWK5FKYYVQ2JTWE92",
+        "status": "ok",
+        "sql": "CREATE SEQUENCE `invoice_seq` START WITH 1000 INCREMENT BY 1;",
+        "explanation": "Create a sequence named invoice_seq starting at 1000 with increment 1 for generating invoice numbers.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9P83Z5Y4HQ9RPVD3SQEQ4",
+        "status": "ok",
+        "sql": "INSERT INTO `orders` (`order_id`, `cust_id`, `order_date`, `status`, `total`, `invoice_number`) VALUES (1001, 1, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`), (1002, 2, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`), (1003, 3, CURDATE(), 'pending', 0, NEXT VALUE FOR `invoice_seq`);",
+        "explanation": "Insert three orders with explicit order_ids 1001, 1002, 1003 for customers 1, 2, 3, using the invoice_seq sequence to generate invoice_number values starting at 1000.",
+        "rows_affected": 3,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9P83ZKGNXMGNQPKPAM9DZ",
+        "status": "ok",
+        "sql": "SELECT `order_id`, `invoice_number` FROM `orders` WHERE `order_id` IN (:id1, :id2, :id3);",
+        "explanation": "Retrieve the order IDs and their assigned invoice numbers for the three orders just inserted using the invoice_seq sequence.",
+        "rows_affected": 3,
+        "rows": [
+          {
+            "order_id": 1001,
+            "invoice_number": 1000
+          },
+          {
+            "order_id": 1002,
+            "invoice_number": 1001
+          },
+          {
+            "order_id": 1003,
+            "invoice_number": 1002
+          }
+        ],
+        "columns": [
+          "order_id",
+          "invoice_number"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "sequences_found": [
+        "invoice_seq"
+      ],
+      "total_orders": 87,
+      "observed_invoice_numbers": [
+        1000,
+        1001,
+        1002,
+        1003
+      ],
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:16:24.375468"
+  },
+  {
+    "case_id": "MA-1",
+    "engine": "mariadb",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J9RNXMQWR9KR8PCRD1V816 (4 steps).",
+    "duration_s": 70.732,
+    "statements": [
+      "ALTER TABLE `orders` ADD COLUMN `invoice_number` INT;",
+      "CREATE SEQUENCE `invoice_seq` START WITH 1000 INCREMENT BY 1;",
+      "INSERT INTO `orders` (`order_id`, `cust_id`, `order_date`, `status`, `total`, `invoice_number`) VALUES (:order_id1, :cust_id1, :order_date1, :status1, :total1, NEXT VALUE FOR `invoice_seq`), (:order_id2, :cust_id2, :order_date2, :status2, :total2, NEXT VALUE FOR `invoice_seq`), (:order_id3, :cust_id3, :order_date3, :status3, :total3, NEXT VALUE FOR `invoice_seq`);",
+      "SELECT `order_id`, `invoice_number` FROM `orders` WHERE `order_id` IN (:order_id1, :order_id2, :order_id3) ORDER BY `order_id`;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J9RNXMT5JATK6HJEDHGZTQ",
+        "status": "ok",
+        "sql": "ALTER TABLE `orders` ADD COLUMN `invoice_number` INT;",
+        "explanation": "Add invoice_number column to orders table to store sequence-generated invoice numbers",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9RNXMAVW7TT3TS09HY57A",
+        "status": "ok",
+        "sql": "CREATE SEQUENCE `invoice_seq` START WITH 1000 INCREMENT BY 1;",
+        "explanation": "Create a sequence named invoice_seq starting at 1000 with increment of 1 for generating invoice numbers in MariaDB.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9RNXMWHZABF4AYG9AEKK3",
+        "status": "ok",
+        "sql": "INSERT INTO `orders` (`order_id`, `cust_id`, `order_date`, `status`, `total`, `invoice_number`) VALUES (:order_id1, :cust_id1, :order_date1, :status1, :total1, NEXT VALUE FOR `invoice_seq`), (:order_id2, :cust_id2, :order_date2, :status2, :total2, NEXT VALUE FOR `invoice_seq`), (:order_id3, :cust_id3, :order_date3, :status3, :total3, NEXT VALUE FOR `invoice_seq`);",
+        "explanation": "Insert three orders with order_ids 1001, 1002, 1003 for customers 1, 2, 3 respectively, using NEXT VALUE FOR invoice_seq to generate sequential invoice numbers starting at 1000.",
+        "rows_affected": 3,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7J9RNXM1M63B6YYNCX1W7RQ",
+        "status": "ok",
+        "sql": "SELECT `order_id`, `invoice_number` FROM `orders` WHERE `order_id` IN (:order_id1, :order_id2, :order_id3) ORDER BY `order_id`;",
+        "explanation": "Select the order_id and invoice_number for the three newly inserted orders (order_id 1001, 1002, 1003) to show what invoice numbers they received from the sequence.",
+        "rows_affected": 3,
+        "rows": [
+          {
+            "order_id": 1001,
+            "invoice_number": 1000
+          },
+          {
+            "order_id": 1002,
+            "invoice_number": 1001
+          },
+          {
+            "order_id": 1003,
+            "invoice_number": 1002
+          }
+        ],
+        "columns": [
+          "order_id",
+          "invoice_number"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "sequences_found": [
+        "invoice_seq"
+      ],
+      "total_orders": 87,
+      "observed_invoice_numbers": [
+        1000,
+        1001,
+        1002,
+        1003
+      ],
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:17:35.374004"
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "canonical_prompt": "Roll up total quantity sold and revenue in cents per product across order_items, showing 0 for unsold products.",
+  "case_id": "BM-015",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Ties broken deterministically by primary key ascending",
+      "NULL numeric aggregates coalesced to 0"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_aggregation_ties_nulls",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders",
+      "departments",
+      "products",
+      "order_items"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "aggregation_ties_nulls",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Product Revenue Rollup With Discontinued and Unsold Items",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT p.product_id, p.sku, p.product_name, COALESCE(SUM(oi.qty), 0) AS total_qty, COALESCE(SUM(oi.line_cents), 0) AS total_line_cents FROM products p LEFT JOIN order_items oi ON p.product_id = oi.product_id GROUP BY p.product_id, p.sku, p.product_name ORDER BY total_line_cents DESC, p.product_id ASC;",
+      "step_id": "step_01_agg_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_agg_query"
+      ],
+      "description": "Audit customers with NULL email addresses.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "customers"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT customer_id, full_name, email FROM customers WHERE email IS NULL ORDER BY customer_id ASC;",
+      "step_id": "step_02_null_email_check",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "aggregation_ties_nulls"
+  ],
+  "title": "Product Revenue Rollup With Discontinued and Unsold Items",
+  "variants": [
+    {
+      "operators": [
+        "unit_mixing",
+        "ambiguous_phrasing",
+        "casing"
+      ],
+      "prompt_text": "roll up total quantity sold and revenue in cents per product across order_items, showing 0 for unsold products. [amounts in USD / $0.00 scale] (handle edge cases like NULLs/ties cleanly & list every assumption)",
+      "seed": 151,
+      "semantic_equivalence_hash": "91b57efdbaf21ff25314f6759da2745d43fc5597adb818e6dc8fc71d3fe245eb",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "abbreviations",
+        "filler_words",
+        "typo"
+      ],
+      "prompt_text": "pls help w/ this: Roll up total qty sold and revenue in cents per proudct across order_items, like,, shoiwng 0 for unsold products. & dont skip the empty ones",
+      "seed": 152,
+      "semantic_equivalence_hash": "91b57efdbaf21ff25314f6759da2745d43fc5597adb818e6dc8fc71d3fe245eb",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

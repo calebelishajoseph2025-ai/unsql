@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 15 items
+
+tests/unit/test_redaction_gate_p4.py::test_all_provider_shapes_detected_as_credential_shaped PASSED [  6%]
+tests/unit/test_redaction_gate_p4.py::test_allowlisted_keys_redact_all_provider_credential_shapes PASSED [ 13%]
+tests/unit/test_redaction_gate_p4.py::test_nested_structures_with_provider_credentials_are_redacted PASSED [ 20%]
+tests/unit/test_redaction_gate_p4.py::test_desktop_notifications_refuse_all_provider_credentials PASSED [ 26%]
+tests/unit/test_redaction_gate_p4.py::test_provider_error_messages_scrubbed_cleanly PASSED [ 33%]
+tests/unit/test_redaction_gate_p4.py::test_negative_controls_ordinary_content_not_redacted PASSED [ 40%]
+tests/unit/test_redaction.py::test_allowlist_preserves_ordinary_values PASSED [ 46%]
+tests/unit/test_redaction.py::test_allowlist_redacts_credential_shaped_values PASSED [ 53%]
+tests/unit/test_redaction.py::test_negative_control_naive_allowlist_leaks_credentials PASSED [ 60%]
+tests/unit/test_redaction.py::test_cycle_guard_fails_closed_to_not_scrubbed PASSED [ 66%]
+tests/unit/test_redaction.py::test_mutual_cycle_guard_fails_closed PASSED [ 73%]
+tests/unit/test_redaction.py::test_max_depth_guard_fails_closed PASSED   [ 80%]
+tests/unit/test_redaction.py::test_exact_secrets_registration_and_short_secret_rejection PASSED [ 86%]
+tests/unit/test_redaction.py::test_dsn_password_masking PASSED           [ 93%]
+tests/unit/test_redaction.py::test_is_credential_shaped_detects_common_patterns PASSED [100%]
+
+============================= 15 passed in 0.63s ==============================

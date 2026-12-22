@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "connection_id": "con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "engine": "sqlite",
+  "server_version": "3.45.1",
+  "database_name": "test.db",
+  "schema_name": "main",
+  "role_name": "default",
+  "read_only": false,
+  "policy_set_id": "pol_default",
+  "capabilities": {
+    "transactional_ddl": true,
+    "savepoints": true,
+    "cancellation": true,
+    "preview_rollback_safe": true,
+    "write_observation": true
+  },
+  "secret_references": {
+    "password": "env:UNSQL_DB_PASSWORD"
+  }
+}

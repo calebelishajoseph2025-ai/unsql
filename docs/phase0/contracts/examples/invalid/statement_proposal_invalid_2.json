@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "sql": "SELECT 1",
+  "parameters": {},
+  "expected_kind": "select",
+  "intended_resources": [],
+  "explanation": "Missing step_id"
+}

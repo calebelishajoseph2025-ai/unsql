@@ -1,0 +1,749 @@
+[
+  {
+    "case_id": "OR-4",
+    "engine": "oracle",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGS36M9W9FDJJSP4W8A94D (1 steps).",
+    "duration_s": 48.001,
+    "statements": [
+      "WITH customer_spend AS (\n  SELECT c.cust_id, c.name, c.country, SUM(o.total) AS total_spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.cust_id, c.name, c.country\n),\nranked AS (\n  SELECT\n    cust_id,\n    name,\n    country,\n    total_spend,\n    ROW_NUMBER() OVER (PARTITION BY country ORDER BY total_spend DESC) AS rn,\n    RATIO_TO_REPORT(total_spend) OVER (PARTITION BY country) AS country_share\n  FROM customer_spend\n)\nSELECT cust_id, name, country, total_spend, country_share\nFROM ranked\nWHERE rn <= 5\nORDER BY country, total_spend DESC\nFETCH FIRST 5 ROWS ONLY;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGS36MSXDVRDVTRGJ1A8AJ",
+        "status": "ok",
+        "sql": "WITH customer_spend AS (\n  SELECT c.cust_id, c.name, c.country, SUM(o.total) AS total_spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.cust_id, c.name, c.country\n),\nranked AS (\n  SELECT\n    cust_id,\n    name,\n    country,\n    total_spend,\n    ROW_NUMBER() OVER (PARTITION BY country ORDER BY total_spend DESC) AS rn,\n    RATIO_TO_REPORT(total_spend) OVER (PARTITION BY country) AS country_share\n  FROM customer_spend\n)\nSELECT cust_id, name, country, total_spend, country_share\nFROM ranked\nWHERE rn <= 5\nORDER BY country, total_spend DESC\nFETCH FIRST 5 ROWS ONLY;",
+        "explanation": "Compute each customer's total spend, rank them per country, calculate their share of the country's total using RATIO_TO_REPORT, filter to top 5 per country, then apply an overall limit of 5 rows.",
+        "rows_affected": 5,
+        "rows": [
+          {
+            "CUST_ID": 31,
+            "NAME": "Customer 31",
+            "COUNTRY": "Australia",
+            "TOTAL_SPEND": 3057,
+            "COUNTRY_SHARE": 0.3162501034511297
+          },
+          {
+            "CUST_ID": 23,
+            "NAME": "Customer 23",
+            "COUNTRY": "Australia",
+            "TOTAL_SPEND": 2357.8,
+            "COUNTRY_SHARE": 0.24391707357444342
+          },
+          {
+            "CUST_ID": 39,
+            "NAME": "Customer 39",
+            "COUNTRY": "Australia",
+            "TOTAL_SPEND": 1685.6,
+            "COUNTRY_SHARE": 0.17437722419928825
+          },
+          {
+            "CUST_ID": 15,
+            "NAME": "Customer 15",
+            "COUNTRY": "Australia",
+            "TOTAL_SPEND": 1658.6,
+            "COUNTRY_SHARE": 0.17158404369775718
+          },
+          {
+            "CUST_ID": 7,
+            "NAME": "Customer 7",
+            "COUNTRY": "Australia",
+            "TOTAL_SPEND": 672.2,
+            "COUNTRY_SHARE": 0.06953984937515517
+          }
+        ],
+        "columns": [
+          "CUST_ID",
+          "NAME",
+          "COUNTRY",
+          "TOTAL_SPEND",
+          "COUNTRY_SHARE"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "observed_rows_count": 5,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:20:01.188102"
+  },
+  {
+    "case_id": "OR-4",
+    "engine": "oracle",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGTNJ3FHXB27QHR3VBCFN1 (1 steps).",
+    "duration_s": 66.214,
+    "statements": [
+      "WITH customer_spend AS (\n  SELECT c.cust_id,\n         c.name AS customer_name,\n         c.country,\n         SUM(o.total) AS customer_spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.cust_id, c.name, c.country\n),\nranked AS (\n  SELECT country,\n         customer_name,\n         customer_spend,\n         SUM(customer_spend) OVER (PARTITION BY country) AS country_total_spend,\n         RATIO_TO_REPORT(customer_spend) OVER (PARTITION BY country) AS country_share,\n         ROW_NUMBER() OVER (PARTITION BY country ORDER BY customer_spend DESC) AS rn\n  FROM customer_spend\n)\nSELECT country,\n       customer_name,\n       customer_spend,\n       country_total_spend,\n       country_share,\n       rn AS rank_num\nFROM ranked\nWHERE rn <= 5\nORDER BY country, rn;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGTNJ3NWAZ7H82EY5E819X",
+        "status": "ok",
+        "sql": "WITH customer_spend AS (\n  SELECT c.cust_id,\n         c.name AS customer_name,\n         c.country,\n         SUM(o.total) AS customer_spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.cust_id, c.name, c.country\n),\nranked AS (\n  SELECT country,\n         customer_name,\n         customer_spend,\n         SUM(customer_spend) OVER (PARTITION BY country) AS country_total_spend,\n         RATIO_TO_REPORT(customer_spend) OVER (PARTITION BY country) AS country_share,\n         ROW_NUMBER() OVER (PARTITION BY country ORDER BY customer_spend DESC) AS rn\n  FROM customer_spend\n)\nSELECT country,\n       customer_name,\n       customer_spend,\n       country_total_spend,\n       country_share,\n       rn AS rank_num\nFROM ranked\nWHERE rn <= 5\nORDER BY country, rn;",
+        "explanation": "Computes total spend per customer from orders, then ranks customers within each country by spend, calculates each customer's share of their country's total spend using RATIO_TO_REPORT, and returns the top 5 customers per country (or fewer if not enough customers). Reserved words 'share' and 'rank' are avoided by using aliases 'country_share' and 'rank_num'.",
+        "rows_affected": 40,
+        "rows": [
+          {
+            "COUNTRY": "Australia",
+            "CUSTOMER_NAME": "Customer 31",
+            "CUSTOMER_SPEND": 3057,
+            "COUNTRY_TOTAL_SPEND": 9666.4,
+            "COUNTRY_SHARE": 0.3162501034511297,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUSTOMER_NAME": "Customer 23",
+            "CUSTOMER_SPEND": 2357.8,
+            "COUNTRY_TOTAL_SPEND": 9666.4,
+            "COUNTRY_SHARE": 0.24391707357444342,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUSTOMER_NAME": "Customer 39",
+            "CUSTOMER_SPEND": 1685.6,
+            "COUNTRY_TOTAL_SPEND": 9666.4,
+            "COUNTRY_SHARE": 0.17437722419928825,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUSTOMER_NAME": "Customer 15",
+            "CUSTOMER_SPEND": 1658.6,
+            "COUNTRY_TOTAL_SPEND": 9666.4,
+            "COUNTRY_SHARE": 0.17158404369775718,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUSTOMER_NAME": "Customer 7",
+            "CUSTOMER_SPEND": 672.2,
+            "COUNTRY_TOTAL_SPEND": 9666.4,
+            "COUNTRY_SHARE": 0.06953984937515517,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUSTOMER_NAME": "Customer 28",
+            "CUSTOMER_SPEND": 2794.8,
+            "COUNTRY_TOTAL_SPEND": 9921.48,
+            "COUNTRY_SHARE": 0.2816918443619299,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUSTOMER_NAME": "Customer 20",
+            "CUSTOMER_SPEND": 2095.6,
+            "COUNTRY_TOTAL_SPEND": 9921.48,
+            "COUNTRY_SHARE": 0.21121848756435532,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUSTOMER_NAME": "Customer 4",
+            "CUSTOMER_SPEND": 1976.08,
+            "COUNTRY_TOTAL_SPEND": 9921.48,
+            "COUNTRY_SHARE": 0.19917189774106284,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUSTOMER_NAME": "Customer 36",
+            "CUSTOMER_SPEND": 1554.5,
+            "COUNTRY_TOTAL_SPEND": 9921.48,
+            "COUNTRY_SHARE": 0.1566802533492987,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUSTOMER_NAME": "Customer 12",
+            "CUSTOMER_SPEND": 1396.4,
+            "COUNTRY_TOTAL_SPEND": 9921.48,
+            "COUNTRY_SHARE": 0.14074513076678077,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "France",
+            "CUSTOMER_NAME": "Customer 29",
+            "CUSTOMER_SPEND": 2882.2,
+            "COUNTRY_TOTAL_SPEND": 8879.8,
+            "COUNTRY_SHARE": 0.32457938241852297,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "France",
+            "CUSTOMER_NAME": "Customer 21",
+            "CUSTOMER_SPEND": 2183,
+            "COUNTRY_TOTAL_SPEND": 8879.8,
+            "COUNTRY_SHARE": 0.24583887024482534,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "France",
+            "CUSTOMER_NAME": "Customer 37",
+            "CUSTOMER_SPEND": 1598.2,
+            "COUNTRY_TOTAL_SPEND": 8879.8,
+            "COUNTRY_SHARE": 0.17998153111556567,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "France",
+            "CUSTOMER_NAME": "Customer 13",
+            "CUSTOMER_SPEND": 1483.8,
+            "COUNTRY_TOTAL_SPEND": 8879.8,
+            "COUNTRY_SHARE": 0.16709835807112772,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "France",
+            "CUSTOMER_NAME": "Customer 5",
+            "CUSTOMER_SPEND": 584.8,
+            "COUNTRY_TOTAL_SPEND": 8879.8,
+            "COUNTRY_SHARE": 0.06585733912925967,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUSTOMER_NAME": "Customer 27",
+            "CUSTOMER_SPEND": 2707.4,
+            "COUNTRY_TOTAL_SPEND": 8226,
+            "COUNTRY_SHARE": 0.3291271577923657,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUSTOMER_NAME": "Customer 19",
+            "CUSTOMER_SPEND": 2008.2,
+            "COUNTRY_TOTAL_SPEND": 8226,
+            "COUNTRY_SHARE": 0.24412837345003646,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUSTOMER_NAME": "Customer 35",
+            "CUSTOMER_SPEND": 1606.6,
+            "COUNTRY_TOTAL_SPEND": 8226,
+            "COUNTRY_SHARE": 0.19530756139071237,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUSTOMER_NAME": "Customer 3",
+            "CUSTOMER_SPEND": 996.4,
+            "COUNTRY_TOTAL_SPEND": 8226,
+            "COUNTRY_SHARE": 0.12112813031850231,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUSTOMER_NAME": "Customer 11",
+            "CUSTOMER_SPEND": 847,
+            "COUNTRY_TOTAL_SPEND": 8226,
+            "COUNTRY_SHARE": 0.10296620471675176,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "India",
+            "CUSTOMER_NAME": "Customer 33",
+            "CUSTOMER_SPEND": 3231.8,
+            "COUNTRY_TOTAL_SPEND": 12921.98,
+            "COUNTRY_SHARE": 0.2501009907150452,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "India",
+            "CUSTOMER_NAME": "Customer 25",
+            "CUSTOMER_SPEND": 2532.6,
+            "COUNTRY_TOTAL_SPEND": 12921.98,
+            "COUNTRY_SHARE": 0.1959916359567187,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "India",
+            "CUSTOMER_NAME": "Customer 1",
+            "CUSTOMER_SPEND": 2468.98,
+            "COUNTRY_TOTAL_SPEND": 12921.98,
+            "COUNTRY_SHARE": 0.19106824186386298,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "India",
+            "CUSTOMER_NAME": "Customer 17",
+            "CUSTOMER_SPEND": 1833.4,
+            "COUNTRY_TOTAL_SPEND": 12921.98,
+            "COUNTRY_SHARE": 0.1418822811983922,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "India",
+            "CUSTOMER_NAME": "Customer 41",
+            "CUSTOMER_SPEND": 1773,
+            "COUNTRY_TOTAL_SPEND": 12921.98,
+            "COUNTRY_SHARE": 0.13720807492350243,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUSTOMER_NAME": "Customer 30",
+            "CUSTOMER_SPEND": 2969.6,
+            "COUNTRY_TOTAL_SPEND": 9273.1,
+            "COUNTRY_SHARE": 0.3202381080760479,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUSTOMER_NAME": "Customer 22",
+            "CUSTOMER_SPEND": 2270.4,
+            "COUNTRY_TOTAL_SPEND": 9273.1,
+            "COUNTRY_SHARE": 0.2448372173275388,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUSTOMER_NAME": "Customer 38",
+            "CUSTOMER_SPEND": 1641.9,
+            "COUNTRY_TOTAL_SPEND": 9273.1,
+            "COUNTRY_SHARE": 0.17706052991987578,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUSTOMER_NAME": "Customer 14",
+            "CUSTOMER_SPEND": 1571.2,
+            "COUNTRY_TOTAL_SPEND": 9273.1,
+            "COUNTRY_SHARE": 0.16943632657902966,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUSTOMER_NAME": "Customer 6",
+            "CUSTOMER_SPEND": 628.5,
+            "COUNTRY_TOTAL_SPEND": 9273.1,
+            "COUNTRY_SHARE": 0.06777668740766303,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "UK",
+            "CUSTOMER_NAME": "Customer 26",
+            "CUSTOMER_SPEND": 2620,
+            "COUNTRY_TOTAL_SPEND": 11148.98,
+            "COUNTRY_SHARE": 0.2349990761486701,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "UK",
+            "CUSTOMER_NAME": "Customer 2",
+            "CUSTOMER_SPEND": 2102.68,
+            "COUNTRY_TOTAL_SPEND": 11148.98,
+            "COUNTRY_SHARE": 0.18859841886881132,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "UK",
+            "CUSTOMER_NAME": "Customer 18",
+            "CUSTOMER_SPEND": 1920.8,
+            "COUNTRY_TOTAL_SPEND": 11148.98,
+            "COUNTRY_SHARE": 0.17228481888029218,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "UK",
+            "CUSTOMER_NAME": "Customer 42",
+            "CUSTOMER_SPEND": 1816.7,
+            "COUNTRY_TOTAL_SPEND": 11148.98,
+            "COUNTRY_SHARE": 0.16294764184705687,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "UK",
+            "CUSTOMER_NAME": "Customer 34",
+            "CUSTOMER_SPEND": 1519.2,
+            "COUNTRY_TOTAL_SPEND": 11148.98,
+            "COUNTRY_SHARE": 0.13626358644467926,
+            "RANK_NUM": 5
+          },
+          {
+            "COUNTRY": "USA",
+            "CUSTOMER_NAME": "Customer 32",
+            "CUSTOMER_SPEND": 3144.4,
+            "COUNTRY_TOTAL_SPEND": 10059.7,
+            "COUNTRY_SHARE": 0.31257393361631064,
+            "RANK_NUM": 1
+          },
+          {
+            "COUNTRY": "USA",
+            "CUSTOMER_NAME": "Customer 24",
+            "CUSTOMER_SPEND": 2445.2,
+            "COUNTRY_TOTAL_SPEND": 10059.7,
+            "COUNTRY_SHARE": 0.2430688787936022,
+            "RANK_NUM": 2
+          },
+          {
+            "COUNTRY": "USA",
+            "CUSTOMER_NAME": "Customer 16",
+            "CUSTOMER_SPEND": 1746,
+            "COUNTRY_TOTAL_SPEND": 10059.7,
+            "COUNTRY_SHARE": 0.17356382397089376,
+            "RANK_NUM": 3
+          },
+          {
+            "COUNTRY": "USA",
+            "CUSTOMER_NAME": "Customer 40",
+            "CUSTOMER_SPEND": 1729.3,
+            "COUNTRY_TOTAL_SPEND": 10059.7,
+            "COUNTRY_SHARE": 0.1719037347038182,
+            "RANK_NUM": 4
+          },
+          {
+            "COUNTRY": "USA",
+            "CUSTOMER_NAME": "Customer 8",
+            "CUSTOMER_SPEND": 715.9,
+            "COUNTRY_TOTAL_SPEND": 10059.7,
+            "COUNTRY_SHARE": 0.07116514408978399,
+            "RANK_NUM": 5
+          }
+        ],
+        "columns": [
+          "COUNTRY",
+          "CUSTOMER_NAME",
+          "CUSTOMER_SPEND",
+          "COUNTRY_TOTAL_SPEND",
+          "COUNTRY_SHARE",
+          "RANK_NUM"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "observed_rows_count": 40,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:21:08.920018"
+  },
+  {
+    "case_id": "OR-4",
+    "engine": "oracle",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGX090MDR9NAFN4YCWJPTC (1 steps).",
+    "duration_s": 152.588,
+    "statements": [
+      "WITH customer_spend AS (\n  SELECT c.country, c.cust_id, c.name, SUM(NVL(o.total, 0)) AS spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.country, c.cust_id, c.name\n),\nranked AS (\n  SELECT country, cust_id, name, spend,\n         ROW_NUMBER() OVER (PARTITION BY country ORDER BY spend DESC) AS rn,\n         RATIO_TO_REPORT(spend) OVER (PARTITION BY country) AS country_share\n  FROM customer_spend\n)\nSELECT country, cust_id, name, spend, country_share\nFROM ranked\nWHERE rn <= 5\nORDER BY country, rn;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGX0900ZYHSM9123HK8AF8",
+        "status": "ok",
+        "sql": "WITH customer_spend AS (\n  SELECT c.country, c.cust_id, c.name, SUM(NVL(o.total, 0)) AS spend\n  FROM customers c\n  JOIN orders o ON c.cust_id = o.cust_id\n  GROUP BY c.country, c.cust_id, c.name\n),\nranked AS (\n  SELECT country, cust_id, name, spend,\n         ROW_NUMBER() OVER (PARTITION BY country ORDER BY spend DESC) AS rn,\n         RATIO_TO_REPORT(spend) OVER (PARTITION BY country) AS country_share\n  FROM customer_spend\n)\nSELECT country, cust_id, name, spend, country_share\nFROM ranked\nWHERE rn <= 5\nORDER BY country, rn;",
+        "explanation": "Compute each customer's total spend per country, rank within country by spend descending, compute share of country total using RATIO_TO_REPORT, and return top 5 per country. Fixed reserved keyword alias 'share' to 'country_share' to avoid ORA-00923.",
+        "rows_affected": 40,
+        "rows": [
+          {
+            "COUNTRY": "Australia",
+            "CUST_ID": 31,
+            "NAME": "Customer 31",
+            "SPEND": 3057,
+            "COUNTRY_SHARE": 0.3162501034511297
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUST_ID": 23,
+            "NAME": "Customer 23",
+            "SPEND": 2357.8,
+            "COUNTRY_SHARE": 0.24391707357444342
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUST_ID": 39,
+            "NAME": "Customer 39",
+            "SPEND": 1685.6,
+            "COUNTRY_SHARE": 0.17437722419928825
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUST_ID": 15,
+            "NAME": "Customer 15",
+            "SPEND": 1658.6,
+            "COUNTRY_SHARE": 0.17158404369775718
+          },
+          {
+            "COUNTRY": "Australia",
+            "CUST_ID": 7,
+            "NAME": "Customer 7",
+            "SPEND": 672.2,
+            "COUNTRY_SHARE": 0.06953984937515517
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUST_ID": 28,
+            "NAME": "Customer 28",
+            "SPEND": 2794.8,
+            "COUNTRY_SHARE": 0.2816918443619299
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUST_ID": 20,
+            "NAME": "Customer 20",
+            "SPEND": 2095.6,
+            "COUNTRY_SHARE": 0.21121848756435532
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUST_ID": 4,
+            "NAME": "Customer 4",
+            "SPEND": 1976.08,
+            "COUNTRY_SHARE": 0.19917189774106284
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUST_ID": 36,
+            "NAME": "Customer 36",
+            "SPEND": 1554.5,
+            "COUNTRY_SHARE": 0.1566802533492987
+          },
+          {
+            "COUNTRY": "Canada",
+            "CUST_ID": 12,
+            "NAME": "Customer 12",
+            "SPEND": 1396.4,
+            "COUNTRY_SHARE": 0.14074513076678077
+          },
+          {
+            "COUNTRY": "France",
+            "CUST_ID": 29,
+            "NAME": "Customer 29",
+            "SPEND": 2882.2,
+            "COUNTRY_SHARE": 0.32457938241852297
+          },
+          {
+            "COUNTRY": "France",
+            "CUST_ID": 21,
+            "NAME": "Customer 21",
+            "SPEND": 2183,
+            "COUNTRY_SHARE": 0.24583887024482534
+          },
+          {
+            "COUNTRY": "France",
+            "CUST_ID": 37,
+            "NAME": "Customer 37",
+            "SPEND": 1598.2,
+            "COUNTRY_SHARE": 0.17998153111556567
+          },
+          {
+            "COUNTRY": "France",
+            "CUST_ID": 13,
+            "NAME": "Customer 13",
+            "SPEND": 1483.8,
+            "COUNTRY_SHARE": 0.16709835807112772
+          },
+          {
+            "COUNTRY": "France",
+            "CUST_ID": 5,
+            "NAME": "Customer 5",
+            "SPEND": 584.8,
+            "COUNTRY_SHARE": 0.06585733912925967
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUST_ID": 27,
+            "NAME": "Customer 27",
+            "SPEND": 2707.4,
+            "COUNTRY_SHARE": 0.3291271577923657
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUST_ID": 19,
+            "NAME": "Customer 19",
+            "SPEND": 2008.2,
+            "COUNTRY_SHARE": 0.24412837345003646
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUST_ID": 35,
+            "NAME": "Customer 35",
+            "SPEND": 1606.6,
+            "COUNTRY_SHARE": 0.19530756139071237
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUST_ID": 3,
+            "NAME": "Customer 3",
+            "SPEND": 996.4,
+            "COUNTRY_SHARE": 0.12112813031850231
+          },
+          {
+            "COUNTRY": "Germany",
+            "CUST_ID": 11,
+            "NAME": "Customer 11",
+            "SPEND": 847,
+            "COUNTRY_SHARE": 0.10296620471675176
+          },
+          {
+            "COUNTRY": "India",
+            "CUST_ID": 33,
+            "NAME": "Customer 33",
+            "SPEND": 3231.8,
+            "COUNTRY_SHARE": 0.2501009907150452
+          },
+          {
+            "COUNTRY": "India",
+            "CUST_ID": 25,
+            "NAME": "Customer 25",
+            "SPEND": 2532.6,
+            "COUNTRY_SHARE": 0.1959916359567187
+          },
+          {
+            "COUNTRY": "India",
+            "CUST_ID": 1,
+            "NAME": "Customer 1",
+            "SPEND": 2468.98,
+            "COUNTRY_SHARE": 0.19106824186386298
+          },
+          {
+            "COUNTRY": "India",
+            "CUST_ID": 17,
+            "NAME": "Customer 17",
+            "SPEND": 1833.4,
+            "COUNTRY_SHARE": 0.1418822811983922
+          },
+          {
+            "COUNTRY": "India",
+            "CUST_ID": 41,
+            "NAME": "Customer 41",
+            "SPEND": 1773,
+            "COUNTRY_SHARE": 0.13720807492350243
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUST_ID": 30,
+            "NAME": "Customer 30",
+            "SPEND": 2969.6,
+            "COUNTRY_SHARE": 0.3202381080760479
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUST_ID": 22,
+            "NAME": "Customer 22",
+            "SPEND": 2270.4,
+            "COUNTRY_SHARE": 0.2448372173275388
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUST_ID": 38,
+            "NAME": "Customer 38",
+            "SPEND": 1641.9,
+            "COUNTRY_SHARE": 0.17706052991987578
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUST_ID": 14,
+            "NAME": "Customer 14",
+            "SPEND": 1571.2,
+            "COUNTRY_SHARE": 0.16943632657902966
+          },
+          {
+            "COUNTRY": "Japan",
+            "CUST_ID": 6,
+            "NAME": "Customer 6",
+            "SPEND": 628.5,
+            "COUNTRY_SHARE": 0.06777668740766303
+          },
+          {
+            "COUNTRY": "UK",
+            "CUST_ID": 26,
+            "NAME": "Customer 26",
+            "SPEND": 2620,
+            "COUNTRY_SHARE": 0.2349990761486701
+          },
+          {
+            "COUNTRY": "UK",
+            "CUST_ID": 2,
+            "NAME": "Customer 2",
+            "SPEND": 2102.68,
+            "COUNTRY_SHARE": 0.18859841886881132
+          },
+          {
+            "COUNTRY": "UK",
+            "CUST_ID": 18,
+            "NAME": "Customer 18",
+            "SPEND": 1920.8,
+            "COUNTRY_SHARE": 0.17228481888029218
+          },
+          {
+            "COUNTRY": "UK",
+            "CUST_ID": 42,
+            "NAME": "Customer 42",
+            "SPEND": 1816.7,
+            "COUNTRY_SHARE": 0.16294764184705687
+          },
+          {
+            "COUNTRY": "UK",
+            "CUST_ID": 34,
+            "NAME": "Customer 34",
+            "SPEND": 1519.2,
+            "COUNTRY_SHARE": 0.13626358644467926
+          },
+          {
+            "COUNTRY": "USA",
+            "CUST_ID": 32,
+            "NAME": "Customer 32",
+            "SPEND": 3144.4,
+            "COUNTRY_SHARE": 0.31257393361631064
+          },
+          {
+            "COUNTRY": "USA",
+            "CUST_ID": 24,
+            "NAME": "Customer 24",
+            "SPEND": 2445.2,
+            "COUNTRY_SHARE": 0.2430688787936022
+          },
+          {
+            "COUNTRY": "USA",
+            "CUST_ID": 16,
+            "NAME": "Customer 16",
+            "SPEND": 1746,
+            "COUNTRY_SHARE": 0.17356382397089376
+          },
+          {
+            "COUNTRY": "USA",
+            "CUST_ID": 40,
+            "NAME": "Customer 40",
+            "SPEND": 1729.3,
+            "COUNTRY_SHARE": 0.1719037347038182
+          },
+          {
+            "COUNTRY": "USA",
+            "CUST_ID": 8,
+            "NAME": "Customer 8",
+            "SPEND": 715.9,
+            "COUNTRY_SHARE": 0.07116514408978399
+          }
+        ],
+        "columns": [
+          "COUNTRY",
+          "CUST_ID",
+          "NAME",
+          "SPEND",
+          "COUNTRY_SHARE"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "observed_rows_count": 40,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:23:42.837571"
+  }
+]

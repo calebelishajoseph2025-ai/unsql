@@ -1,0 +1,55 @@
+# Denied constructs for Oracle (D-120, D-118, Phase 18)
+
+[dynamic_sql]
+keywords = [
+    "execute immediate",
+    "dbms_sql",
+    "open for",
+]
+
+[transaction_control]
+keywords = [
+    "commit",
+    "rollback",
+    "savepoint",
+    "pragma autonomous_transaction",
+]
+
+[languages]
+allowed = [
+    "sql",
+    "plsql",
+]
+denied = [
+    "java",
+    "c",
+    "python",
+]
+
+[packages]
+denied = [
+    "utl_file",
+    "utl_http",
+    "utl_tcp",
+    "utl_smtp",
+    "utl_inaddr",
+    "utl_url",
+    "dbms_scheduler",
+    "dbms_job",
+    "dbms_pipe",
+    "dbms_lock",
+    "dbms_ldap",
+    "dbms_java",
+    "dbms_sql",
+]
+
+[functions]
+denied = []
+
+[commands]
+denied = [
+    "host",
+    "@script",
+    "@@script",
+    "start",
+]

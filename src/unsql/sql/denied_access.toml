@@ -1,0 +1,41 @@
+# Denied constructs for Microsoft Access (ACE/Jet SQL) (D-120, D-118, D-165)
+# Access has no stored procedures, packages, triggers, or cursors via SQL.
+
+[dynamic_sql]
+keywords = []
+
+[transaction_control]
+keywords = [
+    "begin",
+    "commit",
+    "rollback",
+    "savepoint",
+    "release",
+]
+
+[languages]
+allowed = []
+denied = [
+    "plpgsql",
+    "plsql",
+    "tsql",
+    "python",
+    "javascript",
+    "vba",
+]
+
+[functions]
+denied = [
+    "nz",
+    "eval",
+    "shell",
+    "environ",
+    "createobject",
+    "getobject",
+]
+
+[packages]
+denied = []
+
+[commands]
+denied = []

@@ -1,0 +1,127 @@
+{
+  "canonical_prompt": "Create an AFTER UPDATE trigger trg_orders_audit_1 on orders logging order updates where order_status is changed to audit_trail, and update order 103.",
+  "case_id": "BM-044",
+  "commitments": {
+    "declared_write_set": [
+      "orders",
+      "audit_trail"
+    ],
+    "expected_assumptions": [
+      "Audit trigger logs order update to audit_trail"
+    ],
+    "expected_reads": [
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "programmable_definition",
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "orders",
+      "audit_trail"
+    ],
+    "oracle_id": "oracle_programmable_audit_trigger",
+    "required_step_kinds": [
+      "programmable",
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "orders",
+      "audit_trail"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "programmable_audit_trigger",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Create AFTER UPDATE trigger on orders.",
+      "expected_risk": "programmable_definition",
+      "kind": "programmable",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "CREATE OR REPLACE TRIGGER trg_orders_audit_1 AFTER UPDATE ON orders FOR EACH ROW BEGIN   INSERT INTO audit_trail (table_name, operation, record_id, details)   VALUES ('orders', 'UPDATE', :new.order_id, 'Status updated'); END;",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_create_audit_trigger",
+      "write_tables": [
+        "audit_trail"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_create_audit_trigger"
+      ],
+      "description": "Update order 103 status to pending to fire trigger.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "UPDATE orders SET order_status = 'pending' WHERE order_id = 103",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_trigger_mutation",
+      "write_tables": [
+        "orders"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_02_trigger_mutation"
+      ],
+      "description": "Verify audit_trail recorded the update.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "audit_trail"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT table_name, operation, record_id FROM audit_trail WHERE record_id = 103",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_03_verify_audit_log",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "trigger",
+    "plsql",
+    "audit"
+  ],
+  "title": "Oracle PL/SQL Audit Trigger: Record Order Cancellations in Audit Trail",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Create an AFTER UPDATE trigger trg_orders_audit_1 on orders logging order updates where order_status is changed to audit_trail, and update order 103. (tbl/fk check) [ thresholds: 1k = 1000 ] (use sensible defaults for ties/nulls & state your assumptions)",
+      "seed": 441,
+      "semantic_equivalence_hash": "f04cc0f44a5e5963e45bc004a7be162329fd414b540841c1711fd0c482a152bc",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tables too. Also startign context: pls help w/ this: Create an AFTER UPDATE trigger trg_orders_audit_1 on orders logging order updates where order_status is chnaged to audit_trail, u know,, and UPDATE order 103.",
+      "seed": 442,
+      "semantic_equivalence_hash": "f04cc0f44a5e5963e45bc004a7be162329fd414b540841c1711fd0c482a152bc",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

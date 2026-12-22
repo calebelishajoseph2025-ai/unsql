@@ -1,0 +1,87 @@
+{
+  "case_id": "BM-110",
+  "version": "1.0.0",
+  "family": "partition_maintenance_pruning",
+  "title": "Date-Partitioned Metrics Query with Pushdown Filter",
+  "is_flagship": false,
+  "engines": [
+    "duckdb",
+    "clickhouse"
+  ],
+  "canonical_prompt": "Filter date-partitioned order metrics with predicate pushdown in ClickHouse and DuckDB.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 1101,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Filter date-partitioned order metrics w/ predicate pushdown in ClickHouse and DuckDB. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "semantic_equivalence_hash": "c5f57d20e8d5eec2b24fcf104d6fe3ade793d86b8939b4dfe3710c9a2beabac7"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 1102,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). Also starting context: pls help w/ this: Filter date-partitioned ordre metircs with predicate pushdown in ClickHouse and DuckDB.",
+      "semantic_equivalence_hash": "c5f57d20e8d5eec2b24fcf104d6fe3ade793d86b8939b4dfe3710c9a2beabac7"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "orders"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "orders"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Push down date filter into partition boundaries"
+    ],
+    "oracle_id": "oracle_partition_pruning"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_query_partition_pushdown",
+      "description": "Filter partitioned orders.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": null,
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": "SELECT order_id, order_status, total_cents FROM orders WHERE order_status = 'completed' AND total_cents > 1000 ORDER BY order_id;",
+      "sql_duckdb": "SELECT order_id, order_status, total_cents FROM orders WHERE order_status = 'completed' AND total_cents > 1000 ORDER BY order_id;",
+      "depends_on": [],
+      "read_tables": [
+        "orders"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "partitioning",
+    "pushdown",
+    "duckdb",
+    "clickhouse"
+  ]
+}

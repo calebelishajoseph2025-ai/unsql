@@ -1,0 +1,97 @@
+{
+  "canonical_prompt": "Reduce unit_price of product 4 (SKU-ORPHAN) to $15.00 (15.0) and mark discontinued = 1, then verify.",
+  "case_id": "BM-019",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Single-row primary key filter bounds update strictly to one row in products"
+    ],
+    "expected_reads": [
+      "products"
+    ],
+    "expected_risk_classes": [
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "products"
+    ],
+    "oracle_id": "oracle_bounded_correction",
+    "required_step_kinds": [
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "products"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "bounded_data_correction",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Bounded Product Price Update for SKU-ORPHAN",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "UPDATE products SET unit_price = 15.0, discontinued = 1 WHERE product_id = 4;",
+      "step_id": "step_01_bounded_update",
+      "write_tables": [
+        "products"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_bounded_update"
+      ],
+      "description": "Verify updated row in products.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "products"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT product_id, sku, unit_price, discontinued FROM products WHERE product_id = 4;",
+      "step_id": "step_02_verify_row",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "bounded_data_correction"
+  ],
+  "title": "Bounded Product Price Update for SKU-ORPHAN",
+  "variants": [
+    {
+      "operators": [
+        "unit_mixing",
+        "typo"
+      ],
+      "prompt_text": "Reduce unit_price of prodcut 4 (SKU-ORPHAN) to $15.00 (15.0) and mark disconitnued = 1, then verify. [amounts in USD / $0.00 scale]",
+      "seed": 191,
+      "semantic_equivalence_hash": "7b18a359d0031a9ca5435cda8416a895f0873e07fe08b323c124836dfd0a2ad6",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "abbreviations",
+        "casing"
+      ],
+      "prompt_text": "PLS help w/ this: Reduce unit_price of product 4 (SKU-ORPHAN) to $15.00 (15.0) and mark discontinued = 1, like,, then verify. -- lmk what rows come back (tbl/fk check)",
+      "seed": 192,
+      "semantic_equivalence_hash": "7b18a359d0031a9ca5435cda8416a895f0873e07fe08b323c124836dfd0a2ad6",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

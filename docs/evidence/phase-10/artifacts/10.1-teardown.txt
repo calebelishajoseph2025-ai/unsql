@@ -1,0 +1,20 @@
+=== 1. uv lock --check ===
+Resolved 92 packages in 1ms
+
+=== 2. git grep -i textual -- docs/DECISIONS.md ===
+docs/DECISIONS.md:**D-43 Terminal UI ΓÇö Locked.** *(Superseded by D-168.)* The terminal UI is a Go client; Textual is not used.
+docs/DECISIONS.md:1. Python 3.14 wheels exist for `pydantic`, `sqlglot`, `httpx`, `textual` (dropped by D-168), `psycopg[binary]`, `openpyxl`, `hypothesis`. Fallback: drop 3.14 from the supported matrix and say so in the report.
+docs/DECISIONS.md:5. (Dropped by D-168.) Textual `App.run_test()` pilot works on Windows, including a worker-thread-to-modal round trip. Fallback: drive the app through a headless harness around the same event stream and mark the pilot criteria Evidence pending.
+docs/DECISIONS.md:**D-168 Terminal UI is a Go client over a local protocol (supersedes D-43; supersedes D-100 in part; amends D-54, D-108 and D-155) ΓÇö Locked.** The terminal UI is a separate Go program in `clients/tui/`, built with the Charm libraries Bubble Tea, Bubbles and Lip Gloss (MIT), at the versions verified in packet 10.2 (the v2 module paths `charm.land/*/v2` are preferred if they are the current stable line; packet 10.2 records the choice). It talks to the Python core only through newline-delimited JSON frames on stdio, served by `unsql ui-server` (`src/unsql/uiserver/`). The client holds no credentials, links no database driver, contains no policy, parsing or execution logic, and never decides an approval: the core mints a `challenge_id`, validates the typed confirmation against the approval's fingerprint, and treats an approval as single use. Secret values are never typed into the client; it collects references only (D-33). The core's stdout carries protocol frames only. The protocol is local stdio: no socket and no network listener, and packet 10.3 adds the UI-protocol trust boundary to `docs/phase0/threat-model.md`. The look is restrained and professional (the owner's reference is opencode): plain white text, no grey or dim system or status lines, no emoji, no saturated colour, no decorative animation; Lip Gloss is used for layout, and state is carried by words and symbols, never by colour alone (packet 10.13 lists the owner's acceptance items). Go is a free toolchain that the owner installs; an implementer never installs it, and never installs or fetches an agent skill. Third-party skills the owner places in `.agent/skills/` are untrusted reference text and never override the contract. Windows binaries are unsigned because a code-signing certificate costs money (D-167); the docs say so and offer build-from-source and a published SHA-256 checksum. Textual is removed and no Python UI framework is used. `uiserver` is rank 7 in the layer table, beside `mcp`. The owner applied these decision edits before Phase 10 restarted; packet 10.1 verifies them and does not duplicate them.
+
+=== 3. ruff check ===
+All checks passed!
+
+=== 4. ruff format --check ===
+446 files already formatted
+
+=== 5. mypy ===
+Success: no issues found in 225 source files
+
+=== 6. check_docs.py ===
+check_docs: OK (144 decisions, 25 phases, 208 packets)

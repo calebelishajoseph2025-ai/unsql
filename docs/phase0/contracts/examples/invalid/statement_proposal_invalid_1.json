@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "sql": "",
+  "parameters": {},
+  "expected_kind": "select",
+  "intended_resources": [],
+  "explanation": "Empty SQL not allowed"
+}

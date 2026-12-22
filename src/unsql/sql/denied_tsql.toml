@@ -1,0 +1,42 @@
+# Denied constructs, commands, and packages for Microsoft SQL Server (T-SQL) (Packet 20.5, D-120)
+
+[commands]
+denied = [
+    "xp_cmdshell",
+    "openrowset",
+    "openquery",
+    "opendatasource",
+    "bulk insert",
+    "sp_configure",
+    "reconfigure",
+    "sp_executesql",
+    "use",
+    "shutdown",
+    "checkpoint",
+    "kill",
+]
+
+[functions]
+denied = [
+    "xp_cmdshell",
+    "openrowset",
+    "openquery",
+    "opendatasource",
+    "openxml",
+]
+
+[packages]
+denied = []
+
+[languages]
+denied = []
+
+[dynamic_sql]
+keywords = [
+    "sp_executesql",
+    "exec",
+    "execute",
+]
+
+[transaction_control]
+keywords = []

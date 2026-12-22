@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 5 items
+
+tests/unit/test_engine_execution.py::test_execution_limits_boundary_validation PASSED [ 20%]
+tests/unit/test_engine_execution.py::test_cell_truncation_preserves_primitives_and_truncates_blobs PASSED [ 40%]
+tests/unit/test_engine_execution.py::test_format_execution_rows_row_capping_and_withheld_accounting PASSED [ 60%]
+tests/unit/test_engine_execution.py::test_sqlite_integration_row_and_cell_bounds PASSED [ 80%]
+tests/unit/test_engine_execution.py::test_sqlite_execution_when_disconnected PASSED [100%]
+
+============================== 5 passed in 0.33s ==============================

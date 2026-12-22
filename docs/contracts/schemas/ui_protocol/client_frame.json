@@ -1,0 +1,361 @@
+{
+  "$defs": {
+    "ApprovalResponseFrame": {
+      "additionalProperties": false,
+      "description": "Client response to an approval challenge.",
+      "properties": {
+        "approved": {
+          "title": "Approved",
+          "type": "boolean"
+        },
+        "challenge_id": {
+          "title": "Challenge Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "approval_response",
+          "default": "approval_response",
+          "title": "Type",
+          "type": "string"
+        },
+        "typed_confirmation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Typed Confirmation"
+        }
+      },
+      "required": [
+        "frame_id",
+        "request_id",
+        "challenge_id",
+        "approved"
+      ],
+      "title": "ApprovalResponseFrame",
+      "type": "object"
+    },
+    "CancelFrame": {
+      "additionalProperties": false,
+      "description": "Client request to cancel in-flight work.",
+      "properties": {
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "cancel",
+          "default": "cancel",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "request_id"
+      ],
+      "title": "CancelFrame",
+      "type": "object"
+    },
+    "ClarificationResponseFrame": {
+      "additionalProperties": false,
+      "description": "Client response to a clarification question.",
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "answers": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answers"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "clarification_response",
+          "default": "clarification_response",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "request_id",
+        "question_id",
+        "answer"
+      ],
+      "title": "ClarificationResponseFrame",
+      "type": "object"
+    },
+    "ClientHelloFrame": {
+      "additionalProperties": false,
+      "description": "Client handshake initialization frame.",
+      "properties": {
+        "client_name": {
+          "title": "Client Name",
+          "type": "string"
+        },
+        "client_version": {
+          "title": "Client Version",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "hello",
+          "default": "hello",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "client_name",
+        "client_version"
+      ],
+      "title": "ClientHelloFrame",
+      "type": "object"
+    },
+    "CommandFrame": {
+      "additionalProperties": false,
+      "description": "Client execution of a slash command or workflow directive.",
+      "properties": {
+        "command_line": {
+          "title": "Command Line",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "command",
+          "default": "command",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "command_line"
+      ],
+      "title": "CommandFrame",
+      "type": "object"
+    },
+    "SubmitRequestFrame": {
+      "additionalProperties": false,
+      "description": "Client submission of a natural-language prompt or direct query.",
+      "properties": {
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "submit_request",
+          "default": "submit_request",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "request_id",
+        "prompt"
+      ],
+      "title": "SubmitRequestFrame",
+      "type": "object"
+    },
+    "SwitchConnectionFrame": {
+      "additionalProperties": false,
+      "description": "Client request to switch the active database connection.",
+      "properties": {
+        "connection_id": {
+          "title": "Connection Id",
+          "type": "string"
+        },
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "switch_connection",
+          "default": "switch_connection",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "connection_id"
+      ],
+      "title": "SwitchConnectionFrame",
+      "type": "object"
+    },
+    "SwitchModelFrame": {
+      "additionalProperties": false,
+      "description": "Client request to switch the active AI provider model.",
+      "properties": {
+        "frame_id": {
+          "title": "Frame Id",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "type": {
+          "const": "switch_model",
+          "default": "switch_model",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "frame_id",
+        "provider",
+        "model"
+      ],
+      "title": "SwitchModelFrame",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "approval_response": "#/$defs/ApprovalResponseFrame",
+      "cancel": "#/$defs/CancelFrame",
+      "clarification_response": "#/$defs/ClarificationResponseFrame",
+      "command": "#/$defs/CommandFrame",
+      "hello": "#/$defs/ClientHelloFrame",
+      "submit_request": "#/$defs/SubmitRequestFrame",
+      "switch_connection": "#/$defs/SwitchConnectionFrame",
+      "switch_model": "#/$defs/SwitchModelFrame"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ClientHelloFrame"
+    },
+    {
+      "$ref": "#/$defs/SubmitRequestFrame"
+    },
+    {
+      "$ref": "#/$defs/ApprovalResponseFrame"
+    },
+    {
+      "$ref": "#/$defs/ClarificationResponseFrame"
+    },
+    {
+      "$ref": "#/$defs/CancelFrame"
+    },
+    {
+      "$ref": "#/$defs/CommandFrame"
+    },
+    {
+      "$ref": "#/$defs/SwitchModelFrame"
+    },
+    {
+      "$ref": "#/$defs/SwitchConnectionFrame"
+    }
+  ]
+}

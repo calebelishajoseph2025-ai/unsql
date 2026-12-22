@@ -1,0 +1,56 @@
+# Denied constructs for MySQL and MariaDB (D-104, D-120)
+
+[dynamic_sql]
+keywords = [
+    "execute",
+    "prepare",
+    "deallocate",
+]
+
+[transaction_control]
+keywords = [
+    "commit",
+    "rollback",
+    "savepoint",
+    "release",
+]
+
+[languages]
+allowed = [
+    "sql",
+]
+denied = [
+    "c",
+    "java",
+]
+
+[functions]
+denied = [
+    "sleep",
+    "benchmark",
+    "load_file",
+    "sys_eval",
+    "sys_exec",
+    "sys_get",
+    "sys_set",
+    "sys_bineval",
+    "do_system",
+]
+
+[commands]
+denied = [
+    "into outfile",
+    "into dumpfile",
+    "load data infile",
+    "load data local infile",
+    "install plugin",
+    "uninstall plugin",
+    "shutdown",
+    "kill",
+    "reset master",
+    "reset slave",
+    "change master to",
+    "purge binary logs",
+    "grant",
+    "revoke",
+]

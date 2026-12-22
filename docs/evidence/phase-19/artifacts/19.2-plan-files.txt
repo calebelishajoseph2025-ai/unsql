@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 8 items
+
+tests/unit/test_plan_files.py::test_render_plan_markdown_is_deterministic PASSED [ 12%]
+tests/unit/test_plan_files.py::test_render_plan_json_is_deterministic PASSED [ 25%]
+tests/unit/test_plan_files.py::test_write_and_load_plan_files PASSED     [ 37%]
+tests/unit/test_plan_files.py::test_load_missing_plan_file_raises_not_found PASSED [ 50%]
+tests/unit/test_plan_files.py::test_verify_plan_fingerprint_matching PASSED [ 62%]
+tests/unit/test_plan_files.py::test_verify_plan_fingerprint_drift_detected PASSED [ 75%]
+tests/unit/test_plan_files.py::test_identify_drifted_steps PASSED        [ 87%]
+tests/unit/test_plan_files.py::test_app_service_plan_file_workflow PASSED [100%]
+
+============================== 8 passed in 0.79s ==============================

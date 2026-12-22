@@ -1,0 +1,100 @@
+{
+  "canonical_prompt": "Find all customers who have never placed an order using an outer join gap check, and also check empty archived_orders.",
+  "case_id": "BM-009",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Unmatched rows identified via LEFT JOIN ... WHERE child key IS NULL",
+      "Results sorted deterministically by primary key ascending"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders",
+      "archived_orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_relational_gaps",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders",
+      "archived_orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "relational_gaps_outer_joins",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Unmatched Customers Without Orders",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT c.customer_id, c.full_name, c.tier FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id ASC;",
+      "step_id": "step_01_gap_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_gap_query"
+      ],
+      "description": "Check row count of archived_orders for completeness.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "archived_orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT COUNT(*) AS archived_count FROM archived_orders;",
+      "step_id": "step_02_verify_empty_archived",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "relational_gaps_outer_joins"
+  ],
+  "title": "Unmatched Customers Without Orders",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Find all custs who have never placed an order using an outer join gap check, and also check empty archived_orders. (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 91,
+      "semantic_equivalence_hash": "8626882fafb5696859f9bf162b56df6bb6ff883812d8e46fe0aadf4274aea7e3",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. ok so like, Find all customers who have nevre placed an order using an outer join gap check, uh,, and also cehck empty archived_orders.",
+      "seed": 92,
+      "semantic_equivalence_hash": "8626882fafb5696859f9bf162b56df6bb6ff883812d8e46fe0aadf4274aea7e3",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,89 @@
+{
+  "case_id": "BM-096",
+  "version": "1.0.0",
+  "family": "aggregation_ties_nulls",
+  "title": "DuckDB Departmental Customer Distribution",
+  "is_flagship": false,
+  "engines": [
+    "duckdb"
+  ],
+  "canonical_prompt": "List all departments with customer counts, showing 0 for departments with no customers in DuckDB.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 961,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "List all depts w/ customer counts, showing 0 for departments with no custs in DuckDB. [amounts in USD / $0.00 scale] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "semantic_equivalence_hash": "ad3ddfc38849777500dbf88062ff3a015790f74aee4f96cb7e7d6b1febfff80c"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 962,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. Also starting context: pls help w/ this: List all deparmtents with customer counts, u know,, sohwing 0 for departments with no customers in DuckDB.",
+      "semantic_equivalence_hash": "ad3ddfc38849777500dbf88062ff3a015790f74aee4f96cb7e7d6b1febfff80c"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "departments",
+      "customers"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "departments",
+      "customers"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Use LEFT JOIN and count"
+    ],
+    "oracle_id": "oracle_analytics_rollup"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_dept_customer_summary",
+      "description": "Calculate customer counts per department with outer join.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": null,
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": "SELECT d.dept_id, d.dept_name, COUNT(c.customer_id) AS customer_count FROM departments d LEFT JOIN customers c ON d.dept_id = c.dept_id GROUP BY d.dept_id, d.dept_name ORDER BY d.dept_id;",
+      "depends_on": [],
+      "read_tables": [
+        "departments",
+        "customers"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "duckdb",
+    "embedded",
+    "olap",
+    "single_file"
+  ]
+}

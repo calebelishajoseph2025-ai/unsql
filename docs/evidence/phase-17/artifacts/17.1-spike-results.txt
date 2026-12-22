@@ -1,0 +1,47 @@
+==================================================================
+UNSQL Phase 17 Verification Spike (D-119, D-122, D-124, D-125, D-145)
+==================================================================
+--- Spike 1: sqlglot behavior ---
+1.1 SQLite trigger parsed statement count: 3
+    stmt[0]: Command
+    stmt[1]: Update
+    stmt[2]: EndStatement
+1.2 PG CREATE FUNCTION node: Create
+1.3a PG DO node: Command
+1.3b PG CALL node: Command
+1.4a Oracle block exception: ParseError: Invalid expression / Unexpected token. Line 1, Col: 10.
+  BEGIN [4mNULL[0m; END;
+1.4b Oracle q-string node: Select
+
+--- Spike 2: sqlite3.complete_statement behavior ---
+2.1 Trigger without END: complete=False
+2.2 Trigger with END (no semicolon): complete=False
+2.3 Trigger with END; (with semicolon): complete=True
+
+--- Spike 3: pg_stat_xact_all_tables deltas ---
+3.1 Inside transaction: ins_before=0, ins_after=3, delta=3
+3.2 After rollback in new transaction: n_tup_ins=3 (no carry-over)
+
+--- Spike 4: READ ONLY containment blocking STABLE-calls-VOLATILE writes ---
+4.1 Natively blocked by Postgres engine: SQLSTATE=25006 (cannot execute INSERT in a read-only transaction
+CONTEXT:  SQL statement "INSERT INTO spike_escape_tbl VALUES (99)"
+PL/pgSQL function spike_volatile_writer() line 1 at SQL statement
+PL/pgSQL function spike_stable_wrapper() line 1 at RETURN)
+
+--- Spike 5: PL/pgSQL compile-time syntax check vs deferred runtime error ---
+5.1 Syntax error rejected at CREATE time: 42601 (syntax error at or near "INVALID")
+5.2 Missing-table reference accepted at CREATE time (deferred to runtime)!
+    Invoking function failed at runtime as expected: 42P01
+
+--- Spike 6: psycopg 3 notice handlers capture RAISE NOTICE output ---
+6.1 Notices captured: ['unsql notice capture proof']
+
+==================================================================
+SPIKE SUMMARY:
+1. sqlglot behavior verified: res1['sqlite_trigger_split']=True, res1['pg_fn_node']='Create', res1['pg_do_node']='Command'
+2. sqlite3.complete_statement verified: res2['without_end']=False, res2['with_end_semicolon']=True
+3. pg_stat_xact_all_tables verified: delta=3, post_rollback=3
+4. READ ONLY containment verified: blocked=True, sqlstate=25006
+5. Compile vs runtime verified: syntax_rejected=True, missing_table_deferred=True
+6. Notice capture verified: res6['success']=True
+==================================================================

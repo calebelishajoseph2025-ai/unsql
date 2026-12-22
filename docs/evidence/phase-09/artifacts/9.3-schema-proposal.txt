@@ -1,0 +1,27 @@
+=== PACKET 9.3 SCHEMA PROPOSAL ===
+All checks passed!
+
+5 files already formatted
+
+pyproject.toml: note: unused section(s): module = ['unsql.policy.*', 'unsql.runtime.*', 'unsql.sql.*']
+Success: no issues found in 5 source files
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 7 items
+
+tests/unit/test_io_schema_proposal.py::TestTypeInferenceRules::test_mixed_types_inferred_for_sqlite_and_postgres PASSED [ 14%]
+tests/unit/test_io_schema_proposal.py::TestTypeInferenceRules::test_failed_parse_in_sample_falls_back_to_text_with_warning PASSED [ 28%]
+tests/unit/test_io_schema_proposal.py::TestTypeInferenceRules::test_all_null_column_defaults_to_nullable_text_with_warning PASSED [ 42%]
+tests/unit/test_io_schema_proposal.py::TestSchemaOverridesAndCoercion::test_apply_schema_overrides_and_confirmation PASSED [ 57%]
+tests/unit/test_io_schema_proposal.py::TestSchemaOverridesAndCoercion::test_invalid_override_column_or_duplicate_rename_rejected PASSED [ 71%]
+tests/unit/test_io_schema_proposal.py::TestSchemaOverridesAndCoercion::test_coerce_cell_value_for_all_logical_types PASSED [ 85%]
+tests/unit/test_io_schema_proposal.py::TestSchemaOverridesAndCoercion::test_property_integer_columns_always_infer_as_integer PASSED [100%]
+
+============================== 7 passed in 0.65s ==============================
+

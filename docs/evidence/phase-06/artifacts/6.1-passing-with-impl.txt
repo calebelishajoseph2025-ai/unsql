@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 12 items
+
+tests/unit/test_plan_dag.py::test_linear_dag_topological_sort PASSED     [  8%]
+tests/unit/test_plan_dag.py::test_diamond_dag_topological_sort PASSED    [ 16%]
+tests/unit/test_plan_dag.py::test_direct_cycle_rejection PASSED          [ 25%]
+tests/unit/test_plan_dag.py::test_indirect_cycle_rejection PASSED        [ 33%]
+tests/unit/test_plan_dag.py::test_self_dependency_rejection PASSED       [ 41%]
+tests/unit/test_plan_dag.py::test_missing_dependency_rejection PASSED    [ 50%]
+tests/unit/test_plan_dag.py::test_ready_steps_and_cascade_invalidation PASSED [ 58%]
+tests/unit/test_plan_dag.py::test_result_reference_parsing_and_resolution PASSED [ 66%]
+tests/unit/test_plan_dag.py::test_result_reference_resolution_errors PASSED [ 75%]
+tests/unit/test_plan_dag.py::test_parameter_references_substitution PASSED [ 83%]
+tests/unit/test_plan_dag.py::test_step_groups_preservation PASSED        [ 91%]
+tests/unit/test_plan_dag.py::test_plan_completeness_limit PASSED         [100%]
+
+============================= 12 passed in 0.69s ==============================

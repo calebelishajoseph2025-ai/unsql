@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "sql": "UPDATE users SET email = :email WHERE id = :id",
+  "parameters": {
+    "email": "new_email@example.com",
+    "id": 42
+  },
+  "expected_kind": "update",
+  "intended_resources": [
+    {
+      "name": "users",
+      "kind": "table"
+    }
+  ],
+  "explanation": "Update user email with primary key parameter equality",
+  "expected_result_shape": {
+    "rows_affected": 1
+  }
+}

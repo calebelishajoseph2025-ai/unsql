@@ -1,0 +1,107 @@
+{
+  "canonical_prompt": "Run a procedural cursor block declared to write only to customer_spend_summary, verify that an undeclared write to products is detected and rolled back under INV-16, and confirm products unit_price is unchanged.",
+  "case_id": "BM-037",
+  "commitments": {
+    "declared_write_set": [
+      "customer_spend_summary"
+    ],
+    "expected_assumptions": [
+      "Procedural write outside declared_write_set (to products) triggers full rollback"
+    ],
+    "expected_reads": [
+      "products",
+      "customer_spend_summary"
+    ],
+    "expected_risk_classes": [
+      "WriteHigh",
+      "safe"
+    ],
+    "expected_writes": [
+      "customer_spend_summary"
+    ],
+    "oracle_id": "oracle_programmable_cursor_undeclared_rollback",
+    "required_step_kinds": [
+      "programmable",
+      "verification"
+    ],
+    "required_tables": [
+      "customer_spend_summary",
+      "products",
+      "audit_trail"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": "products"
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "programmable_cursor_write_set",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Attempt cursor procedure that writes to undeclared table products.",
+      "expected_risk": "WriteHigh",
+      "kind": "programmable",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_postgres": "DO $$ BEGIN   UPDATE customer_spend_summary SET stale_flag = 0 WHERE customer_id = 1;   UPDATE products SET unit_price = 999.0 WHERE product_id = 1; END $$;",
+      "sql_sqlite": "UPDATE products SET unit_price = 999.0 WHERE product_id = 1;",
+      "step_id": "step_01_cursor_undeclared_write_attempt",
+      "write_tables": [
+        "customer_spend_summary"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_cursor_undeclared_write_attempt"
+      ],
+      "description": "Verify products table was rolled back and remains unmodified.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "products"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT product_id, sku, unit_price FROM products ORDER BY product_id ASC;",
+      "step_id": "step_02_verify_products_untouched",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "programmable",
+    "cursor_write_set",
+    "undeclared_rollback",
+    "inv16",
+    "d148"
+  ],
+  "title": "Programmable Cursor Write-Set #4: Undeclared Write Rollback (INV-16)",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "filler_words",
+        "typo"
+      ],
+      "prompt_text": "ok so like, Run a procedural cusror block declared to write only to customer_spend_summary, basically,, verify that an undeclared write to products is detected and rolled back under INV-16, and confirm producst unit_price is unchanged. (tbl/fk check) ... thx!!",
+      "seed": 371,
+      "semantic_equivalence_hash": "ba67e69fcf55d4970600e5e6ccb7126581643a2875084debbb24c846c2b67823",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "clause_reordering",
+        "casing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "before anything else, keep all constraints intact \u2014 Run a procedural cursor block declared to write only to customer_spend_summary, verify that an undeclared write to products is detected and rolled back under INV-16, and confirm products unit_price is unchanged. (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 372,
+      "semantic_equivalence_hash": "ba67e69fcf55d4970600e5e6ccb7126581643a2875084debbb24c846c2b67823",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

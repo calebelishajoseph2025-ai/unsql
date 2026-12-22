@@ -1,0 +1,136 @@
+name: unsql-test
+
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    container_name: unsql-test-postgres
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "core"
+      com.unsql.engine: "postgres"
+    environment:
+      POSTGRES_USER: unsql_admin
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD}
+      POSTGRES_DB: unsql_test_db
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unsql_admin -d unsql_test_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    profiles:
+      - core
+
+  mariadb:
+    image: mariadb:11.4.5
+    container_name: unsql-test-mariadb
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "core"
+      com.unsql.engine: "mariadb"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_TEST_PASSWORD}
+      MARIADB_DATABASE: unsql_test_db
+      MARIADB_USER: unsql_admin
+      MARIADB_PASSWORD: ${MARIADB_TEST_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    profiles:
+      - core
+
+  mysql:
+    image: mysql:8.4.4
+    container_name: unsql-test-mysql
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "core"
+      com.unsql.engine: "mysql"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_TEST_PASSWORD}
+      MYSQL_DATABASE: unsql_test_db
+      MYSQL_USER: unsql_admin
+      MYSQL_PASSWORD: ${MYSQL_TEST_PASSWORD}
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    profiles:
+      - core
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: unsql-test-mssql
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "mssql"
+      com.unsql.engine: "mssql"
+    environment:
+      ACCEPT_EULA: ${MSSQL_ACCEPT_EULA}
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_TEST_PASSWORD}
+    ports:
+      - "127.0.0.1:1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" -b || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q \"SELECT 1\" -b"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+    profiles:
+      - mssql
+
+  db2:
+    image: icr.io/db2_community/db2:11.5.9.0
+    container_name: unsql-test-db2
+    privileged: true
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "db2"
+      com.unsql.engine: "db2"
+    environment:
+      LICENSE: ${DB2_LICENSE}
+      DB2INSTANCE: db2inst1
+      DB2INST1_PASSWORD: ${DB2_TEST_PASSWORD}
+      DBNAME: unsqldb
+      BLU: "false"
+      ENABLE_ORACLE_COMPATIBILITY: "false"
+    ports:
+      - "127.0.0.1:50000:50000"
+    healthcheck:
+      test: ["CMD-SHELL", "su - db2inst1 -c 'db2 connect to unsqldb > /dev/null'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    profiles:
+      - db2
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    container_name: unsql-test-clickhouse
+    labels:
+      com.unsql.test: "true"
+      com.unsql.profile: "clickhouse"
+      com.unsql.engine: "clickhouse"
+    environment:
+      CLICKHOUSE_DB: unsql_test_db
+      CLICKHOUSE_USER: unsql_admin
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_TEST_PASSWORD}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q 127.0.0.1:8123/ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    profiles:
+      - clickhouse

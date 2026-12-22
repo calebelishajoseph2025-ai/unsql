@@ -1,0 +1,25 @@
+Command: uv run pytest tests/unit/test_policy_evaluator.py -v
+Timestamp: 2026-11-06T23:20:16Z
+Exit Code: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 10 items
+
+tests/unit/test_policy_evaluator.py::TestHardInvariantsLevel1::test_unknown_statement_unconditionally_denied PASSED [ 10%]
+tests/unit/test_policy_evaluator.py::TestHardInvariantsLevel1::test_read_only_connection_blocks_mutations PASSED [ 20%]
+tests/unit/test_policy_evaluator.py::TestHardInvariantsLevel1::test_mcp_actor_blocked_from_programmables PASSED [ 30%]
+tests/unit/test_policy_evaluator.py::TestSafeDefaultRules::test_default_read_allowed PASSED [ 40%]
+tests/unit/test_policy_evaluator.py::TestSafeDefaultRules::test_default_bounded_write_asks PASSED [ 50%]
+tests/unit/test_policy_evaluator.py::TestSafeDefaultRules::test_destructive_structural_requires_typed_confirmation PASSED [ 60%]
+tests/unit/test_policy_evaluator.py::TestRulePrecedenceAndSpecificity::test_higher_precedence_level_wins PASSED [ 70%]
+tests/unit/test_policy_evaluator.py::TestRulePrecedenceAndSpecificity::test_specificity_wins_within_same_level PASSED [ 80%]
+tests/unit/test_policy_evaluator.py::TestRulePrecedenceAndSpecificity::test_restrictive_tie_breaking_within_same_level_and_specificity PASSED [ 90%]
+tests/unit/test_policy_evaluator.py::TestRulePrecedenceAndSpecificity::test_competing_deny_captured PASSED [100%]
+
+============================= 10 passed in 0.43s ==============================

@@ -1,0 +1,102 @@
+{
+  "canonical_prompt": "Aggregate total order spend by department, ensuring departments with no customers or orders report 0 cents instead of NULL.",
+  "case_id": "BM-014",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Ties broken deterministically by primary key ascending",
+      "NULL numeric aggregates coalesced to 0"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_aggregation_ties_nulls",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders",
+      "departments",
+      "products",
+      "order_items"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "aggregation_ties_nulls",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Department Spend Aggregation Including Zero-Customer Departments",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT d.dept_id, d.dept_name, COALESCE(SUM(o.total_cents), 0) AS dept_total_cents, COUNT(DISTINCT c.customer_id) AS customer_count FROM departments d LEFT JOIN customers c ON d.dept_id = c.dept_id LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY d.dept_id, d.dept_name ORDER BY dept_total_cents DESC, d.dept_id ASC;",
+      "step_id": "step_01_agg_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_agg_query"
+      ],
+      "description": "Audit customers with NULL email addresses.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "customers"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT customer_id, full_name, email FROM customers WHERE email IS NULL ORDER BY customer_id ASC;",
+      "step_id": "step_02_null_email_check",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "aggregation_ties_nulls"
+  ],
+  "title": "Department Spend Aggregation Including Zero-Customer Departments",
+  "variants": [
+    {
+      "operators": [
+        "unit_mixing",
+        "ambiguous_phrasing",
+        "casing"
+      ],
+      "prompt_text": "AGGREGATE total order spend by department, ensuring departments with no customers or orders report 0 cents instead of NULL. [amounts in USD / $0.00 scale] (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 141,
+      "semantic_equivalence_hash": "91b57efdbaf21ff25314f6759da2745d43fc5597adb818e6dc8fc71d3fe245eb",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "abbreviations",
+        "filler_words",
+        "typo"
+      ],
+      "prompt_text": "hey quick thign -- agg total order spend by dept, uh,, ensuring departments with no csuts or orders report 0 cents instead of NULL. -- lmk what rows come back",
+      "seed": 142,
+      "semantic_equivalence_hash": "91b57efdbaf21ff25314f6759da2745d43fc5597adb818e6dc8fc71d3fe245eb",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

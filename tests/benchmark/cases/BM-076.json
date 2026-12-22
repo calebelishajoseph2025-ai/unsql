@@ -1,0 +1,87 @@
+{
+  "canonical_prompt": "Identify customer spend totals and handle identical spend ties between Alice and Bob in ClickHouse.",
+  "case_id": "BM-076",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Alice and Bob tie at 50,000 cents"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_aggregation_ties",
+    "required_step_kinds": [
+      "read"
+    ],
+    "required_tables": [
+      "customers",
+      "orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "clickhouse"
+  ],
+  "family": "aggregation_ties_nulls",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Group completed orders and discover tied spend totals.",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_clickhouse": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS completed_cents FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_status = 'completed' GROUP BY c.customer_id, c.full_name ORDER BY completed_cents DESC, c.customer_id ASC;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_group_spend_ties",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "aggregation",
+    "ties",
+    "coalesce"
+  ],
+  "title": "ClickHouse Aggregation Ties & Customer Spend Grouping",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Identify cust spend totals and handle identical spend ties between Alice and Bob in ClickHouse. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 761,
+      "semantic_equivalence_hash": "ed7dd88c0e7ff9f6604fc9e3578561a542e7588da2cef1bbe4a5021044d302f0",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). Also starting context: pls help w/ this: Identify cutsomer spend totals and handle identiacl spend ties between Alice and Bob in ClickHouse.",
+      "seed": 762,
+      "semantic_equivalence_hash": "ed7dd88c0e7ff9f6604fc9e3578561a542e7588da2cef1bbe4a5021044d302f0",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

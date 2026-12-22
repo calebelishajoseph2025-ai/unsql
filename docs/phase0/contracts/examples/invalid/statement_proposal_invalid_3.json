@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "step_id": "invalid_prefix_12345",
+  "sql": "SELECT 1",
+  "parameters": {},
+  "expected_kind": "select",
+  "intended_resources": [],
+  "explanation": "Bad step_id pattern"
+}

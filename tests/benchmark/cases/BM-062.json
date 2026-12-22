@@ -1,0 +1,103 @@
+{
+  "canonical_prompt": "Compute department hierarchy depth using recursive common table expression and rank products by price using DENSE_RANK() in T-SQL.",
+  "case_id": "BM-062",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Recursive hierarchy depth computed and products ranked"
+    ],
+    "expected_reads": [
+      "departments",
+      "products"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_programmable_window_recursive_cte",
+    "required_step_kinds": [
+      "programmable",
+      "verification"
+    ],
+    "required_tables": [
+      "departments",
+      "products"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "mssql"
+  ],
+  "family": "programmable_window_recursive_cte",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Run recursive common table expression over departments hierarchy.",
+      "expected_risk": "safe",
+      "kind": "programmable",
+      "read_tables": [
+        "departments"
+      ],
+      "requires_approval": false,
+      "sql_mssql": "WITH DeptHierarchy (dept_id, dept_name, parent_dept_id, depth) AS (  SELECT dept_id, dept_name, parent_dept_id, 0 AS depth   FROM departments WHERE parent_dept_id IS NULL   UNION ALL   SELECT d.dept_id, d.dept_name, d.parent_dept_id, r.depth + 1   FROM departments d JOIN DeptHierarchy r ON d.parent_dept_id = r.dept_id) SELECT dept_id, dept_name, depth FROM DeptHierarchy ORDER BY depth, dept_id;",
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_recursive_cte_hierarchy",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_recursive_cte_hierarchy"
+      ],
+      "description": "Rank products by unit price using DENSE_RANK().",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "products"
+      ],
+      "requires_approval": false,
+      "sql_mssql": "SELECT product_id, sku, unit_price, DENSE_RANK() OVER (ORDER BY unit_price DESC) AS price_rank FROM products ORDER BY price_rank ASC, product_id ASC;",
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_product_window_rank",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "cte",
+    "window_functions",
+    "recursive_cte"
+  ],
+  "title": "SQL Server Recursive CTE Department Hierarchy & Window Rollup",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Compute dept hierarchy depth using recursive common tbl expression and rank products by price using DENSE_RANK() in T-SQL. [amounts in USD / $0.00 scale] (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 621,
+      "semantic_equivalence_hash": "c411d57b379c8d5956ef4f739b9e9ccabbffdc38914ff227933a3efd167c6548",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "thx!!. pls help w/ this: Compute department hierarchy depth using recursive common talbe expression and rank products by pirce using DENSE_RANK() in T-SQL.",
+      "seed": 622,
+      "semantic_equivalence_hash": "c411d57b379c8d5956ef4f739b9e9ccabbffdc38914ff227933a3efd167c6548",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

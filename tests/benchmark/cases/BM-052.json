@@ -1,0 +1,120 @@
+{
+  "canonical_prompt": "Create table tier_revenue_rollup_1 with tier VARCHAR2(50) PRIMARY KEY and completed_cents NUMBER, insert silver tier initial revenue, and verify row count under per_step atomicity.",
+  "case_id": "BM-052",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "tier_revenue_rollup_1 created and populated with silver tier"
+    ],
+    "expected_reads": [
+      "customers"
+    ],
+    "expected_risk_classes": [
+      "structural",
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "tier_revenue_rollup_1"
+    ],
+    "oracle_id": "oracle_migration_refresh",
+    "required_step_kinds": [
+      "ddl",
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "tier_revenue_rollup_1"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "multi_step_migration_refresh",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Create tier_revenue_rollup_1 table.",
+      "expected_risk": "structural",
+      "kind": "ddl",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "CREATE TABLE tier_revenue_rollup_1 (tier VARCHAR2(50) PRIMARY KEY, completed_cents NUMBER NOT NULL)",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_create_rollup_table",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_create_rollup_table"
+      ],
+      "description": "Insert silver tier completed cents.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "INSERT INTO tier_revenue_rollup_1 (tier, completed_cents) VALUES ('silver', 15000)",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_populate_rollup",
+      "write_tables": [
+        "tier_revenue_rollup_1"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_02_populate_rollup"
+      ],
+      "description": "Verify silver tier completed cents.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "tier_revenue_rollup_1"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT completed_cents FROM tier_revenue_rollup_1 WHERE tier = 'silver'",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_03_verify_rollup_revenue",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "migration",
+    "refresh"
+  ],
+  "title": "Oracle Multi-Step Migration: Tier Revenue Rollup Table and Refresh",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Create tbl tier_revenue_rollup_1 w/ tier VARCHAR2(50) pk and completed_cents NUMBER, insert silver tier initial revenue, and verify row count under per_step atomicity. [ thresholds: 1k = 1000 ] (use sensible defaults for ties/nulls & state your assumptions)",
+      "seed": 521,
+      "semantic_equivalence_hash": "6354dd7fff97e89fcb98683458fc1b92ac2235b40d203d631af7c97c926afd55",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). Also starting context: hey quick thing -- Create table tier_revenue_rollup_1 with tier VARCHAR2(50) PRIMARY KEY and completed_cents NUMBER, u know,, insert silver tier initial revenue, and verify row cuont undre per_step atomicity.",
+      "seed": 522,
+      "semantic_equivalence_hash": "6354dd7fff97e89fcb98683458fc1b92ac2235b40d203d631af7c97c926afd55",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

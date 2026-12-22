@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "description": "Client request to switch the active AI provider model.",
+  "properties": {
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "provider": {
+      "title": "Provider",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "type": {
+      "const": "switch_model",
+      "default": "switch_model",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "provider",
+    "model"
+  ],
+  "title": "SwitchModelFrame",
+  "type": "object"
+}

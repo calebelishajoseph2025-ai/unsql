@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsql.org/schemas/v1/schema_snapshot.json",
+  "title": "SchemaSnapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "connection_id",
+    "capture_time",
+    "schema_fingerprint",
+    "tables",
+    "views",
+    "triggers",
+    "routines"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "connection_id": {
+      "type": "string",
+      "pattern": "^con_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "capture_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "schema_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tables": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Table" }
+    },
+    "views": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/View" }
+    },
+    "triggers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Trigger" }
+    },
+    "routines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Routine" }
+    }
+  },
+  "$defs": {
+    "Column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "data_type", "nullable", "sensitive"],
+      "properties": {
+        "name": { "type": "string" },
+        "data_type": { "type": "string" },
+        "nullable": { "type": "boolean" },
+        "default_value": { "type": ["string", "null"] },
+        "sensitive": { "type": "boolean" }
+      }
+    },
+    "Constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "columns"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["primary_key", "unique", "foreign_key", "check"]
+        },
+        "columns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "referenced_table": { "type": ["string", "null"] },
+        "referenced_columns": {
+          "type": ["array", "null"],
+          "items": { "type": "string" }
+        },
+        "on_delete": { "type": ["string", "null"] },
+        "on_update": { "type": ["string", "null"] }
+      }
+    },
+    "Index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "columns", "unique", "partial"],
+      "properties": {
+        "name": { "type": "string" },
+        "columns": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "unique": { "type": "boolean" },
+        "partial": { "type": "boolean" }
+      }
+    },
+    "Table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "row_level_security",
+        "columns",
+        "constraints",
+        "indexes",
+        "object_fingerprint"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "row_level_security": { "type": "boolean" },
+        "columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Column" }
+        },
+        "constraints": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Constraint" }
+        },
+        "indexes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Index" }
+        },
+        "object_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "View": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "columns", "object_fingerprint"],
+      "properties": {
+        "name": { "type": "string" },
+        "columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Column" }
+        },
+        "object_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "table_name",
+        "timing",
+        "events",
+        "source_hash",
+        "object_fingerprint"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "table_name": { "type": "string" },
+        "timing": {
+          "type": "string",
+          "enum": ["before", "after", "instead_of"]
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["insert", "update", "delete"]
+          }
+        },
+        "when_clause": { "type": ["string", "null"] },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "object_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Routine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "language",
+        "compile_status",
+        "source_hash",
+        "object_fingerprint"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["function", "procedure", "package"]
+        },
+        "language": { "type": "string" },
+        "compile_status": {
+          "type": "string",
+          "enum": ["valid", "invalid", "unknown"]
+        },
+        "volatility": {
+          "type": ["string", "null"],
+          "enum": ["immutable", "stable", "volatile", null]
+        },
+        "security_definer": { "type": "boolean" },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "object_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

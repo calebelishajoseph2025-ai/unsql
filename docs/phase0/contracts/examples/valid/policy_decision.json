@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "effect": "ask",
+  "winning_rule_id": "rule_default_ask_on_mutation",
+  "competing_deny_rule_id": null,
+  "reason": "Default policy requires approval on table mutation",
+  "required_approval_type": "simple",
+  "action_fingerprint": "9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+  "target_resources": ["users"],
+  "decision_time": "2026-11-06T12:01:00Z"
+}

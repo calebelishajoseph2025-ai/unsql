@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 4 items
+
+tests/unit/test_orchestrator.py::test_orchestrator_sql_read_turn_lifecycle PASSED [ 25%]
+tests/unit/test_orchestrator.py::test_orchestrator_natural_language_read_turn PASSED [ 50%]
+tests/unit/test_orchestrator.py::test_orchestrator_policy_denial_halts_turn PASSED [ 75%]
+tests/unit/test_orchestrator.py::test_orchestrator_clarification_skips_execution PASSED [100%]
+
+============================== 4 passed in 0.58s ==============================

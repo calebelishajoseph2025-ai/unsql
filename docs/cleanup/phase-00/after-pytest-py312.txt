@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collected 17 items
+
+tests\unit\test_check_docs.py ........                                   [ 47%]
+tests\unit\test_notify.py .........                                      [100%]
+
+============================= 17 passed in 5.10s ==============================

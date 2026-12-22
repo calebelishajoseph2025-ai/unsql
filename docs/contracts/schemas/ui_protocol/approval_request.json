@@ -1,0 +1,110 @@
+{
+  "additionalProperties": false,
+  "description": "Core issuance of an approval challenge with single-use challenge_id.",
+  "properties": {
+    "challenge_id": {
+      "title": "Challenge Id",
+      "type": "string"
+    },
+    "expected_confirmation_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Confirmation Text"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "masked_parameters": {
+      "additionalProperties": true,
+      "title": "Masked Parameters",
+      "type": "object"
+    },
+    "requires_typed_confirmation": {
+      "default": false,
+      "title": "Requires Typed Confirmation",
+      "type": "boolean"
+    },
+    "risk_class": {
+      "title": "Risk Class",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "statement_fingerprint": {
+      "title": "Statement Fingerprint",
+      "type": "string"
+    },
+    "statement_sql": {
+      "title": "Statement Sql",
+      "type": "string"
+    },
+    "step_id": {
+      "title": "Step Id",
+      "type": "string"
+    },
+    "targets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Targets",
+      "type": "array"
+    },
+    "turn_id": {
+      "title": "Turn Id",
+      "type": "string"
+    },
+    "type": {
+      "const": "approval_request",
+      "default": "approval_request",
+      "title": "Type",
+      "type": "string"
+    },
+    "undo_available": {
+      "title": "Undo Available",
+      "type": "boolean"
+    },
+    "undo_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Undo Reason"
+    },
+    "verification_plan": {
+      "title": "Verification Plan",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "challenge_id",
+    "turn_id",
+    "step_id",
+    "statement_fingerprint",
+    "statement_sql",
+    "risk_class",
+    "targets",
+    "masked_parameters",
+    "undo_available",
+    "verification_plan"
+  ],
+  "title": "ApprovalRequestFrame",
+  "type": "object"
+}

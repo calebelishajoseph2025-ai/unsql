@@ -1,0 +1,106 @@
+{
+  "canonical_prompt": "Run advanced analytics query #3 using a recursive CTE over departments (starting from parent_dept_id IS NULL) joined to customers and orders, computing DENSE_RANK() by spend and cumulative running total via window functions.",
+  "case_id": "BM-040",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Recursive CTE traverses departments hierarchy from root (parent_dept_id IS NULL)",
+      "Window functions DENSE_RANK() and SUM() OVER rank department spend"
+    ],
+    "expected_reads": [
+      "departments",
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_programmable_window_recursive_cte",
+    "required_step_kinds": [
+      "programmable",
+      "verification"
+    ],
+    "required_tables": [
+      "departments",
+      "customers",
+      "orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "programmable_window_recursive_cte",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Execute recursive department hierarchy CTE with DENSE_RANK and running total window functions (#3).",
+      "expected_risk": "safe",
+      "kind": "programmable",
+      "read_tables": [
+        "departments",
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "WITH RECURSIVE dept_hierarchy AS (   SELECT d0.dept_id, d0.dept_name, d0.parent_dept_id,          0 AS depth, d0.dept_name AS path   FROM departments d0 WHERE d0.parent_dept_id IS NULL   UNION ALL   SELECT d.dept_id, d.dept_name, d.parent_dept_id, dh.depth + 1,          dh.path || ' > ' || d.dept_name   FROM departments d JOIN dept_hierarchy dh ON d.parent_dept_id = dh.dept_id ), dept_spend AS (   SELECT dh.dept_id, dh.dept_name, dh.depth, dh.path,          COALESCE(SUM(o.total_cents), 0) AS total_cents   FROM dept_hierarchy dh   LEFT JOIN customers c ON dh.dept_id = c.dept_id   LEFT JOIN orders o ON c.customer_id = o.customer_id   GROUP BY dh.dept_id, dh.dept_name, dh.depth, dh.path ) SELECT ds.dept_id, ds.dept_name, ds.depth, ds.path, ds.total_cents,        DENSE_RANK() OVER (ORDER BY ds.total_cents DESC) AS spend_rank,        SUM(ds.total_cents) OVER (         ORDER BY ds.depth ASC, ds.dept_id ASC) AS running_total_cents FROM dept_spend ds ORDER BY spend_rank ASC, ds.dept_id ASC;",
+      "step_id": "step_01_recursive_cte_window_analytics",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_recursive_cte_window_analytics"
+      ],
+      "description": "Verify customer spend window ranking with RANK() and DENSE_RANK().",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS gross_cents, RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS rnk, DENSE_RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS dense_rnk FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.full_name ORDER BY gross_cents DESC, c.customer_id ASC;",
+      "step_id": "step_02_customer_window_rank",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "programmable",
+    "window_recursive_cte",
+    "d148"
+  ],
+  "title": "Programmable Recursive CTE & Window #3: Hierarchy Rollup and Spend Rank",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Run advanced analytics query #3 using a recursive CTE over depts (starting from parent_dept_id IS NULL) joined to custs and orders, computing DENSE_RANK() by spend and cumulative running total via window functions. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 401,
+      "semantic_equivalence_hash": "c98f9b17f8b1f007dbcdcd6bcacd2a61c73c2d23f5bddb75d5d2df6ff4a0c4cf",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "THX!!. Also starting context: ok so like, Run advanced analytics query #3 using a recursive CTE over departmnets (starting from parent_dept_id IS NULL) joined to customers and orders, u know,, computnig DENSE_RANK() by spend and cumulative running total via window functions.",
+      "seed": 402,
+      "semantic_equivalence_hash": "c98f9b17f8b1f007dbcdcd6bcacd2a61c73c2d23f5bddb75d5d2df6ff4a0c4cf",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

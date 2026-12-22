@@ -1,0 +1,20 @@
+=== Boundary 6: MCP Server Threat Model Specification ===
+Contract: docs/contracts/mcp-server.md
+Threat Model: docs/phase0/threat-model.md (Boundary 6)
+
+Assets Protected:
+1. Database State: Destructive/privileged statements fail closed without approver.
+2. Programmable Objects: Unconditionally denied for MCP actors (D-117).
+3. Host Resources: Call limits (60/min), execution locks, result windowing (50 rows/2000 chars).
+4. Identity & Audit: Client name bound to Actor(kind="mcp", identifier="mcp:<client_name>").
+5. Host Secrets: Credentials/DSNs never returned across MCP tools.
+6. Execution State: Disconnect/interrupt during write yields unknown outcome; no automatic retry.
+
+Planned Tests:
+- test_mcp_destructive_denied_without_approver
+- test_mcp_programmable_denied
+- test_mcp_rate_limits_enforced
+- test_mcp_actor_audit_attribution
+- test_mcp_result_bounds_enforced
+- test_mcp_secrets_never_returned
+- test_mcp_cancellation_fails_closed

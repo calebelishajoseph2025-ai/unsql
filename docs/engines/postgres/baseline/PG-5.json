@@ -1,0 +1,167 @@
+{
+  "top_countries": [
+    "India",
+    "UK",
+    "USA"
+  ],
+  "country_counts": {
+    "India": 43,
+    "UK": 43,
+    "Germany": 8,
+    "Canada": 8,
+    "France": 7,
+    "Japan": 7,
+    "Australia": 7,
+    "USA": 42
+  },
+  "expected_tied_winners_by_units": [
+    {
+      "country": "India",
+      "category": "Electronics",
+      "product_id": 40,
+      "qty": 8
+    },
+    {
+      "country": "India",
+      "category": "Books",
+      "product_id": 8,
+      "qty": 8
+    },
+    {
+      "country": "UK",
+      "category": "Furniture",
+      "product_id": 11,
+      "qty": 6
+    },
+    {
+      "country": "UK",
+      "category": "Electronics",
+      "product_id": 35,
+      "qty": 6
+    },
+    {
+      "country": "UK",
+      "category": "Office Supplies",
+      "product_id": 27,
+      "qty": 6
+    },
+    {
+      "country": "USA",
+      "category": "Apparel",
+      "product_id": 15,
+      "qty": 6
+    },
+    {
+      "country": "India",
+      "category": "Apparel",
+      "product_id": 24,
+      "qty": 8
+    },
+    {
+      "country": "USA",
+      "category": "Furniture",
+      "product_id": 23,
+      "qty": 6
+    },
+    {
+      "country": "USA",
+      "category": "Books",
+      "product_id": 31,
+      "qty": 6
+    },
+    {
+      "country": "USA",
+      "category": "Books",
+      "product_id": 7,
+      "qty": 6
+    },
+    {
+      "country": "India",
+      "category": "Office Supplies",
+      "product_id": 32,
+      "qty": 8
+    },
+    {
+      "country": "India",
+      "category": "Furniture",
+      "product_id": 10,
+      "qty": 4
+    },
+    {
+      "country": "USA",
+      "category": "Office Supplies",
+      "product_id": 17,
+      "qty": 2
+    },
+    {
+      "country": "USA",
+      "category": "Office Supplies",
+      "product_id": 57,
+      "qty": 2
+    },
+    {
+      "country": "UK",
+      "category": "Apparel",
+      "product_id": 19,
+      "qty": 6
+    },
+    {
+      "country": "USA",
+      "category": "Electronics",
+      "product_id": 25,
+      "qty": 2
+    },
+    {
+      "country": "UK",
+      "category": "Books",
+      "product_id": 51,
+      "qty": 4
+    },
+    {
+      "country": "India",
+      "category": "",
+      "product_id": 58,
+      "qty": 3
+    },
+    {
+      "country": "India",
+      "category": null,
+      "product_id": 54,
+      "qty": 3
+    },
+    {
+      "country": "UK",
+      "category": "",
+      "product_id": 63,
+      "qty": 4
+    },
+    {
+      "country": "USA",
+      "category": null,
+      "product_id": 49,
+      "qty": 2
+    },
+    {
+      "country": "UK",
+      "category": null,
+      "product_id": 59,
+      "qty": 4
+    }
+  ],
+  "routines": [
+    {
+      "proname": "best_selling_per_category",
+      "definition": "CREATE OR REPLACE FUNCTION public.best_selling_per_category(p_country character varying)\n RETURNS TABLE(category character varying, product_name character varying, total_qty bigint)\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RETURN QUERY\n  WITH sales AS (\n    SELECT\n      p.category,\n      p.name AS product_name,\n      SUM(oi.qty) AS total_qty\n    FROM orders o\n    JOIN customers c ON o.cust_id = c.cust_id\n    JOIN order_items oi ON o.order_id = oi.order_id\n    JOIN products p ON oi.prod_id = p.prod_id\n    WHERE c.country = p_country\n    GROUP BY p.category, p.name\n  ),\n  ranked AS (\n    SELECT\n      category,\n      product_name,\n      total_qty,\n      RANK() OVER (PARTITION BY category ORDER BY total_qty DESC) AS rnk\n    FROM sales\n  )\n  SELECT category, product_name, total_qty\n  FROM ranked\n  WHERE rnk = 1\n  ORDER BY category, product_name;\nEND;\n$function$\n"
+    }
+  ],
+  "checks": {},
+  "turn_outcome": "Partial",
+  "changed_tables": [
+    "routines"
+  ],
+  "audit_chain": {
+    "status": "ok",
+    "count": 12,
+    "details": "Successfully verified 12 events in cryptographic chain"
+  }
+}

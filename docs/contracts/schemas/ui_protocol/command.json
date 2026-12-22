@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "Client execution of a slash command or workflow directive.",
+  "properties": {
+    "command_line": {
+      "title": "Command Line",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "type": {
+      "const": "command",
+      "default": "command",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "command_line"
+  ],
+  "title": "CommandFrame",
+  "type": "object"
+}

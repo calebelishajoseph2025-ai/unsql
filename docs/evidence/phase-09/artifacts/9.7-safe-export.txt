@@ -1,0 +1,25 @@
+=== PACKET 9.7 SAFE EXPORT ===
+All checks passed!
+
+9 files already formatted
+
+Success: no issues found in 9 source files
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/unit/test_io_exporter.py::TestFormulaInjectionNeutralization::test_neutralize_csv_cell_prefixes_dangerous_text_but_preserves_numbers PASSED [ 16%]
+tests/unit/test_io_exporter.py::TestFormulaInjectionNeutralization::test_property_all_formula_prefixed_strings_are_neutralized PASSED [ 33%]
+tests/unit/test_io_exporter.py::TestSafeExporter::test_csv_export_neutralizes_formulas_redacts_columns_and_uses_lf_newlines PASSED [ 50%]
+tests/unit/test_io_exporter.py::TestSafeExporter::test_json_export_formats_decimals_and_bytes_and_reports_truncation PASSED [ 66%]
+tests/unit/test_io_exporter.py::TestSafeExporter::test_export_rejects_non_read_queries_and_enforces_overwrite_policy PASSED [ 83%]
+tests/unit/test_io_exporter.py::TestSafeExporter::test_export_csv_and_json_from_postgres_with_decimals PASSED [100%]
+
+============================== 6 passed in 1.77s ==============================
+

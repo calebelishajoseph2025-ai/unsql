@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 8 items
+
+tests/unit/test_context_privacy.py::test_wrap_untrusted_data_with_random_nonce PASSED [ 12%]
+tests/unit/test_context_privacy.py::test_untrusted_data_closing_delimiter_neutralized PASSED [ 25%]
+tests/unit/test_context_privacy.py::test_untrusted_data_never_placed_in_system_message PASSED [ 37%]
+tests/unit/test_context_privacy.py::test_model_invisible_objects_schema_filtering PASSED [ 50%]
+tests/unit/test_context_privacy.py::test_model_invisible_objects_rows_and_errors PASSED [ 62%]
+tests/unit/test_context_privacy.py::test_schema_minimization_one_foreign_key_hop PASSED [ 75%]
+tests/unit/test_context_privacy.py::test_result_minimizer_row_cap_cell_limit_and_redaction PASSED [ 87%]
+tests/unit/test_context_privacy.py::test_context_budgeter_respects_limits PASSED [100%]
+
+============================== 8 passed in 0.66s ==============================

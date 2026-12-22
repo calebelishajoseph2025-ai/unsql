@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 10 items
+
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_from_dsn_redacts_password PASSED [ 10%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_from_dsn_reveal_secrets PASSED [ 20%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_read_only_flag PASSED [ 30%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_custom_schema PASSED [ 40%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_shell_quoting[pwsh] PASSED [ 50%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_shell_quoting[bash] PASSED [ 60%]
+tests/unit/test_postgres_client_guidance.py::test_postgres_guidance_shell_quoting[cmd] PASSED [ 70%]
+tests/unit/test_postgres_client_guidance.py::test_generate_pgpass_entry PASSED [ 80%]
+tests/unit/test_postgres_client_guidance.py::test_generate_pg_dump_guidance PASSED [ 90%]
+tests/unit/test_postgres_client_guidance.py::test_generate_pg_restore_guidance PASSED [100%]
+
+============================= 10 passed in 0.39s ==============================

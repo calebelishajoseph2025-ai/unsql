@@ -1,0 +1,98 @@
+{
+  "canonical_prompt": "List departments that currently have zero customers assigned to them, ordered by dept_id.",
+  "case_id": "BM-011",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Unmatched rows identified via LEFT JOIN ... WHERE child key IS NULL",
+      "Results sorted deterministically by primary key ascending"
+    ],
+    "expected_reads": [
+      "departments",
+      "customers"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_relational_gaps",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "departments",
+      "customers"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "relational_gaps_outer_joins",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Empty Departments With Zero Assigned Customers",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "departments",
+        "customers"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT d.dept_id, d.dept_name, d.budget_usd FROM departments d LEFT JOIN customers c ON d.dept_id = c.dept_id WHERE c.customer_id IS NULL ORDER BY d.dept_id ASC;",
+      "step_id": "step_01_gap_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_gap_query"
+      ],
+      "description": "Check row count of archived_orders for completeness.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "archived_orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT COUNT(*) AS archived_count FROM archived_orders;",
+      "step_id": "step_02_verify_empty_archived",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "relational_gaps_outer_joins"
+  ],
+  "title": "Empty Departments With Zero Assigned Customers",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "List depts that currently have zero custs assigned to them, ordered by dept_id. (handle edge cases like NULLs/ties cleanly & list every assumption)",
+      "seed": 111,
+      "semantic_equivalence_hash": "c87c775fdc6e91a5bac376ecf6caba0a167d5edea5b806f792cbe77ea54e6ec8",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. ok so like, List depatrments that currently have zero customers assigned to them, uh,, ordreed by dept_id.",
+      "seed": 112,
+      "semantic_equivalence_hash": "c87c775fdc6e91a5bac376ecf6caba0a167d5edea5b806f792cbe77ea54e6ec8",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

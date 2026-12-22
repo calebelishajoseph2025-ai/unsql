@@ -1,0 +1,85 @@
+{
+  "case_id": "BM-090",
+  "version": "1.0.0",
+  "family": "programmable_cursor_write_set",
+  "title": "Managed PostgreSQL Row-Level Lock Acquisition",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Select order 101 with explicit row locking FOR UPDATE to process status transition.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 901,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Select order 101 w/ explicit row locking FOR UPDATE to process status transition. [ thresholds: 1k = 1000 ] (handle edge cases like NULLs/ties cleanly & list every assumption)",
+      "semantic_equivalence_hash": "21c32abdc9ad11347c28b5bd61ab72af607c29f84a19825966b0ba6ea8b78465"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 902,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show all final tables too. Also starting context: pls help w/ this: Select odrer 101 with expliict row locking FOR UPDATE to process status transition.",
+      "semantic_equivalence_hash": "21c32abdc9ad11347c28b5bd61ab72af607c29f84a19825966b0ba6ea8b78465"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "orders"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "orders"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Use SELECT FOR UPDATE inside transaction"
+    ],
+    "oracle_id": "oracle_concurrent_locking"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_select_for_update",
+      "description": "Select order record with row lock.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT order_id, customer_id, order_status, total_cents FROM orders WHERE order_id = 101 FOR UPDATE;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [],
+      "read_tables": [
+        "orders"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "managed_postgres",
+    "neon",
+    "free_tier",
+    "cloud"
+  ]
+}

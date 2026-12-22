@@ -1,0 +1,30 @@
+# Amazon Aurora (MySQL-compatible and PostgreSQL-compatible) Verification State
+
+- **Current Phase:** Verification Complete (All Phase A Stress Cases and Phase B Edge Cases Verified)
+- **Status:** Complete (Amazon Aurora dual-flavor ready on local stand-ins)
+- **Stand-In Verification Mandate:**
+  - **Stand-in A (Aurora MySQL-compatible):** Docker container `unsql-test-mysql` (`mysql:8.4.4`), port 3306, user `unsql_admin`, database `unsql_test_db`. Binary logging enabled (`--log-bin`). Stand-in status: `Aurora-compatible stand-in, NOT live Aurora`.
+  - **Stand-in B (Aurora PostgreSQL-compatible):** Docker container `unsql-test-postgres` (`postgres:16.8-alpine`), port 5432, user `unsql_admin`, database `unsql_test_db`. Stand-in status: `Aurora-compatible stand-in, NOT live Aurora`.
+- **Pinned Model & Settings:**
+  - Primary Model: `nvidia/nemotron-3-ultra-550b-a55b` via NVIDIA NIM
+  - Provider: NVIDIA NIM Free Tier
+  - Concurrency: 1
+  - Temperature: 0.0
+  - Rate Limit Cap: 30 RPM
+- **Provider Call Counter:**
+  - Total Calls: 80
+  - Phase A Calls: 60 (30 MySQL runs + 30 PostgreSQL runs across baselines and stability suite)
+  - Phase B Calls: 20
+  - Rate Limit Hits (429): 0
+- **Git Tag Status:** `engine-aurora-verified`
+- **Stress Gate (Phase A):**
+  - Aurora-MySQL: **5 / 5 Passed** (AU-1..AU-5 all achieved 3 consecutive stable runs, 15/15 successful runs)
+  - Aurora-PostgreSQL: **5 / 5 Passed** (AU-1..AU-5 all achieved 3 consecutive stable runs, 15/15 successful runs)
+  - Baselines: 10 / 10 JSON baselines recorded in `docs/engines/aurora/baseline/`
+- **Edge Catalog (Phase B):** **584 / 584 accounted for**
+  - Passed: 424
+  - Inherited: 127
+  - Not Applicable: 33 (foreign engine proprietary gotchas U1–U33, U36–U42)
+  - Failed: 0
+  - Blocked: 0
+  - Catalog Questions: 0

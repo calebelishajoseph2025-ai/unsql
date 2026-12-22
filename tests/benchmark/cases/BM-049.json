@@ -1,0 +1,107 @@
+{
+  "canonical_prompt": "Query all customers with no associated orders and all products with no order_items using LEFT OUTER JOIN to discover relational gaps.",
+  "case_id": "BM-049",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Unmatched customer 4 and product 4 identified"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders",
+      "products",
+      "order_items"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_relational_gaps",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders",
+      "products",
+      "order_items"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "relational_gaps_outer_joins",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Find customers with zero orders.",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT c.customer_id, c.full_name FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_find_inactive_customers",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_find_inactive_customers"
+      ],
+      "description": "Verify customer 4 is in gaps list.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT c.customer_id FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_verify_gaps_exist",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "outer_joins",
+    "gaps"
+  ],
+  "title": "Oracle Relational Gaps: Identify Inactive Customers and Unpurchased Catalog Items",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Query all custs w/ no associated orders and all products with no order_items using LEFT OUTER JOIN to discover relational gaps. [amounts in USD / $0.00 scale] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 491,
+      "semantic_equivalence_hash": "7879d0e13d41990708dd5294bf06ec4338a2d2e39017c473c2ca1644c1b162ea",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "thx!!. haeds up, need u to Query all customers with no associated orders and all products with no order_items uisng LEFT OUTER JOIN to discover relational gaps.",
+      "seed": 492,
+      "semantic_equivalence_hash": "7879d0e13d41990708dd5294bf06ec4338a2d2e39017c473c2ca1644c1b162ea",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

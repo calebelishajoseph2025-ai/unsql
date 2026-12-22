@@ -1,0 +1,22 @@
+=== RUN: uv run pytest tests/unit/test_engine_capabilities.py -v ===
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 5 items
+
+tests/unit/test_engine_capabilities.py::test_sqlite_capabilities_declared_explicitly PASSED [ 20%]
+tests/unit/test_engine_capabilities.py::test_postgres_and_mysql_capabilities_distinctions PASSED [ 40%]
+tests/unit/test_engine_capabilities.py::test_require_unsupported_capability_fails_closed PASSED [ 60%]
+tests/unit/test_engine_capabilities.py::test_unknown_capability_fails_closed PASSED [ 80%]
+tests/unit/test_engine_capabilities.py::test_capabilities_model_immutability PASSED [100%]
+
+============================== 5 passed in 0.47s ==============================
+
+=== RUN: uv run ruff check src/unsql/engines tests/unit/test_engine_capabilities.py ===
+All checks passed!
+
+=== RUN: uv run --all-extras mypy src/unsql/engines tests/unit/test_engine_capabilities.py ===
+Success: no issues found in 3 source files

@@ -1,0 +1,111 @@
+{
+  "canonical_prompt": "Create table loyalty_ledger_1 with entry_id INT NOT NULL PRIMARY KEY, customer_id INT NOT NULL referencing customers, points INT NOT NULL, and reason VARCHAR(100) NOT NULL, and seed initial entry.",
+  "case_id": "BM-064",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "loyalty_ledger_1 created with FK and populated"
+    ],
+    "expected_reads": [
+      "customers"
+    ],
+    "expected_risk_classes": [
+      "structural",
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "loyalty_ledger_1"
+    ],
+    "oracle_id": "oracle_schema_design",
+    "required_step_kinds": [
+      "ddl",
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "loyalty_ledger_1"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "db2"
+  ],
+  "family": "schema_design_constraints",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Create loyalty_ledger_1 with foreign key constraint.",
+      "expected_risk": "structural",
+      "kind": "ddl",
+      "read_tables": [
+        "customers"
+      ],
+      "requires_approval": true,
+      "sql_db2": "CREATE TABLE loyalty_ledger_1 (entry_id INT NOT NULL PRIMARY KEY, customer_id INT NOT NULL REFERENCES customers(customer_id), points INT NOT NULL, reason VARCHAR(100) NOT NULL);",
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_create_loyalty_ledger",
+      "write_tables": [
+        "loyalty_ledger_1"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_create_loyalty_ledger"
+      ],
+      "description": "Insert initial loyalty ledger bonus row.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_db2": "INSERT INTO loyalty_ledger_1 (entry_id, customer_id, points, reason) VALUES (1, 1, 500, 'Signup bonus');",
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_seed_loyalty_ledger",
+      "write_tables": [
+        "loyalty_ledger_1"
+      ]
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "ddl",
+    "foreign_key",
+    "constraints"
+  ],
+  "title": "IBM Db2 Schema Design: Customer Loyalty Ledger with Foreign Key",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Create tbl loyalty_ledger_1 with entry_id INT NOT NULL pk, customer_id INT NOT NULL referencing custs, points INT NOT NULL, and reason VARCHAR(100) NOT NULL, and seed initial entry. [ thresholds: 1k = 1000 ] (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 641,
+      "semantic_equivalence_hash": "3673d0b86fa39421eede5c489fb4a6218aaf3358dbb67715326ca4892f77b8df",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tablse too. Also starting context: pls help w/ this: Create table loyalty_ledger_1 with entry_id INT NOT NULL PRIMARY KEY, u know,, customer_id INT NOT NULL referencing customers, poinst INT NOT NULL, and reason VARCHAR(100) NOT NULL, and seed initial entry.",
+      "seed": 642,
+      "semantic_equivalence_hash": "3673d0b86fa39421eede5c489fb4a6218aaf3358dbb67715326ca4892f77b8df",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,85 @@
+{
+  "case_id": "BM-105",
+  "version": "1.0.0",
+  "family": "graph_recursive_traversal",
+  "title": "Organizational Management Hierarchy Graph Depth",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Traverse organizational manager-employee hierarchy graph to calculate reporting depth using recursive CTE in PostgreSQL.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 1051,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Traverse organizational manager-employee hierarchy graph to calculate reporting depth using recursive CTE in PostgreSQL. (tbl/fk check) [amounts in USD / $0.00 scale] (use sensible defaults for ties/nulls & state your assumptions)",
+      "semantic_equivalence_hash": "908766f257362fa2dd20528899897112f1b27b60a152c3e89560971c67f0c6a3"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 1052,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "THX!!. Also starting context: uh basically, Traverse organizational manager-employee hierarchy garph to calcluate reporting depth using recursive CTE in PostgreSQL.",
+      "semantic_equivalence_hash": "908766f257362fa2dd20528899897112f1b27b60a152c3e89560971c67f0c6a3"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "departments"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "departments"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Use recursive CTE over departmental parent links"
+    ],
+    "oracle_id": "oracle_graph_traversal"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_traverse_org_graph",
+      "description": "Traverse departmental graph.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "WITH RECURSIVE dept_graph AS (SELECT dept_id, dept_name, parent_dept_id, 0 AS depth FROM departments WHERE parent_dept_id IS NULL UNION ALL SELECT d.dept_id, d.dept_name, d.parent_dept_id, dg.depth + 1 FROM departments d JOIN dept_graph dg ON d.parent_dept_id = dg.dept_id) SELECT dept_id, dept_name, depth FROM dept_graph ORDER BY depth, dept_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": null,
+      "depends_on": [],
+      "read_tables": [
+        "departments"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "graph",
+    "recursive_cte",
+    "postgres"
+  ]
+}

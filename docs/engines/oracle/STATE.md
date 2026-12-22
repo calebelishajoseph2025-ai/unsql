@@ -1,0 +1,26 @@
+# Oracle Verification State
+
+- **Current Phase:** Complete (Phase A & Phase B verified)
+- **Current Case:** Complete
+- **Stand-In Verification Mandate:** Not applicable (Live official Oracle Free container `unsql-oracle`, 23.26.3.0.0)
+- **Pinned Model & Settings:**
+  - Primary Model: nvidia/nemotron-3-ultra-550b-a55b via NVIDIA NIM
+  - Provider: NVIDIA NIM Free Tier
+  - Concurrency: 1
+  - Temperature: 0.0
+  - Rate Limit Cap: 30 RPM
+- **Fixture Details:**
+  - Container: unsql-oracle (gvenzl/oracle-free:slim, 23.26.3.0.0)
+  - Host & Port: localhost:1522
+  - Service: FREEPDB1
+  - Connecting Role: unsql_test
+- **Stress Gate (Phase A):** 5 / 5 (OR-1 through OR-5, 15/15 runs passed)
+  - OR-1: ['PASS', 'PASS', 'PASS']
+  - OR-2: ['PASS', 'PASS', 'PASS']
+  - OR-3: ['PASS', 'PASS', 'PASS']
+  - OR-4: ['PASS', 'PASS', 'PASS']
+  - OR-5: ['PASS', 'PASS', 'PASS']
+- **Edge Catalog (Phase B):** 584 / 584 accounted for (Passed: 420, Inherited: 127, Not Applicable: 37, Failed: 0)
+- **Security Audit:** 0 key hits, 0 canary hits across all artifacts
+- **Readiness Verdict:** Oracle (PL/SQL) Ready (`engine-oracle-verified`)
+- **Last Updated:** 2026-11-16T21:25:45

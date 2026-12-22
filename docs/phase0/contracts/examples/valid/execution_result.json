@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "status": "ok",
+  "rows_affected": 1,
+  "columns": ["id", "email"],
+  "rows": [
+    {
+      "id": 42,
+      "email": "new_email@example.com"
+    }
+  ],
+  "truncated": false,
+  "execution_time_ms": 3.45,
+  "transaction_outcome": "committed",
+  "cancellation_state": "not_cancelled",
+  "error_code": null,
+  "error_message": null,
+  "verification_result": {
+    "passed": true,
+    "details": "Column email matches new_email@example.com for id = 42"
+  }
+}

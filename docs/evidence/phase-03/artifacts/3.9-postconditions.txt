@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 14 items
+
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_row_exists PASSED [  7%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_row_absent PASSED [ 14%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_row_count_equals PASSED [ 21%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_column_value_equals PASSED [ 28%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_table_exists PASSED [ 35%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_table_absent PASSED [ 42%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_column_exists PASSED [ 50%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_index_exists PASSED [ 57%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_object_absent PASSED [ 64%]
+tests/unit/test_postconditions.py::TestClosedVocabularyPostconditions::test_postcondition_result_shape PASSED [ 71%]
+tests/unit/test_postconditions.py::TestPostconditionSafety::test_postcondition_sql_injection_in_identifier_fails_closed PASSED [ 78%]
+tests/unit/test_postconditions.py::TestPostconditionGatewayIntegration::test_inv11_unverified_mutation_reports_incomplete PASSED [ 85%]
+tests/unit/test_postconditions.py::TestPostconditionGatewayIntegration::test_inv11_observed_postcondition_succeeds PASSED [ 92%]
+tests/unit/test_postconditions.py::TestPostconditionGatewayIntegration::test_postcondition_failure_reports_failed_status PASSED [100%]
+
+============================= 14 passed in 0.90s ==============================

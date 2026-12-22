@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "connection_id": "con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "capture_time": "2026-11-06T12:00:00Z",
+  "schema_fingerprint": "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+  "tables": [
+    {
+      "name": "users",
+      "row_level_security": false,
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": false,
+          "default_value": null,
+          "sensitive": false
+        },
+        {
+          "name": "email",
+          "data_type": "TEXT",
+          "nullable": false,
+          "default_value": null,
+          "sensitive": false
+        },
+        {
+          "name": "password_hash",
+          "data_type": "TEXT",
+          "nullable": false,
+          "default_value": null,
+          "sensitive": true
+        }
+      ],
+      "constraints": [
+        {
+          "name": "pk_users",
+          "type": "primary_key",
+          "columns": ["id"],
+          "referenced_table": null,
+          "referenced_columns": null,
+          "on_delete": null,
+          "on_update": null
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_email",
+          "columns": ["email"],
+          "unique": true,
+          "partial": false
+        }
+      ],
+      "object_fingerprint": "b591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e"
+    }
+  ],
+  "views": [
+    {
+      "name": "active_users",
+      "columns": [
+        {
+          "name": "id",
+          "data_type": "INTEGER",
+          "nullable": false,
+          "default_value": null,
+          "sensitive": false
+        }
+      ],
+      "object_fingerprint": "c591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "trg_users_audit",
+      "table_name": "users",
+      "timing": "after",
+      "events": ["update"],
+      "when_clause": null,
+      "source_hash": "d591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+      "object_fingerprint": "e591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e"
+    }
+  ],
+  "routines": [
+    {
+      "name": "get_user_count",
+      "kind": "function",
+      "language": "sql",
+      "compile_status": "valid",
+      "volatility": "stable",
+      "security_definer": false,
+      "source_hash": "f591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+      "object_fingerprint": "1591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 10 items
+
+tests/integration/test_programmable_execution.py::test_mcp_actor_denied_programmable_execution PASSED [ 10%]
+tests/integration/test_programmable_execution.py::test_trusted_session_bypassed_fresh_approval_required PASSED [ 20%]
+tests/integration/test_programmable_execution.py::test_postgres_procedure_declared_write_set_commits PASSED [ 30%]
+tests/integration/test_programmable_execution.py::test_postgres_procedure_undeclared_write_rolls_back PASSED [ 40%]
+tests/integration/test_programmable_execution.py::test_postgres_undeclared_schema_change_rolls_back PASSED [ 50%]
+tests/integration/test_programmable_execution.py::test_postgres_output_capture_capped_at_64k PASSED [ 60%]
+tests/integration/test_programmable_execution.py::test_embedded_destructive_requires_typed_confirmation PASSED [ 70%]
+tests/integration/test_programmable_execution.py::test_privileged_actions_denied_without_global_config PASSED [ 80%]
+tests/integration/test_programmable_execution.py::test_sqlite_trigger_definition_success PASSED [ 90%]
+tests/integration/test_programmable_execution.py::test_postgres_trigger_cascade_allowed_write_set_commits PASSED [100%]
+
+============================= 10 passed in 1.84s ==============================

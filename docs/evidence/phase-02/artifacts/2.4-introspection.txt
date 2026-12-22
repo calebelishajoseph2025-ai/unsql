@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 4 items
+
+tests/unit/test_sqlite_introspection.py::test_introspect_tables_columns_and_fk_actions PASSED [ 25%]
+tests/unit/test_sqlite_introspection.py::test_introspect_views_triggers_and_indexes PASSED [ 50%]
+tests/unit/test_sqlite_introspection.py::test_schema_fingerprint_determinism_and_order_invariance PASSED [ 75%]
+tests/unit/test_sqlite_introspection.py::test_schema_fingerprint_sensitivity_to_structural_changes PASSED [100%]
+
+============================== 4 passed in 0.47s ==============================

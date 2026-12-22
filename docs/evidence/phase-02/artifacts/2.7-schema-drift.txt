@@ -1,0 +1,16 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 5 items
+
+tests/unit/test_schema_drift.py::test_drift_identical_snapshots PASSED   [ 20%]
+tests/unit/test_schema_drift.py::test_drift_table_added_and_removed PASSED [ 40%]
+tests/unit/test_schema_drift.py::test_drift_column_alterations PASSED    [ 60%]
+tests/unit/test_schema_drift.py::test_drift_foreign_key_action_alterations PASSED [ 80%]
+tests/unit/test_schema_drift.py::test_drift_views_and_triggers PASSED    [100%]
+
+============================== 5 passed in 0.44s ==============================

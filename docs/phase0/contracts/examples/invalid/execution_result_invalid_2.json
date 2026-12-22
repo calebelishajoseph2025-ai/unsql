@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "status": "partial_success",
+  "rows_affected": 0,
+  "columns": [],
+  "rows": [],
+  "truncated": false,
+  "execution_time_ms": 1.0,
+  "transaction_outcome": "committed",
+  "cancellation_state": "not_cancelled",
+  "verification_result": {
+    "passed": true,
+    "details": "ok"
+  }
+}

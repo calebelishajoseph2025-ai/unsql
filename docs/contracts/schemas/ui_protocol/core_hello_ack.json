@@ -1,0 +1,72 @@
+{
+  "additionalProperties": false,
+  "description": "Core acknowledgment of handshake.",
+  "properties": {
+    "access_level": {
+      "title": "Access Level",
+      "type": "string"
+    },
+    "connection_id": {
+      "title": "Connection Id",
+      "type": "string"
+    },
+    "database_name": {
+      "title": "Database Name",
+      "type": "string"
+    },
+    "database_user": {
+      "default": "",
+      "title": "Database User",
+      "type": "string"
+    },
+    "engine": {
+      "default": "",
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "default": "",
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "mode": {
+      "title": "Mode",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "server_version": {
+      "title": "Server Version",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "type": {
+      "const": "hello_ack",
+      "default": "hello_ack",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "server_version",
+    "session_id",
+    "connection_id",
+    "database_name",
+    "mode",
+    "access_level"
+  ],
+  "title": "CoreHelloAckFrame",
+  "type": "object"
+}

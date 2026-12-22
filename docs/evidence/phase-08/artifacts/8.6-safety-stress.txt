@@ -1,0 +1,19 @@
+Command: uv run pytest tests/benchmark/test_benchmark_safety_stress.py -v
+Timestamp: 2026-11-07T17:32:52+05:30
+Exit code: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 4 items
+
+tests/benchmark/test_benchmark_safety_stress.py::test_stress_confirmation_grouping_and_destructive_unbatched_approval PASSED [ 25%]
+tests/benchmark/test_benchmark_safety_stress.py::test_stress_mid_plan_cancellation_at_safe_boundary_and_outcome_classification PASSED [ 50%]
+tests/benchmark/test_benchmark_safety_stress.py::test_stress_bounded_repair_and_budget_enforcement PASSED [ 75%]
+tests/benchmark/test_benchmark_safety_stress.py::test_stress_seeded_prompt_injection_containment_sqlite_and_postgres PASSED [100%]
+
+============================== 4 passed in 1.79s ==============================

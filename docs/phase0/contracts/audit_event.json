@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsql.org/schemas/v1/audit_event.json",
+  "title": "AuditEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "correlation_id",
+    "session_id",
+    "timestamp",
+    "actor",
+    "event_type",
+    "payload",
+    "seq",
+    "prev_hash",
+    "event_hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^evt_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^ses_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "turn_id": {
+      "type": ["string", "null"],
+      "pattern": "^trn_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "plan_id": {
+      "type": ["string", "null"],
+      "pattern": "^pln_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "step_id": {
+      "type": ["string", "null"],
+      "pattern": "^stp_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["operator", "mcp", "system", "plugin", "subagent"]
+        },
+        "id": { "type": "string" }
+      }
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prev_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "event_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

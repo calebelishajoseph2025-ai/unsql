@@ -1,0 +1,88 @@
+{
+  "case_id": "BM-086",
+  "version": "1.0.0",
+  "family": "aggregation_ties_nulls",
+  "title": "Managed PostgreSQL Departmental Customer Distribution",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "List all departments with the count of assigned customers, ensuring departments with zero customers display 0.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 861,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "List all depts w/ the count of assigned custs, ensuring departments with zero customers display 0. [ thresholds: 1k = 1000 ] (handle edge cases like NULLs/ties cleanly & list every assumption)",
+      "semantic_equivalence_hash": "6f6e8cbcae2ed6c9aa7e71ded131986e3bc83624f40521fe7c3d6f92223fd24c"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 862,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). Also starting context: hedas up, need u to List all departments with the conut of assigned customers, like,, ensuring departments with zero customers display 0.",
+      "semantic_equivalence_hash": "6f6e8cbcae2ed6c9aa7e71ded131986e3bc83624f40521fe7c3d6f92223fd24c"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "departments",
+      "customers"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "departments",
+      "customers"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Use LEFT JOIN and COALESCE count"
+    ],
+    "oracle_id": "oracle_analytics_rollup"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_dept_customer_summary",
+      "description": "Calculate customer counts per department with outer join.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT d.dept_id, d.dept_name, COUNT(c.customer_id) AS customer_count FROM departments d LEFT JOIN customers c ON d.dept_id = c.dept_id GROUP BY d.dept_id, d.dept_name ORDER BY d.dept_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [],
+      "read_tables": [
+        "departments",
+        "customers"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "managed_postgres",
+    "neon",
+    "free_tier",
+    "cloud"
+  ]
+}

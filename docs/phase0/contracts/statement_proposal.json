@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsql.org/schemas/v1/statement_proposal.json",
+  "title": "StatementProposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "step_id",
+    "sql",
+    "parameters",
+    "expected_kind",
+    "intended_resources",
+    "explanation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^stp_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "sql": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "expected_kind": {
+      "type": "string"
+    },
+    "intended_resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string" }
+        }
+      }
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "expected_result_shape": {
+      "type": "object"
+    }
+  }
+}

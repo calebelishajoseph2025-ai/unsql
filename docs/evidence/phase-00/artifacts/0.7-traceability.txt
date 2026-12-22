@@ -1,0 +1,26 @@
+$ uv run python scripts/traceability.py --self-test
+Running traceability self-test...
+Traceability self-test PASSED (17 invariants parsed, AST marker detection verified).
+# Invariant Coverage Report
+
+| Invariant | Title | Owning Phase | Negative Tests | Positive Tests | Status |
+|---|---|---:|---:|---:|---|
+| `INV-01` | The model never executes. | 3 | 0 | 0 | Pending |
+| `INV-02` | There is one execution gateway. | 3 | 0 | 0 | Pending |
+| `INV-03` | Safety exists before AI writes execute. | 3 | 0 | 0 | Pending |
+| `INV-04` | Fail closed. | 3 | 0 | 0 | Pending |
+| `INV-05` | Live grounding. | 3 | 0 | 0 | Pending |
+| `INV-06` | Policy is deterministic. | 3 | 0 | 0 | Pending |
+| `INV-07` | Destructive operations always require fresh explicit approval. | 3 | 0 | 0 | Pending |
+| `INV-08` | Database privileges are the final boundary. | 7 | 0 | 0 | Pending |
+| `INV-09` | Capabilities are explicit. | 2 | 0 | 0 | Pending |
+| `INV-10` | Audit precedes side effects. | 1 | 0 | 0 | Pending |
+| `INV-11` | Verification uses observed state. | 3 | 0 | 0 | Pending |
+| `INV-12` | Retries remain gated. | 6 | 0 | 0 | Pending |
+| `INV-13` | Cancellation is bounded and honest. | 2 | 0 | 0 | Pending |
+| `INV-14` | No hidden fallback. | 4 | 0 | 0 | Pending |
+| `INV-15` | No secrets in prompts or logs by default. | 1 | 0 | 0 | Pending |
+| `INV-16` | Analysis of procedural code is advisory and deny-only. | 17 | 0 | 0 | Pending |
+| `INV-17` | Compensating actions are new actions. | 19 | 0 | 0 | Pending |
+
+Total Invariants: 17, Total Test Markers: 0, Invariants with Negative Tests: 0/17

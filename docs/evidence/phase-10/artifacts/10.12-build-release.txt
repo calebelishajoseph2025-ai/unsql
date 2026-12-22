@@ -1,0 +1,26 @@
+=== 1. go test ./... in clients/tui ===
+ok  	unsql/tui	0.923s
+ok  	unsql/tui/app	2.732s
+ok  	unsql/tui/protocol	(cached)
+ok  	unsql/tui/session	(cached)
+
+=== 2. go vet ./... in clients/tui ===
+(clean - 0 warnings)
+
+=== 3. govulncheck ./... in clients/tui ===
+No vulnerabilities found.
+
+=== 4. Cross-platform compiled artifacts in dist/ ===
+unsql-tui-darwin-amd64       5,036,992 bytes
+unsql-tui-darwin-arm64       4,779,138 bytes
+unsql-tui-linux-amd64        5,013,664 bytes
+unsql-tui-windows-amd64.exe  5,231,104 bytes
+
+=== 5. SHA256SUMS ===
+5c450a40dd15724c3141c9d54301c89d00e6dc66ab5b82211bd2301594a95bae  unsql-tui-darwin-amd64
+51ad453617eb353ef3213a43bff429d6c38edcf1f8f4bc6b9798386171480025  unsql-tui-darwin-arm64
+ca416590b47c521d65db3a1b62acf7a741fc4aae1b4366db09af724991587673  unsql-tui-linux-amd64
+0ff5f910a01190869cfb89a651d1b1ad8487e40f1aa905ea9943ac84dd516922  unsql-tui-windows-amd64.exe
+
+=== 6. Binary execution test ===
+unsql-tui version 0.1.0 (commit: 69c46bb, date: 2026-11-08)

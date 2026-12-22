@@ -1,0 +1,24 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 13 items
+
+tests/unit/test_execution_gateway.py::TestExecutionGatewayPipeline::test_query_execution_end_to_end PASSED [  7%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayPipeline::test_syntax_error_fails_closed_before_execution PASSED [ 15%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayPipeline::test_multi_statement_injection_fails_closed PASSED [ 23%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayPipeline::test_unknown_table_fails_closed PASSED [ 30%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayModesAndApprovals::test_readonly_mode_blocks_mutations PASSED [ 38%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayModesAndApprovals::test_ask_on_mutation_with_explicit_approval_succeeds PASSED [ 46%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayModesAndApprovals::test_headless_deny_blocks_unapproved_mutation PASSED [ 53%]
+tests/unit/test_execution_gateway.py::TestExecutionGatewayModesAndApprovals::test_destructive_operation_typed_confirmation_enforced PASSED [ 61%]
+tests/unit/test_execution_gateway.py::TestExecutionTicketVerification::test_direct_adapter_call_without_ticket_fails_closed PASSED [ 69%]
+tests/unit/test_execution_gateway.py::TestExecutionTicketVerification::test_forged_ticket_fails_closed PASSED [ 76%]
+tests/unit/test_execution_gateway.py::TestExecutionTicketVerification::test_replayed_ticket_fails_closed PASSED [ 84%]
+tests/unit/test_execution_gateway.py::TestExecutionTicketVerification::test_ticket_with_different_parameters_fails_closed PASSED [ 92%]
+tests/unit/test_execution_gateway.py::TestSchemaDriftRejection::test_drifted_target_table_blocks_execution PASSED [100%]
+
+============================= 13 passed in 0.70s ==============================

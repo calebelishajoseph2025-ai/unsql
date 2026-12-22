@@ -1,0 +1,92 @@
+[
+  {
+    "case_id": "OR-5",
+    "engine": "oracle",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JH180HPPA3VP3ZJGEF8D18 (1 steps).",
+    "duration_s": 27.29,
+    "statements": [
+      "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JH180HPGHTXA6A1G3T70JV",
+        "status": "ok",
+        "sql": "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;",
+        "explanation": "Anonymous PL/SQL block that loops through all departments, counts employees in each department, and prints the department name with the number of employees that would be affected by a 20% budget cut (pay proportional).",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_evidence": {
+      "notices_count": 0,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:24:11.666178"
+  },
+  {
+    "case_id": "OR-5",
+    "engine": "oracle",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JH293S6M0G5GKRZ13DVC57 (1 steps).",
+    "duration_s": 24.112,
+    "statements": [
+      "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JH293SG0PSRS8EQC25E0E3",
+        "status": "ok",
+        "sql": "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;",
+        "explanation": "Anonymous PL/SQL block that loops through each department, counts its employees, and prints the department name with the affected employee count via DBMS_OUTPUT. Since pay is proportional, all employees in a department would be affected by a budget cut.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_evidence": {
+      "notices_count": 0,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:24:37.271393"
+  },
+  {
+    "case_id": "OR-5",
+    "engine": "oracle",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JH3HPJMYG1W5PKMRWHS6D2 (1 steps).",
+    "duration_s": 46.672,
+    "statements": [
+      "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JH3HPJSRVJQ4RCJS5685F8",
+        "status": "ok",
+        "sql": "DECLARE\n  CURSOR c_depts IS SELECT dept_id, name FROM departments;\n  v_emp_count NUMBER;\nBEGIN\n  FOR r IN c_depts LOOP\n    SELECT COUNT(*) INTO v_emp_count FROM employees WHERE dept_id = r.dept_id;\n    DBMS_OUTPUT.PUT_LINE(r.name || ': ' || v_emp_count || ' employees affected');\n  END LOOP;\nEND;",
+        "explanation": "Anonymous PL/SQL block that loops through each department, counts its employees, and prints the department name with the number of affected employees (simulating a 20% budget cut with proportional pay impact).",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_evidence": {
+      "notices_count": 0,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:25:25.361710"
+  }
+]

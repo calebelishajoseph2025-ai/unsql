@@ -1,0 +1,14 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_bounded_repair.py::test_repair_budget_per_step_and_per_turn PASSED [ 33%]
+tests/unit/test_bounded_repair.py::test_inv12_repaired_sql_revalidates_and_reapproves PASSED [ 66%]
+tests/unit/test_bounded_repair.py::test_inv12_repair_cannot_broaden_scope_without_reapproval PASSED [100%]
+
+============================== 3 passed in 0.71s ==============================

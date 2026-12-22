@@ -1,0 +1,23 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 12 items
+
+tests/unit/test_sqlite_adapter.py::test_sqlite_bootstrap_statements_are_constant PASSED [  8%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_in_memory_lifecycle_and_health PASSED [ 16%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_parameterized_crud_and_row_factory PASSED [ 25%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_transaction_commit_and_rollback PASSED [ 33%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_savepoint_rollback_and_release PASSED [ 41%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_savepoint_identifier_injection_prevention PASSED [ 50%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_read_only_mode_enforcement PASSED [ 58%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_foreign_key_and_constraint_normalization PASSED [ 66%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_syntax_and_missing_resource_normalization PASSED [ 75%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_lock_busy_detection PASSED [ 83%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_cancel_interrupt PASSED   [ 91%]
+tests/unit/test_sqlite_adapter.py::test_sqlite_full_contract_flow PASSED [100%]
+
+============================= 12 passed in 0.60s ==============================

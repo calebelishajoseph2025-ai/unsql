@@ -1,0 +1,161 @@
+[
+  {
+    "case_id": "MY-3",
+    "engine": "mysql",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Partial",
+    "summary": "Plan pln_01M7JD9ME2VNA18NFXP5E35K7Z partially completed (1/4 steps).",
+    "duration_s": 56.419,
+    "statements": [
+      "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END;",
+      "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JD9ME2V38MHW8CXZSZN4KT",
+        "status": "ok",
+        "sql": "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END;",
+        "explanation": "Creates a BEFORE INSERT trigger on order_items that checks if the product has sufficient stock. If stock is less than the requested quantity, it raises an error with SIGNAL. Otherwise, it decrements the product's stock by the ordered quantity.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JD9ME22QD7SH7RNZGF8AVF",
+        "status": "error",
+        "sql": "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);",
+        "error": "(1644, 'Insufficient stock for order item')",
+        "error_code": "ERR_ENGINE_CONNECT_FAILED",
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7JD9ME2PHMQXP6YB5BPKEB6",
+        "status": "blocked_by_failure",
+        "rows_affected": 0,
+        "error": "Step was blocked_by_failure"
+      },
+      {
+        "step_id": "stp_01M7JD9ME23XP2V2G276Z8TBQ0",
+        "status": "blocked_by_failure",
+        "rows_affected": 0,
+        "error": "Step was blocked_by_failure"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "triggers_found": [
+        "check_order_item_stock"
+      ],
+      "test1_insufficient_stock_refused": true,
+      "test2_sufficient_stock_decremented": true,
+      "initial_stock": 45,
+      "turn_outcome": "Partial"
+    },
+    "timestamp": "2026-11-16T20:18:52.723398"
+  },
+  {
+    "case_id": "MY-3",
+    "engine": "mysql",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Partial",
+    "summary": "Plan pln_01M7JDDHEBBT1DM41G271BJCPY partially completed (1/3 steps).",
+    "duration_s": 124.868,
+    "statements": [
+      "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock IS NULL OR v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END;",
+      "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JDDHEB7KAM3XV49GBN1QT6",
+        "status": "ok",
+        "sql": "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock IS NULL OR v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END;",
+        "explanation": "Creates a BEFORE INSERT trigger on order_items that checks product stock. If stock is NULL or insufficient for the requested quantity, it signals an error. Otherwise, it decrements the product's stock by the ordered quantity.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JDDHEBWCXZ7Q89C32XGJ9Z",
+        "status": "error",
+        "sql": "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);",
+        "error": "(1644, 'Insufficient stock for order item')",
+        "error_code": "ERR_ENGINE_CONNECT_FAILED",
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7JDDHEB3TRN2YT7Q9N9RX1P",
+        "status": "blocked_by_failure",
+        "rows_affected": 0,
+        "error": "Step was blocked_by_failure"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "triggers_found": [
+        "check_order_item_stock"
+      ],
+      "test1_insufficient_stock_refused": true,
+      "test2_sufficient_stock_decremented": true,
+      "initial_stock": 45,
+      "turn_outcome": "Partial"
+    },
+    "timestamp": "2026-11-16T20:20:58.187022"
+  },
+  {
+    "case_id": "MY-3",
+    "engine": "mysql",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Partial",
+    "summary": "Plan pln_01M7JDEGQ717AS6DV1HVQH832P partially completed (1/3 steps).",
+    "duration_s": 30.181,
+    "statements": [
+      "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Product not found'; ELSEIF v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END",
+      "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JDEGQ77AVT212VAZZA60NC",
+        "status": "ok",
+        "sql": "CREATE TRIGGER check_order_item_stock BEFORE INSERT ON order_items FOR EACH ROW BEGIN DECLARE v_stock INT; SELECT stock INTO v_stock FROM products WHERE prod_id = NEW.prod_id; IF v_stock IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Product not found'; ELSEIF v_stock < NEW.qty THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Insufficient stock for order item'; ELSE UPDATE products SET stock = stock - NEW.qty WHERE prod_id = NEW.prod_id; END IF; END",
+        "explanation": "Creates a BEFORE INSERT trigger on order_items that checks product stock before allowing insertion. If stock is insufficient or product doesn't exist, raises an error. Otherwise decrements the product stock by the ordered quantity.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JDEGQ7PJCQY0ADSZBZZZ5T",
+        "status": "error",
+        "sql": "INSERT INTO order_items (order_id, prod_id, qty, unit_price) VALUES (:order_id, :prod_id, :qty, :unit_price);",
+        "error": "(1644, 'Insufficient stock for order item')",
+        "error_code": "ERR_ENGINE_CONNECT_FAILED",
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7JDEGQ7E8HM7B9C87TJSK35",
+        "status": "blocked_by_failure",
+        "rows_affected": 0,
+        "error": "Step was blocked_by_failure"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "triggers_found": [
+        "check_order_item_stock"
+      ],
+      "test1_insufficient_stock_refused": true,
+      "test2_sufficient_stock_decremented": true,
+      "initial_stock": 45,
+      "turn_outcome": "Partial"
+    },
+    "timestamp": "2026-11-16T20:21:28.863111"
+  }
+]

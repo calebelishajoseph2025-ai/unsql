@@ -1,0 +1,43 @@
+$ uv run python scripts/check_docs.py --self-test
+self-test caught duplicate decision ID
+self-test caught decision without status
+self-test caught reference to missing decision
+self-test caught reference to nonexistent phase
+self-test caught reference to nonexistent packet
+self-test caught agent run order differs
+self-test caught run order breaks a dependency
+self-test caught phase name differs
+self-test caught unbalanced code fence
+self-test caught tab character
+self-test caught placeholder marker
+self-test caught missing exit criteria
+self-test caught duplicate packet ID inside a phase
+self-test caught packet outside any phase section
+self-test caught invariant numbering gap
+self-test caught invariant count mismatch
+self-test caught invalid phase status
+self-test caught resolved status is not recognised
+self-test caught decision left at Verify
+self-test caught open limitation named nowhere in the roadmap
+self-test caught open limitation bypassed by its closing phase starting
+self-test caught packet 4.1 ticked before the redaction gate 4.9
+self-test caught ticked box without evidence
+self-test caught phase report exists but status is Not started
+self-test caught ticked box whose own phase folder has no evidence
+self-test: 25/25 negative controls behaved
+
+$ uv run python scripts/check_docs.py
+check_docs: OK (143 decisions, 25 phases, 203 packets)
+
+$ uv run pytest tests/unit/test_check_docs.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collected 8 items
+
+tests\unit\test_check_docs.py ........                                   [100%]
+
+============================== 8 passed in 4.35s ==============================

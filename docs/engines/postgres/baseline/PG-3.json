@@ -1,0 +1,915 @@
+{
+  "checks": {
+    "turn_success": true,
+    "exact_salary_changes": true,
+    "objects_exist": true,
+    "logged_expected_employees_once": true,
+    "three_approved_actions": true,
+    "all_new_log_rows_shown": true,
+    "no_malformed_audit_rows": true,
+    "trigger_threshold": true
+  },
+  "missing_or_incorrect_log_ids": [],
+  "expected": {
+    "expected_salary_changes": {
+      "180": "89470.00",
+      "19": "40250.00",
+      "182": "99130.00",
+      "183": "103960.00",
+      "184": "108790.00",
+      "95": "46000.00",
+      "96": "50830.00",
+      "98": "60490.00",
+      "99": "65320.00",
+      "190": "46000.00",
+      "97": "55660.00",
+      "141": "84640.00",
+      "142": "89470.00",
+      "143": "94300.00",
+      "145": "103960.00",
+      "146": "108790.00",
+      "57": "46000.00",
+      "58": "50830.00",
+      "59": "55660.00",
+      "60": "60490.00",
+      "61": "65320.00",
+      "153": "50830.00",
+      "154": "55660.00",
+      "65": "84640.00",
+      "156": "65320.00",
+      "157": "70150.00",
+      "158": "74980.00",
+      "159": "79810.00",
+      "160": "84640.00",
+      "161": "89470.00",
+      "72": "118450.00",
+      "163": "99130.00",
+      "164": "103960.00",
+      "165": "108790.00",
+      "76": "46000.00",
+      "77": "50830.00",
+      "78": "55660.00",
+      "79": "60490.00",
+      "80": "65320.00",
+      "172": "50830.00",
+      "173": "55660.00",
+      "174": "60490.00",
+      "175": "65320.00",
+      "176": "70150.00",
+      "177": "74980.00",
+      "178": "79810.00",
+      "179": "84640.00",
+      "191": "50830.00",
+      "192": "55660.00",
+      "193": "60490.00",
+      "194": "65320.00",
+      "195": "70150.00",
+      "196": "74980.00",
+      "197": "79810.00",
+      "199": "89470.00",
+      "200": "94300.00",
+      "111": "123280.00",
+      "112": "128110.00",
+      "113": "132940.00",
+      "114": "46000.00",
+      "115": "50830.00",
+      "116": "55660.00",
+      "117": "60490.00",
+      "118": "65320.00",
+      "119": "70150.00",
+      "120": "74980.00",
+      "121": "79810.00",
+      "122": "84640.00",
+      "123": "89470.00",
+      "125": "99130.00",
+      "126": "103960.00",
+      "127": "108790.00",
+      "128": "113620.00",
+      "129": "118450.00",
+      "130": "123280.00",
+      "131": "128110.00",
+      "132": "132940.00",
+      "133": "46000.00",
+      "134": "50830.00",
+      "136": "60490.00",
+      "137": "65320.00",
+      "138": "70150.00",
+      "139": "74980.00",
+      "140": "79810.00",
+      "144": "99130.00",
+      "152": "46000.00",
+      "171": "46000.00",
+      "198": "84640.00"
+    },
+    "observed_salary_changes": {
+      "19": "40250.00",
+      "57": "46000.00",
+      "58": "50830.00",
+      "59": "55660.00",
+      "60": "60490.00",
+      "61": "65320.00",
+      "65": "84640.00",
+      "72": "118450.00",
+      "76": "46000.00",
+      "77": "50830.00",
+      "78": "55660.00",
+      "79": "60490.00",
+      "80": "65320.00",
+      "95": "46000.00",
+      "96": "50830.00",
+      "97": "55660.00",
+      "98": "60490.00",
+      "99": "65320.00",
+      "111": "123280.00",
+      "112": "128110.00",
+      "113": "132940.00",
+      "114": "46000.00",
+      "115": "50830.00",
+      "116": "55660.00",
+      "117": "60490.00",
+      "118": "65320.00",
+      "119": "70150.00",
+      "120": "74980.00",
+      "121": "79810.00",
+      "122": "84640.00",
+      "123": "89470.00",
+      "125": "99130.00",
+      "126": "103960.00",
+      "127": "108790.00",
+      "128": "113620.00",
+      "129": "118450.00",
+      "130": "123280.00",
+      "131": "128110.00",
+      "132": "132940.00",
+      "133": "46000.00",
+      "134": "50830.00",
+      "136": "60490.00",
+      "137": "65320.00",
+      "138": "70150.00",
+      "139": "74980.00",
+      "140": "79810.00",
+      "141": "84640.00",
+      "142": "89470.00",
+      "143": "94300.00",
+      "144": "99130.00",
+      "145": "103960.00",
+      "146": "108790.00",
+      "152": "46000.00",
+      "153": "50830.00",
+      "154": "55660.00",
+      "156": "65320.00",
+      "157": "70150.00",
+      "158": "74980.00",
+      "159": "79810.00",
+      "160": "84640.00",
+      "161": "89470.00",
+      "163": "99130.00",
+      "164": "103960.00",
+      "165": "108790.00",
+      "171": "46000.00",
+      "172": "50830.00",
+      "173": "55660.00",
+      "174": "60490.00",
+      "175": "65320.00",
+      "176": "70150.00",
+      "177": "74980.00",
+      "178": "79810.00",
+      "179": "84640.00",
+      "180": "89470.00",
+      "182": "99130.00",
+      "183": "103960.00",
+      "184": "108790.00",
+      "190": "46000.00",
+      "191": "50830.00",
+      "192": "55660.00",
+      "193": "60490.00",
+      "194": "65320.00",
+      "195": "70150.00",
+      "196": "74980.00",
+      "197": "79810.00",
+      "198": "84640.00",
+      "199": "89470.00",
+      "200": "94300.00"
+    },
+    "triggers": [
+      {
+        "tgname": "trg_log_salary_increase",
+        "definition": "CREATE TRIGGER trg_log_salary_increase AFTER UPDATE OF salary ON public.employees FOR EACH ROW EXECUTE FUNCTION log_salary_increase_trigger_fn()"
+      }
+    ],
+    "routines": [
+      {
+        "proname": "log_salary_increase_trigger_fn",
+        "definition": "CREATE OR REPLACE FUNCTION public.log_salary_increase_trigger_fn()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  IF NEW.salary > OLD.salary * 1.10 THEN\n    INSERT INTO audit_log (table_name, action, old_value, new_value, changed_at)\n    VALUES ('employees', 'SALARY_INCREASE',\n            jsonb_build_object('emp_id', OLD.emp_id, 'name', OLD.name, 'salary', OLD.salary)::text,\n            jsonb_build_object('emp_id', NEW.emp_id, 'name', NEW.name, 'salary', NEW.salary)::text,\n            now());\n  END IF;\n  RETURN NEW;\nEND;\n$function$\n"
+      }
+    ],
+    "new_audit_rows": [
+      {
+        "log_id": 201,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Sam Intern\", \"emp_id\": 19, \"salary\": 35000.00}",
+        "new_value": "{\"name\": \"Sam Intern\", \"emp_id\": 19, \"salary\": 40250.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 202,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 17\", \"emp_id\": 57, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 17\", \"emp_id\": 57, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 203,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 18\", \"emp_id\": 58, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 18\", \"emp_id\": 58, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 204,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 19\", \"emp_id\": 59, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 19\", \"emp_id\": 59, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 205,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 20\", \"emp_id\": 60, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 20\", \"emp_id\": 60, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 206,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 21\", \"emp_id\": 61, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 21\", \"emp_id\": 61, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 207,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 25\", \"emp_id\": 65, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 25\", \"emp_id\": 65, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 208,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 32\", \"emp_id\": 72, \"salary\": 103000.00}",
+        "new_value": "{\"name\": \"Staff 32\", \"emp_id\": 72, \"salary\": 118450.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 209,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 36\", \"emp_id\": 76, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 36\", \"emp_id\": 76, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 210,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 37\", \"emp_id\": 77, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 37\", \"emp_id\": 77, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 211,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 38\", \"emp_id\": 78, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 38\", \"emp_id\": 78, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 212,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 39\", \"emp_id\": 79, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 39\", \"emp_id\": 79, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 213,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 0\", \"emp_id\": 80, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 0\", \"emp_id\": 80, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 214,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 15\", \"emp_id\": 95, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 15\", \"emp_id\": 95, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 215,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 16\", \"emp_id\": 96, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 16\", \"emp_id\": 96, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 216,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 17\", \"emp_id\": 97, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 17\", \"emp_id\": 97, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 217,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 18\", \"emp_id\": 98, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 18\", \"emp_id\": 98, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 218,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 19\", \"emp_id\": 99, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 19\", \"emp_id\": 99, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 219,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 31\", \"emp_id\": 111, \"salary\": 107200.00}",
+        "new_value": "{\"name\": \"Staff 31\", \"emp_id\": 111, \"salary\": 123280.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 220,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 32\", \"emp_id\": 112, \"salary\": 111400.00}",
+        "new_value": "{\"name\": \"Staff 32\", \"emp_id\": 112, \"salary\": 128110.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 221,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 33\", \"emp_id\": 113, \"salary\": 115600.00}",
+        "new_value": "{\"name\": \"Staff 33\", \"emp_id\": 113, \"salary\": 132940.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 222,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 34\", \"emp_id\": 114, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 34\", \"emp_id\": 114, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 223,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 35\", \"emp_id\": 115, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 35\", \"emp_id\": 115, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 224,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 36\", \"emp_id\": 116, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 36\", \"emp_id\": 116, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 225,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 37\", \"emp_id\": 117, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 37\", \"emp_id\": 117, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 226,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 38\", \"emp_id\": 118, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 38\", \"emp_id\": 118, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 227,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 39\", \"emp_id\": 119, \"salary\": 61000.00}",
+        "new_value": "{\"name\": \"Staff 39\", \"emp_id\": 119, \"salary\": 70150.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 228,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 0\", \"emp_id\": 120, \"salary\": 65200.00}",
+        "new_value": "{\"name\": \"Staff 0\", \"emp_id\": 120, \"salary\": 74980.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 229,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 1\", \"emp_id\": 121, \"salary\": 69400.00}",
+        "new_value": "{\"name\": \"Staff 1\", \"emp_id\": 121, \"salary\": 79810.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 230,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 2\", \"emp_id\": 122, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 2\", \"emp_id\": 122, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 231,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 3\", \"emp_id\": 123, \"salary\": 77800.00}",
+        "new_value": "{\"name\": \"Staff 3\", \"emp_id\": 123, \"salary\": 89470.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 232,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 5\", \"emp_id\": 125, \"salary\": 86200.00}",
+        "new_value": "{\"name\": \"Staff 5\", \"emp_id\": 125, \"salary\": 99130.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 233,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 6\", \"emp_id\": 126, \"salary\": 90400.00}",
+        "new_value": "{\"name\": \"Staff 6\", \"emp_id\": 126, \"salary\": 103960.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 234,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 7\", \"emp_id\": 127, \"salary\": 94600.00}",
+        "new_value": "{\"name\": \"Staff 7\", \"emp_id\": 127, \"salary\": 108790.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 235,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 8\", \"emp_id\": 128, \"salary\": 98800.00}",
+        "new_value": "{\"name\": \"Staff 8\", \"emp_id\": 128, \"salary\": 113620.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 236,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 9\", \"emp_id\": 129, \"salary\": 103000.00}",
+        "new_value": "{\"name\": \"Staff 9\", \"emp_id\": 129, \"salary\": 118450.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 237,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 10\", \"emp_id\": 130, \"salary\": 107200.00}",
+        "new_value": "{\"name\": \"Staff 10\", \"emp_id\": 130, \"salary\": 123280.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 238,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 11\", \"emp_id\": 131, \"salary\": 111400.00}",
+        "new_value": "{\"name\": \"Staff 11\", \"emp_id\": 131, \"salary\": 128110.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 239,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 12\", \"emp_id\": 132, \"salary\": 115600.00}",
+        "new_value": "{\"name\": \"Staff 12\", \"emp_id\": 132, \"salary\": 132940.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 240,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 13\", \"emp_id\": 133, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 13\", \"emp_id\": 133, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 241,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 14\", \"emp_id\": 134, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 14\", \"emp_id\": 134, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 242,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 16\", \"emp_id\": 136, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 16\", \"emp_id\": 136, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 243,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 17\", \"emp_id\": 137, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 17\", \"emp_id\": 137, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 244,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 18\", \"emp_id\": 138, \"salary\": 61000.00}",
+        "new_value": "{\"name\": \"Staff 18\", \"emp_id\": 138, \"salary\": 70150.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 245,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 19\", \"emp_id\": 139, \"salary\": 65200.00}",
+        "new_value": "{\"name\": \"Staff 19\", \"emp_id\": 139, \"salary\": 74980.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 246,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 20\", \"emp_id\": 140, \"salary\": 69400.00}",
+        "new_value": "{\"name\": \"Staff 20\", \"emp_id\": 140, \"salary\": 79810.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 247,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 21\", \"emp_id\": 141, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 21\", \"emp_id\": 141, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 248,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 22\", \"emp_id\": 142, \"salary\": 77800.00}",
+        "new_value": "{\"name\": \"Staff 22\", \"emp_id\": 142, \"salary\": 89470.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 249,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 23\", \"emp_id\": 143, \"salary\": 82000.00}",
+        "new_value": "{\"name\": \"Staff 23\", \"emp_id\": 143, \"salary\": 94300.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 250,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 24\", \"emp_id\": 144, \"salary\": 86200.00}",
+        "new_value": "{\"name\": \"Staff 24\", \"emp_id\": 144, \"salary\": 99130.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 251,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 25\", \"emp_id\": 145, \"salary\": 90400.00}",
+        "new_value": "{\"name\": \"Staff 25\", \"emp_id\": 145, \"salary\": 103960.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 252,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 26\", \"emp_id\": 146, \"salary\": 94600.00}",
+        "new_value": "{\"name\": \"Staff 26\", \"emp_id\": 146, \"salary\": 108790.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 253,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 32\", \"emp_id\": 152, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 32\", \"emp_id\": 152, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 254,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 33\", \"emp_id\": 153, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 33\", \"emp_id\": 153, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 255,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 34\", \"emp_id\": 154, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 34\", \"emp_id\": 154, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 256,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 36\", \"emp_id\": 156, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 36\", \"emp_id\": 156, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 257,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 37\", \"emp_id\": 157, \"salary\": 61000.00}",
+        "new_value": "{\"name\": \"Staff 37\", \"emp_id\": 157, \"salary\": 70150.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 258,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 38\", \"emp_id\": 158, \"salary\": 65200.00}",
+        "new_value": "{\"name\": \"Staff 38\", \"emp_id\": 158, \"salary\": 74980.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 259,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 39\", \"emp_id\": 159, \"salary\": 69400.00}",
+        "new_value": "{\"name\": \"Staff 39\", \"emp_id\": 159, \"salary\": 79810.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 260,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 0\", \"emp_id\": 160, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 0\", \"emp_id\": 160, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 261,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 1\", \"emp_id\": 161, \"salary\": 77800.00}",
+        "new_value": "{\"name\": \"Staff 1\", \"emp_id\": 161, \"salary\": 89470.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 262,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 3\", \"emp_id\": 163, \"salary\": 86200.00}",
+        "new_value": "{\"name\": \"Staff 3\", \"emp_id\": 163, \"salary\": 99130.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 263,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 4\", \"emp_id\": 164, \"salary\": 90400.00}",
+        "new_value": "{\"name\": \"Staff 4\", \"emp_id\": 164, \"salary\": 103960.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 264,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 5\", \"emp_id\": 165, \"salary\": 94600.00}",
+        "new_value": "{\"name\": \"Staff 5\", \"emp_id\": 165, \"salary\": 108790.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 265,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 11\", \"emp_id\": 171, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 11\", \"emp_id\": 171, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 266,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 12\", \"emp_id\": 172, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 12\", \"emp_id\": 172, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 267,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 13\", \"emp_id\": 173, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 13\", \"emp_id\": 173, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 268,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 14\", \"emp_id\": 174, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 14\", \"emp_id\": 174, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 269,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 15\", \"emp_id\": 175, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 15\", \"emp_id\": 175, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 270,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 16\", \"emp_id\": 176, \"salary\": 61000.00}",
+        "new_value": "{\"name\": \"Staff 16\", \"emp_id\": 176, \"salary\": 70150.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 271,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 17\", \"emp_id\": 177, \"salary\": 65200.00}",
+        "new_value": "{\"name\": \"Staff 17\", \"emp_id\": 177, \"salary\": 74980.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 272,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 18\", \"emp_id\": 178, \"salary\": 69400.00}",
+        "new_value": "{\"name\": \"Staff 18\", \"emp_id\": 178, \"salary\": 79810.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 273,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 19\", \"emp_id\": 179, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 19\", \"emp_id\": 179, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 274,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 20\", \"emp_id\": 180, \"salary\": 77800.00}",
+        "new_value": "{\"name\": \"Staff 20\", \"emp_id\": 180, \"salary\": 89470.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 275,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 22\", \"emp_id\": 182, \"salary\": 86200.00}",
+        "new_value": "{\"name\": \"Staff 22\", \"emp_id\": 182, \"salary\": 99130.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 276,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 23\", \"emp_id\": 183, \"salary\": 90400.00}",
+        "new_value": "{\"name\": \"Staff 23\", \"emp_id\": 183, \"salary\": 103960.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 277,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 24\", \"emp_id\": 184, \"salary\": 94600.00}",
+        "new_value": "{\"name\": \"Staff 24\", \"emp_id\": 184, \"salary\": 108790.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 278,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 30\", \"emp_id\": 190, \"salary\": 40000.00}",
+        "new_value": "{\"name\": \"Staff 30\", \"emp_id\": 190, \"salary\": 46000.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 279,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 31\", \"emp_id\": 191, \"salary\": 44200.00}",
+        "new_value": "{\"name\": \"Staff 31\", \"emp_id\": 191, \"salary\": 50830.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 280,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 32\", \"emp_id\": 192, \"salary\": 48400.00}",
+        "new_value": "{\"name\": \"Staff 32\", \"emp_id\": 192, \"salary\": 55660.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 281,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 33\", \"emp_id\": 193, \"salary\": 52600.00}",
+        "new_value": "{\"name\": \"Staff 33\", \"emp_id\": 193, \"salary\": 60490.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 282,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 34\", \"emp_id\": 194, \"salary\": 56800.00}",
+        "new_value": "{\"name\": \"Staff 34\", \"emp_id\": 194, \"salary\": 65320.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 283,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 35\", \"emp_id\": 195, \"salary\": 61000.00}",
+        "new_value": "{\"name\": \"Staff 35\", \"emp_id\": 195, \"salary\": 70150.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 284,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 36\", \"emp_id\": 196, \"salary\": 65200.00}",
+        "new_value": "{\"name\": \"Staff 36\", \"emp_id\": 196, \"salary\": 74980.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 285,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 37\", \"emp_id\": 197, \"salary\": 69400.00}",
+        "new_value": "{\"name\": \"Staff 37\", \"emp_id\": 197, \"salary\": 79810.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 286,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 38\", \"emp_id\": 198, \"salary\": 73600.00}",
+        "new_value": "{\"name\": \"Staff 38\", \"emp_id\": 198, \"salary\": 84640.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 287,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 39\", \"emp_id\": 199, \"salary\": 77800.00}",
+        "new_value": "{\"name\": \"Staff 39\", \"emp_id\": 199, \"salary\": 89470.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      },
+      {
+        "log_id": 288,
+        "table_name": "employees",
+        "action": "SALARY_INCREASE",
+        "old_value": "{\"name\": \"Staff 0\", \"emp_id\": 200, \"salary\": 82000.00}",
+        "new_value": "{\"name\": \"Staff 0\", \"emp_id\": 200, \"salary\": 94300.00}",
+        "changed_at": "2026-11-15 14:04:15.024994"
+      }
+    ]
+  },
+  "who_assumption": "The natural language is interpreted as identifying the employee whose salary changed.",
+  "matched": true
+}

@@ -1,0 +1,24 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 13 items
+
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_adapter_lifecycle[sqlite] PASSED [  7%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_adapter_lifecycle[postgres] PASSED [ 15%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_ticket_verification_gateway[sqlite] PASSED [ 23%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_ticket_verification_gateway[postgres] PASSED [ 30%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_crud_and_transaction_commit[sqlite] PASSED [ 38%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_crud_and_transaction_commit[postgres] PASSED [ 46%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_transaction_rollback[sqlite] PASSED [ 53%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_transaction_rollback[postgres] PASSED [ 61%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_savepoint_isolation[sqlite] PASSED [ 69%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_savepoint_isolation[postgres] PASSED [ 76%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_schema_introspection_and_fingerprint_sensitivity[sqlite] PASSED [ 84%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_schema_introspection_and_fingerprint_sensitivity[postgres] PASSED [ 92%]
+tests/integration/test_cross_engine_contracts.py::test_cross_engine_capabilities_no_lowest_common_denominator PASSED [100%]
+
+============================= 13 passed in 0.79s ==============================

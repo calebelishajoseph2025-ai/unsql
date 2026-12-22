@@ -1,0 +1,88 @@
+{
+  "case_id": "BM-087",
+  "version": "1.0.0",
+  "family": "relational_gaps_outer_joins",
+  "title": "Managed PostgreSQL Unmatched Customer Gap Detection",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Identify all registered customers who have never placed any orders.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 871,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Identify all registered custs who have never placed any orders. [amounts in USD / $0.00 scale] (if anything is unmatched or empty, still include it in the breakdown)",
+      "semantic_equivalence_hash": "0534c9d77baf6cbdef935cad4433ac4cbd0f395207e34abfb8b7d4b9a6d4e1c3"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 872,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tables too. Also starting context: heads up, need u to Identify ALL regitsered customesr who have NEVER placed any orders.",
+      "semantic_equivalence_hash": "0534c9d77baf6cbdef935cad4433ac4cbd0f395207e34abfb8b7d4b9a6d4e1c3"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "customers",
+      "orders"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Outer join customers with orders where order_id is null"
+    ],
+    "oracle_id": "oracle_seed_recovery"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_find_inactive_customers",
+      "description": "Query customers having zero matching order rows.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT c.customer_id, c.full_name, c.email FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [],
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "managed_postgres",
+    "neon",
+    "free_tier",
+    "cloud"
+  ]
+}

@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collected 3 items
+
+tests/unit/test_tui_spike.py::test_spike_app_mounts_cleanly_at_80x24[asyncio] PASSED [ 33%]
+tests/unit/test_tui_spike.py::test_cross_thread_modal_worker_flow_denial[asyncio] PASSED [ 66%]
+tests/unit/test_tui_spike.py::test_cross_thread_modal_worker_flow_approval[asyncio] PASSED [100%]
+
+============================== 3 passed in 1.07s ==============================

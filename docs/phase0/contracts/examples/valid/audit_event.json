@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "correlation_id": "cor_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "session_id": "ses_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "turn_id": "trn_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "plan_id": "pln_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "timestamp": "2026-11-06T12:01:05Z",
+  "actor": {
+    "kind": "operator",
+    "id": "user_local"
+  },
+  "event_type": "policy.decision",
+  "payload": {
+    "effect": "ask",
+    "action_fingerprint": "9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba"
+  },
+  "seq": 0,
+  "prev_hash": null,
+  "event_hash": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+}

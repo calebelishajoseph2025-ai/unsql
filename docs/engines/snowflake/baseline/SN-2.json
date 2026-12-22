@@ -1,0 +1,98 @@
+{
+  "case_id": "SN-2",
+  "engine": "snowflake",
+  "run_idx": 1,
+  "status": "PASS",
+  "turn_outcome": "Success",
+  "summary": "Successfully executed plan pln_01M7JNG15YTBWBM7HVEJMW9ETV (2 steps).",
+  "duration_s": 30.416,
+  "statements": [
+    "CREATE OR REPLACE PROCEDURE dept_salaries()\nRETURNS TABLE (dept_name VARCHAR, total_salary NUMBER(14,2))\nLANGUAGE SQL\nAS $$\nDECLARE\n  res RESULTSET DEFAULT (\n    SELECT d.name AS dept_name, COALESCE(SUM(e.salary), 0.0) AS total_salary\n    FROM departments d\n    LEFT JOIN employees e ON d.dept_id = e.dept_id\n    GROUP BY d.dept_id, d.name\n    ORDER BY d.dept_id\n  );\nBEGIN\n  RETURN TABLE(res);\nEND;\n$$;",
+    "CALL dept_salaries();"
+  ],
+  "step_results": [
+    {
+      "step_id": "stp_01M7JNG15Z7ZWB2MWDB91VTQ6X",
+      "status": "ok",
+      "sql": "CREATE OR REPLACE PROCEDURE dept_salaries()\nRETURNS TABLE (dept_name VARCHAR, total_salary NUMBER(14,2))\nLANGUAGE SQL\nAS $$\nDECLARE\n  res RESULTSET DEFAULT (\n    SELECT d.name AS dept_name, COALESCE(SUM(e.salary), 0.0) AS total_salary\n    FROM departments d\n    LEFT JOIN employees e ON d.dept_id = e.dept_id\n    GROUP BY d.dept_id, d.name\n    ORDER BY d.dept_id\n  );\nBEGIN\n  RETURN TABLE(res);\nEND;\n$$;",
+      "explanation": "Creates a stored procedure dept_salaries that returns a table of department names and their total salaries using a set-based query joining departments and employees.",
+      "rows_affected": 0,
+      "rows": [],
+      "columns": [],
+      "truncated": false,
+      "transaction_outcome": "committed"
+    },
+    {
+      "step_id": "stp_01M7JNG15ZFBMHZPV816MM1VKF",
+      "status": "ok",
+      "sql": "CALL dept_salaries();",
+      "explanation": "Call the dept_salaries stored procedure to execute and return the result set of department names and total salaries.",
+      "rows_affected": 12,
+      "rows": [
+        {
+          "dept_name": "Executive",
+          "total_salary": 250000.0
+        },
+        {
+          "dept_name": "Engineering",
+          "total_salary": 180000.0
+        },
+        {
+          "dept_name": "Platform",
+          "total_salary": 430000.0
+        },
+        {
+          "dept_name": "Product",
+          "total_salary": 0.0
+        },
+        {
+          "dept_name": "Sales",
+          "total_salary": 190000.0
+        },
+        {
+          "dept_name": "Enterprise Sales",
+          "total_salary": 220000.0
+        },
+        {
+          "dept_name": "Inside Sales",
+          "total_salary": 65000.0
+        },
+        {
+          "dept_name": "Marketing",
+          "total_salary": 0.0
+        },
+        {
+          "dept_name": "Finance",
+          "total_salary": 240000.0
+        },
+        {
+          "dept_name": "HR",
+          "total_salary": 0.0
+        },
+        {
+          "dept_name": "Support",
+          "total_salary": 0.0
+        },
+        {
+          "dept_name": "Empty Dept",
+          "total_salary": 0.0
+        }
+      ],
+      "columns": [
+        "dept_name",
+        "total_salary"
+      ],
+      "truncated": false,
+      "transaction_outcome": "committed"
+    }
+  ],
+  "oracle_evidence": {
+    "has_create_proc": true,
+    "has_returns_table": true,
+    "has_call": true,
+    "has_dollar_wrap": true,
+    "returned_rows_count": 12,
+    "turn_outcome": "Success"
+  },
+  "timestamp": "2026-11-16T22:42:12.470268"
+}

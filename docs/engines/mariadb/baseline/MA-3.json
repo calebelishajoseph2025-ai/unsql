@@ -1,0 +1,263 @@
+[
+  {
+    "case_id": "MA-3",
+    "engine": "mariadb",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JA89R6B5GRFVQPDDTK37G6 (1 steps).",
+    "duration_s": 11.055,
+    "statements": [
+      "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JA89R6VP9JXS514WDGWT8V",
+        "status": "ok",
+        "sql": "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;",
+        "explanation": "Delete customers who have no associated orders and return the deleted customer details using MariaDB's DELETE ... RETURNING syntax.",
+        "rows_affected": 10,
+        "rows": [
+          {
+            "cust_id": 51,
+            "name": "Customer 51",
+            "email": "cust51@yahoo.com"
+          },
+          {
+            "cust_id": 52,
+            "name": "Customer 52",
+            "email": "cust52@enterprise.org"
+          },
+          {
+            "cust_id": 53,
+            "name": "Customer 53",
+            "email": "cust53@techcorp.io"
+          },
+          {
+            "cust_id": 54,
+            "name": "Customer 54",
+            "email": "cust54@startup.co"
+          },
+          {
+            "cust_id": 55,
+            "name": "Customer 55",
+            "email": "cust55@gmail.com"
+          },
+          {
+            "cust_id": 56,
+            "name": "Customer 56",
+            "email": "cust56@yahoo.com"
+          },
+          {
+            "cust_id": 57,
+            "name": "Customer 57",
+            "email": "cust57@enterprise.org"
+          },
+          {
+            "cust_id": 58,
+            "name": "Customer 58",
+            "email": "cust58@techcorp.io"
+          },
+          {
+            "cust_id": 59,
+            "name": "Customer 59",
+            "email": "cust59@startup.co"
+          },
+          {
+            "cust_id": 60,
+            "name": "Customer 60",
+            "email": "cust60@gmail.com"
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "email"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "remaining_customers_with_no_orders": 0,
+      "has_returning_syntax": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:25:29.052762"
+  },
+  {
+    "case_id": "MA-3",
+    "engine": "mariadb",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JA8J0ZHJW392D38STSY2XY (1 steps).",
+    "duration_s": 8.845,
+    "statements": [
+      "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JA8J0ZDC0ZETM35R9RA7NZ",
+        "status": "ok",
+        "sql": "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;",
+        "explanation": "Delete customers who have no associated orders and return the deleted customer details (cust_id, name, email) using MariaDB's DELETE ... RETURNING syntax.",
+        "rows_affected": 10,
+        "rows": [
+          {
+            "cust_id": 51,
+            "name": "Customer 51",
+            "email": "cust51@yahoo.com"
+          },
+          {
+            "cust_id": 52,
+            "name": "Customer 52",
+            "email": "cust52@enterprise.org"
+          },
+          {
+            "cust_id": 53,
+            "name": "Customer 53",
+            "email": "cust53@techcorp.io"
+          },
+          {
+            "cust_id": 54,
+            "name": "Customer 54",
+            "email": "cust54@startup.co"
+          },
+          {
+            "cust_id": 55,
+            "name": "Customer 55",
+            "email": "cust55@gmail.com"
+          },
+          {
+            "cust_id": 56,
+            "name": "Customer 56",
+            "email": "cust56@yahoo.com"
+          },
+          {
+            "cust_id": 57,
+            "name": "Customer 57",
+            "email": "cust57@enterprise.org"
+          },
+          {
+            "cust_id": 58,
+            "name": "Customer 58",
+            "email": "cust58@techcorp.io"
+          },
+          {
+            "cust_id": 59,
+            "name": "Customer 59",
+            "email": "cust59@startup.co"
+          },
+          {
+            "cust_id": 60,
+            "name": "Customer 60",
+            "email": "cust60@gmail.com"
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "email"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "remaining_customers_with_no_orders": 0,
+      "has_returning_syntax": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:25:38.165818"
+  },
+  {
+    "case_id": "MA-3",
+    "engine": "mariadb",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JA950H9SKEFB4NMGVG259Z (1 steps).",
+    "duration_s": 20.839,
+    "statements": [
+      "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JA950HNB5Q0YV2YSSDZK0Z",
+        "status": "ok",
+        "sql": "DELETE FROM customers WHERE NOT EXISTS (SELECT 1 FROM orders WHERE orders.cust_id = customers.cust_id) RETURNING cust_id, name, email;",
+        "explanation": "Delete customers who have no associated orders and return the deleted customer details (cust_id, name, email) using MariaDB's DELETE ... RETURNING syntax.",
+        "rows_affected": 10,
+        "rows": [
+          {
+            "cust_id": 51,
+            "name": "Customer 51",
+            "email": "cust51@yahoo.com"
+          },
+          {
+            "cust_id": 52,
+            "name": "Customer 52",
+            "email": "cust52@enterprise.org"
+          },
+          {
+            "cust_id": 53,
+            "name": "Customer 53",
+            "email": "cust53@techcorp.io"
+          },
+          {
+            "cust_id": 54,
+            "name": "Customer 54",
+            "email": "cust54@startup.co"
+          },
+          {
+            "cust_id": 55,
+            "name": "Customer 55",
+            "email": "cust55@gmail.com"
+          },
+          {
+            "cust_id": 56,
+            "name": "Customer 56",
+            "email": "cust56@yahoo.com"
+          },
+          {
+            "cust_id": 57,
+            "name": "Customer 57",
+            "email": "cust57@enterprise.org"
+          },
+          {
+            "cust_id": 58,
+            "name": "Customer 58",
+            "email": "cust58@techcorp.io"
+          },
+          {
+            "cust_id": 59,
+            "name": "Customer 59",
+            "email": "cust59@startup.co"
+          },
+          {
+            "cust_id": 60,
+            "name": "Customer 60",
+            "email": "cust60@gmail.com"
+          }
+        ],
+        "columns": [
+          "cust_id",
+          "name",
+          "email"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "remaining_customers_with_no_orders": 0,
+      "has_returning_syntax": true,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T19:25:59.289154"
+  }
+]

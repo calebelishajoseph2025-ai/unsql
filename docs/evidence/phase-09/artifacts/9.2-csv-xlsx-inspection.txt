@@ -1,0 +1,29 @@
+=== PACKET 9.2 CSV/XLSX INSPECTION ===
+All checks passed!
+
+4 files already formatted
+
+pyproject.toml: note: unused section(s): module = ['unsql.policy.*', 'unsql.runtime.*', 'unsql.sql.*']
+Success: no issues found in 4 source files
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 9 items
+
+tests/unit/test_io_inspector.py::TestIdentifierNormalization::test_normalize_identifier_rules PASSED [ 11%]
+tests/unit/test_io_inspector.py::TestIdentifierNormalization::test_property_normalized_identifier_is_safe_ascii PASSED [ 22%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_utf8_and_utf8_bom_csv_inspection PASSED [ 33%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_non_utf8_csv_raises_actionable_encoding_choice_error_until_specified PASSED [ 44%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_delimiter_sniffing_semicolon_pipe_and_tab PASSED [ 55%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_malformed_csv_rows_recorded_and_bounded_sampling_enforced PASSED [ 66%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_csv_size_column_row_and_cell_limits_enforced PASSED [ 77%]
+tests/unit/test_io_inspector.py::TestCsvInspection::test_legacy_xls_explicitly_rejected PASSED [ 88%]
+tests/unit/test_io_inspector.py::TestXlsxInspection::test_xlsx_first_visible_sheet_dates_merged_cells_and_formulas PASSED [100%]
+
+============================== 9 passed in 0.80s ==============================
+

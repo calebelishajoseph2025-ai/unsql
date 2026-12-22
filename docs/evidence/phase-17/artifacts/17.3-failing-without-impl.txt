@@ -1,0 +1,29 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_programmable_introspection.py::test_schema_snapshot_contract_has_programmable_collections PASSED [ 33%]
+tests/unit/test_programmable_introspection.py::test_sqlite_trigger_introspection_and_drift PASSED [ 66%]
+tests/unit/test_programmable_introspection.py::test_postgres_programmable_introspection_and_drift FAILED [100%]
+
+================================== FAILURES ===================================
+_____________ test_postgres_programmable_introspection_and_drift ______________
+
+    @pytest.mark.skipif(not PG_AVAILABLE, reason="PostgreSQL container not reachable")
+    def test_postgres_programmable_introspection_and_drift() -> None:
+        """PostgreSQL introspects functions, triggers, sequences, types, matviews with source hashes (D-121)."""
+...
+        # Verify routines
+        routines = {r.name: r for r in snap_target.routines}
+>       assert "test_calc_bonus" in routines
+E       AssertionError: assert 'test_calc_bonus' in {}
+
+tests\unit\test_programmable_introspection.py:169: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_programmable_introspection.py::test_postgres_programmable_introspection_and_drift
+========================= 1 failed, 2 passed in 0.64s =========================

@@ -1,0 +1,14 @@
+On branch master
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   docs/cleanup/phase-07/CLEANUP-REPORT.md
+	modified:   docs/cleanup/phase-07/after-git-ls-files.txt
+	modified:   docs/cleanup/phase-07/after-git-status.txt
+	new file:   docs/cleanup/phase-07/after-pytest-py311.txt
+	new file:   docs/cleanup/phase-07/after-pytest-py312.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   docs/cleanup/phase-07/after-git-status.txt
+

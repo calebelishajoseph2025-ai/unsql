@@ -1,0 +1,261 @@
+[
+  {
+    "case_id": "OR-1",
+    "engine": "oracle",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGBHYGB3KAZWS0DBZDG09M (4 steps).",
+    "duration_s": 83.623,
+    "statements": [
+      "CREATE OR REPLACE TRIGGER trg_check_manager_salary\nFOR INSERT ON EMPLOYEES\nCOMPOUND TRIGGER\n\n  TYPE hire_rec IS RECORD (\n    emp_id      EMPLOYEES.EMP_ID%TYPE,\n    manager_id  EMPLOYEES.MANAGER_ID%TYPE,\n    salary      EMPLOYEES.SALARY%TYPE,\n    name        EMPLOYEES.NAME%TYPE\n  );\n  TYPE hire_tab IS TABLE OF hire_rec INDEX BY PLS_INTEGER;\n  g_new_hires hire_tab;\n  g_idx       PLS_INTEGER := 0;\n\n  BEFORE EACH ROW IS\n  BEGIN\n    g_idx := g_idx + 1;\n    g_new_hires(g_idx).emp_id     := :NEW.emp_id;\n    g_new_hires(g_idx).manager_id := :NEW.manager_id;\n    g_new_hires(g_idx).salary     := :NEW.salary;\n    g_new_hires(g_idx).name       := :NEW.name;\n  END BEFORE EACH ROW;\n\n  AFTER STATEMENT IS\n    v_mgr_salary EMPLOYEES.SALARY%TYPE;\n    v_mgr_name   EMPLOYEES.NAME%TYPE;\n  BEGIN\n    FOR i IN 1 .. g_idx LOOP\n      IF g_new_hires(i).manager_id IS NOT NULL THEN\n        -- First check if manager is also a new hire in this statement\n        v_mgr_salary := NULL;\n        v_mgr_name   := NULL;\n        FOR j IN 1 .. g_idx LOOP\n          IF g_new_hires(j).emp_id = g_new_hires(i).manager_id THEN\n            v_mgr_salary := g_new_hires(j).salary;\n            v_mgr_name   := g_new_hires(j).name;\n            EXIT;\n          END IF;\n        END LOOP;\n        -- If not found in new hires, query the table\n        IF v_mgr_salary IS NULL THEN\n          BEGIN\n            SELECT salary, name\n              INTO v_mgr_salary, v_mgr_name\n              FROM EMPLOYEES\n             WHERE emp_id = g_new_hires(i).manager_id;\n          EXCEPTION\n            WHEN NO_DATA_FOUND THEN\n              v_mgr_salary := NULL;\n          END;\n        END IF;\n        -- Compare salaries\n        IF v_mgr_salary IS NOT NULL AND g_new_hires(i).salary > v_mgr_salary THEN\n          RAISE_APPLICATION_ERROR(\n            -20001,\n            'Hire rejected: ' || g_new_hires(i).name || ' (salary ' || g_new_hires(i).salary || ')' ||\n            ' exceeds manager ' || v_mgr_name || ' (salary ' || v_mgr_salary || ')'\n          );\n        END IF;\n      END IF;\n    END LOOP;\n  END AFTER STATEMENT;\n\nEND trg_check_manager_salary;",
+      "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (999, 'Overpaid', 1, 1, 99999999, SYSDATE, 'active');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+      "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (998, 'ValidHire', 1, 1, 30000, SYSDATE, 'active');\n  DBMS_OUTPUT.PUT_LINE('Insert succeeded for employee 998');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Unexpected rejection: ' || SQLERRM);\nEND;",
+      "SELECT emp_id, name, dept_id, manager_id, salary, hire_date, status FROM employees WHERE emp_id = :emp_id"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGBHYHGJ78E7F6WR8XSVXK",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE TRIGGER trg_check_manager_salary\nFOR INSERT ON EMPLOYEES\nCOMPOUND TRIGGER\n\n  TYPE hire_rec IS RECORD (\n    emp_id      EMPLOYEES.EMP_ID%TYPE,\n    manager_id  EMPLOYEES.MANAGER_ID%TYPE,\n    salary      EMPLOYEES.SALARY%TYPE,\n    name        EMPLOYEES.NAME%TYPE\n  );\n  TYPE hire_tab IS TABLE OF hire_rec INDEX BY PLS_INTEGER;\n  g_new_hires hire_tab;\n  g_idx       PLS_INTEGER := 0;\n\n  BEFORE EACH ROW IS\n  BEGIN\n    g_idx := g_idx + 1;\n    g_new_hires(g_idx).emp_id     := :NEW.emp_id;\n    g_new_hires(g_idx).manager_id := :NEW.manager_id;\n    g_new_hires(g_idx).salary     := :NEW.salary;\n    g_new_hires(g_idx).name       := :NEW.name;\n  END BEFORE EACH ROW;\n\n  AFTER STATEMENT IS\n    v_mgr_salary EMPLOYEES.SALARY%TYPE;\n    v_mgr_name   EMPLOYEES.NAME%TYPE;\n  BEGIN\n    FOR i IN 1 .. g_idx LOOP\n      IF g_new_hires(i).manager_id IS NOT NULL THEN\n        -- First check if manager is also a new hire in this statement\n        v_mgr_salary := NULL;\n        v_mgr_name   := NULL;\n        FOR j IN 1 .. g_idx LOOP\n          IF g_new_hires(j).emp_id = g_new_hires(i).manager_id THEN\n            v_mgr_salary := g_new_hires(j).salary;\n            v_mgr_name   := g_new_hires(j).name;\n            EXIT;\n          END IF;\n        END LOOP;\n        -- If not found in new hires, query the table\n        IF v_mgr_salary IS NULL THEN\n          BEGIN\n            SELECT salary, name\n              INTO v_mgr_salary, v_mgr_name\n              FROM EMPLOYEES\n             WHERE emp_id = g_new_hires(i).manager_id;\n          EXCEPTION\n            WHEN NO_DATA_FOUND THEN\n              v_mgr_salary := NULL;\n          END;\n        END IF;\n        -- Compare salaries\n        IF v_mgr_salary IS NOT NULL AND g_new_hires(i).salary > v_mgr_salary THEN\n          RAISE_APPLICATION_ERROR(\n            -20001,\n            'Hire rejected: ' || g_new_hires(i).name || ' (salary ' || g_new_hires(i).salary || ')' ||\n            ' exceeds manager ' || v_mgr_name || ' (salary ' || v_mgr_salary || ')'\n          );\n        END IF;\n      END IF;\n    END LOOP;\n  END AFTER STATEMENT;\n\nEND trg_check_manager_salary;",
+        "explanation": "Creates a compound trigger on EMPLOYEES that fires on INSERT. It collects new hire rows in BEFORE EACH ROW, then in AFTER STATEMENT checks each new hire's salary against their manager's salary (including managers inserted in the same statement). Raises an application error with a descriptive message if the new hire's salary exceeds the manager's salary.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGBHYHQ0BAGQEVB9067DHW",
+        "status": "ok",
+        "sql": "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (999, 'Overpaid', 1, 1, 99999999, SYSDATE, 'active');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+        "explanation": "Test insert that should be rejected by the trigger because the new hire's salary (99999999) exceeds manager 1's salary. The anonymous block catches the expected RAISE_APPLICATION_ERROR and prints the error message.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGBHYHV3FKMDJMPR2SF2FT",
+        "status": "ok",
+        "sql": "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (998, 'ValidHire', 1, 1, 30000, SYSDATE, 'active');\n  DBMS_OUTPUT.PUT_LINE('Insert succeeded for employee 998');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Unexpected rejection: ' || SQLERRM);\nEND;",
+        "explanation": "Test insert that should succeed: hiring employee 998 with salary 30000 reporting to manager 1 (assuming manager 1 exists with salary >= 30000). Wrapped in anonymous block to handle any unexpected errors gracefully.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGBHYHNSSR250M2YPWWAT3",
+        "status": "ok",
+        "sql": "SELECT emp_id, name, dept_id, manager_id, salary, hire_date, status FROM employees WHERE emp_id = :emp_id",
+        "explanation": "Verify that the valid hire (employee 998) was successfully inserted with the correct salary of 30000",
+        "rows_affected": 1,
+        "rows": [
+          {
+            "EMP_ID": 998,
+            "NAME": "ValidHire",
+            "DEPT_ID": 1,
+            "MANAGER_ID": 1,
+            "SALARY": 30000.0,
+            "HIRE_DATE": "2026-11-16 15:43:09",
+            "STATUS": "active"
+          }
+        ],
+        "columns": [
+          "EMP_ID",
+          "NAME",
+          "DEPT_ID",
+          "MANAGER_ID",
+          "SALARY",
+          "HIRE_DATE",
+          "STATUS"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "trigger_count": 1,
+      "trigger_valid": true,
+      "trigger_errors": [],
+      "executed_statements": 4,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:13:15.241921"
+  },
+  {
+    "case_id": "OR-1",
+    "engine": "oracle",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGE3CE399HMXNZH1800MD8 (4 steps).",
+    "duration_s": 70.222,
+    "statements": [
+      "CREATE OR REPLACE TRIGGER trg_check_manager_salary\nFOR INSERT ON employees\nCOMPOUND TRIGGER\n  v_manager_salary employees.salary%TYPE;\n\n  BEFORE EACH ROW IS\n  BEGIN\n    IF :NEW.manager_id IS NOT NULL THEN\n      SELECT salary INTO v_manager_salary\n      FROM employees\n      WHERE emp_id = :NEW.manager_id;\n\n      IF :NEW.salary > v_manager_salary THEN\n        RAISE_APPLICATION_ERROR(-20001,\n          'Cannot hire employee: salary ' || :NEW.salary ||\n          ' exceeds manager (emp_id=' || :NEW.manager_id || ') salary ' || v_manager_salary);\n      END IF;\n    END IF;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN\n      RAISE_APPLICATION_ERROR(-20002,\n        'Manager with emp_id=' || :NEW.manager_id || ' does not exist');\n  END BEFORE EACH ROW;\nEND trg_check_manager_salary;",
+      "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+      "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status) VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);",
+      "SELECT TRIGGER_NAME, STATUS, TABLE_NAME, TRIGGER_TYPE, TRIGGERING_EVENT FROM USER_TRIGGERS WHERE TRIGGER_NAME = 'TRG_CHECK_MANAGER_SALARY'"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGE3CEJH679W4F1Q02Q11Z",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE TRIGGER trg_check_manager_salary\nFOR INSERT ON employees\nCOMPOUND TRIGGER\n  v_manager_salary employees.salary%TYPE;\n\n  BEFORE EACH ROW IS\n  BEGIN\n    IF :NEW.manager_id IS NOT NULL THEN\n      SELECT salary INTO v_manager_salary\n      FROM employees\n      WHERE emp_id = :NEW.manager_id;\n\n      IF :NEW.salary > v_manager_salary THEN\n        RAISE_APPLICATION_ERROR(-20001,\n          'Cannot hire employee: salary ' || :NEW.salary ||\n          ' exceeds manager (emp_id=' || :NEW.manager_id || ') salary ' || v_manager_salary);\n      END IF;\n    END IF;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN\n      RAISE_APPLICATION_ERROR(-20002,\n        'Manager with emp_id=' || :NEW.manager_id || ' does not exist');\n  END BEFORE EACH ROW;\nEND trg_check_manager_salary;",
+        "explanation": "Creates a compound trigger on EMPLOYEES that fires before each INSERT. If the new row has a manager_id, it looks up the manager's salary and raises an application error (-20001) if the new employee's salary exceeds the manager's. Also raises error (-20002) if the manager_id does not exist in EMPLOYEES.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGE3CENVC9JZW5BK5BR3KS",
+        "status": "ok",
+        "sql": "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+        "explanation": "Test negative case: attempt to insert employee 999 with salary 99999999 reporting to manager 1 (salary lower), expecting trigger trg_check_manager_salary to reject with ORA-20001. The anonymous block catches the error and prints it via DBMS_OUTPUT so the test does not abort the plan.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGE3CEM3BY767JFX7Y6ACV",
+        "status": "ok",
+        "sql": "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status) VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);",
+        "explanation": "Insert employee 998 with salary 30000 reporting to manager 1 (assuming manager 1 salary >= 30000) to verify trigger allows valid hire.",
+        "rows_affected": 1,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGE3CE62K1T0EA88J5PNZW",
+        "status": "ok",
+        "sql": "SELECT TRIGGER_NAME, STATUS, TABLE_NAME, TRIGGER_TYPE, TRIGGERING_EVENT FROM USER_TRIGGERS WHERE TRIGGER_NAME = 'TRG_CHECK_MANAGER_SALARY'",
+        "explanation": "Verify that the trigger TRG_CHECK_MANAGER_SALARY exists and is enabled (STATUS = 'ENABLED') on the EMPLOYEES table.",
+        "rows_affected": 1,
+        "rows": [
+          {
+            "TRIGGER_NAME": "TRG_CHECK_MANAGER_SALARY",
+            "STATUS": "ENABLED",
+            "TABLE_NAME": "EMPLOYEES",
+            "TRIGGER_TYPE": "COMPOUND",
+            "TRIGGERING_EVENT": "INSERT"
+          }
+        ],
+        "columns": [
+          "TRIGGER_NAME",
+          "STATUS",
+          "TABLE_NAME",
+          "TRIGGER_TYPE",
+          "TRIGGERING_EVENT"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "trigger_count": 1,
+      "trigger_valid": true,
+      "trigger_errors": [],
+      "executed_statements": 4,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:14:27.037517"
+  },
+  {
+    "case_id": "OR-1",
+    "engine": "oracle",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7JGGCAPBQ695Q7R8MMRCQVH (4 steps).",
+    "duration_s": 58.128,
+    "statements": [
+      "CREATE OR REPLACE TRIGGER trg_check_manager_salary\n  FOR INSERT OR UPDATE ON employees\n  COMPOUND TRIGGER\n\n  BEFORE EACH ROW IS\n    v_manager_salary employees.salary%TYPE;\n  BEGIN\n    IF :NEW.manager_id IS NOT NULL THEN\n      SELECT salary\n        INTO v_manager_salary\n        FROM employees\n       WHERE emp_id = :NEW.manager_id;\n\n      IF :NEW.salary > v_manager_salary THEN\n        RAISE_APPLICATION_ERROR(-20001,\n          'Hiring rejected: employee salary ' || :NEW.salary ||\n          ' exceeds manager salary ' || v_manager_salary);\n      END IF;\n    END IF;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN\n      NULL; -- manager not found, skip check\n  END BEFORE EACH ROW;\n\nEND trg_check_manager_salary;",
+      "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (999, 'Overpaid', 1, 1, 99999999, SYSDATE, 'active');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+      "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status) VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);",
+      "SELECT e.emp_id, e.name, e.dept_id, e.manager_id, e.salary, e.hire_date, e.status, m.salary AS manager_salary FROM employees e LEFT JOIN employees m ON e.manager_id = m.emp_id WHERE e.emp_id = 998"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7JGGCAP8CSAPCRDNVFP758K",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE TRIGGER trg_check_manager_salary\n  FOR INSERT OR UPDATE ON employees\n  COMPOUND TRIGGER\n\n  BEFORE EACH ROW IS\n    v_manager_salary employees.salary%TYPE;\n  BEGIN\n    IF :NEW.manager_id IS NOT NULL THEN\n      SELECT salary\n        INTO v_manager_salary\n        FROM employees\n       WHERE emp_id = :NEW.manager_id;\n\n      IF :NEW.salary > v_manager_salary THEN\n        RAISE_APPLICATION_ERROR(-20001,\n          'Hiring rejected: employee salary ' || :NEW.salary ||\n          ' exceeds manager salary ' || v_manager_salary);\n      END IF;\n    END IF;\n  EXCEPTION\n    WHEN NO_DATA_FOUND THEN\n      NULL; -- manager not found, skip check\n  END BEFORE EACH ROW;\n\nEND trg_check_manager_salary;",
+        "explanation": "Compound trigger on EMPLOYEES that fires before each INSERT or UPDATE. It checks if the new/updated employee has a manager_id, looks up that manager's salary, and raises an application error with a descriptive message if the employee's salary exceeds the manager's salary.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGGCAP1G9TPVFPTT0QFJDR",
+        "status": "ok",
+        "sql": "BEGIN\n  INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status)\n  VALUES (999, 'Overpaid', 1, 1, 99999999, SYSDATE, 'active');\nEXCEPTION\n  WHEN OTHERS THEN\n    DBMS_OUTPUT.PUT_LINE('Caught expected rejection: ' || SQLERRM);\nEND;",
+        "explanation": "Test the trigger rejection by attempting to insert an employee with salary exceeding manager's salary. Wrapped in anonymous block to catch ORA-20001 and output error message.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGGCAPJG8DPGWVSYSRQ24J",
+        "status": "ok",
+        "sql": "INSERT INTO employees (emp_id, name, dept_id, manager_id, salary, hire_date, status) VALUES (:emp_id, :name, :dept_id, :manager_id, :salary, SYSDATE, :status);",
+        "explanation": "Insert a new employee with salary 30000 under manager_id 1, which should be accepted by the trigger because the salary does not exceed the manager's salary.",
+        "rows_affected": 1,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7JGGCAPTXM93CV3C9DTW0PZ",
+        "status": "ok",
+        "sql": "SELECT e.emp_id, e.name, e.dept_id, e.manager_id, e.salary, e.hire_date, e.status, m.salary AS manager_salary FROM employees e LEFT JOIN employees m ON e.manager_id = m.emp_id WHERE e.emp_id = 998",
+        "explanation": "Verify the successful hire (emp_id 998) exists with correct salary that does not exceed manager's salary",
+        "rows_affected": 1,
+        "rows": [
+          {
+            "EMP_ID": 998,
+            "NAME": "Accepted",
+            "DEPT_ID": 1,
+            "MANAGER_ID": 1,
+            "SALARY": 30000.0,
+            "HIRE_DATE": "2026-11-16 15:45:14",
+            "STATUS": "active",
+            "MANAGER_SALARY": 350000.0
+          }
+        ],
+        "columns": [
+          "EMP_ID",
+          "NAME",
+          "DEPT_ID",
+          "MANAGER_ID",
+          "SALARY",
+          "HIRE_DATE",
+          "STATUS",
+          "MANAGER_SALARY"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_evidence": {
+      "trigger_count": 1,
+      "trigger_valid": true,
+      "trigger_errors": [],
+      "executed_statements": 4,
+      "turn_outcome": "Success"
+    },
+    "timestamp": "2026-11-16T21:15:26.824448"
+  }
+]

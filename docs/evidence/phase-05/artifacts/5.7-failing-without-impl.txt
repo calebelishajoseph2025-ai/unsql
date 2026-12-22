@@ -1,0 +1,363 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/unit/test_non_execution_paths.py::test_educational_query_with_provider_no_database_touch FAILED [ 16%]
+tests/unit/test_non_execution_paths.py::test_educational_query_without_provider_fallback FAILED [ 33%]
+tests/unit/test_non_execution_paths.py::test_connection_help_deterministic_guidance FAILED [ 50%]
+tests/unit/test_non_execution_paths.py::test_connection_help_redacts_credentials FAILED [ 66%]
+tests/unit/test_non_execution_paths.py::test_dot_command_help FAILED     [ 83%]
+tests/unit/test_non_execution_paths.py::test_dot_command_tables FAILED   [100%]
+
+================================== FAILURES ===================================
+___________ test_educational_query_with_provider_no_database_touch ____________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x0000023CA6D1F8C0>
+
+    def test_educational_query_with_provider_no_database_touch(
+        sqlite_adapter: SqliteEngineAdapter,
+    ) -> None:
+        """Educational query calls provider and does not touch the database adapter."""
+>       mock_provider = MockTutorProvider(
+            answer="A foreign key enforces referential integrity between tables."
+        )
+
+tests\unit\test_non_execution_paths.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.unit.test_non_execution_paths.MockTutorProvider object at 0x0000023CA8D6A900>
+answer = 'A foreign key enforces referential integrity between tables.'
+
+    def __init__(self, answer: str = "A foreign key creates a relationship between two tables."):
+>       super().__init__(name="mock-tutor", default_model="mock-v1")
+E       TypeError: object.__init__() takes exactly one argument (the instance to initialize)
+
+tests\unit\test_non_execution_paths.py:78: TypeError
+______________ test_educational_query_without_provider_fallback _______________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x0000023CA8D7E490>
+
+    def test_educational_query_without_provider_fallback(
+        sqlite_adapter: SqliteEngineAdapter,
+    ) -> None:
+        """Educational query without an active provider returns deterministic explanation."""
+        gateway = ExecutionGateway(sqlite_adapter)
+>       orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+            provider=None,
+        )
+E       TypeError: SessionOrchestrator.__init__() got an unexpected keyword argument 'provider'
+
+tests\unit\test_non_execution_paths.py:127: TypeError
+_________________ test_connection_help_deterministic_guidance _________________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x0000023CA8D7EC10>
+
+    def test_connection_help_deterministic_guidance(
+        sqlite_adapter: SqliteEngineAdapter,
+    ) -> None:
+        """Connection help query generates deterministic CLI command without engine execution."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+        result = orchestrator.execute_turn("How do I connect to this database?")
+    
+        assert result.outcome == "Success"
+>       assert "sqlite3" in result.summary
+E       AssertionError: assert 'sqlite3' in 'Educational/Help response for: How do I connect to this database?'
+E        +  where 'Educational/Help response for: How do I connect to this database?' = TurnResult(schema_version='1.0', turn_id='trn_01M6SBK9ZRD0D7YHZGAQM9BVHK', session_id='ses_00000000000000000000000000', summary='Educational/Help response for: How do I connect to this database?', plan_id=None, outcome='Success', step_results=[], duration_ms=0.24).summary
+
+tests\unit\test_non_execution_paths.py:157: AssertionError
+__________________ test_connection_help_redacts_credentials ___________________
+
+tmp_path = WindowsPath('C:/temp/pytest-of-Caleb EJ/pytest-127/test_connection_help_redacts_c0')
+
+    def test_connection_help_redacts_credentials(tmp_path: Path) -> None:
+        """Connection help redacts credentials present in context (INV-15)."""
+>       pg_ctx = ConnectionContext(
+            connection_id="con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+            engine="postgres",
+            server_version="16.0",
+            database_name="app_db",
+            schema_name="public",
+            role_name="admin",
+            read_only=False,
+            policy_set_id="pol_default",
+            capabilities=ConnectionCapabilities(
+                transactional_ddl=True,
+                savepoints=True,
+                cancellation=True,
+                preview_rollback_safe=True,
+                write_observation=True,
+            ),
+            secret_references={"password": "super_secret_password"},
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ConnectionContext
+E       secret_references
+E         Value error, Invalid secret reference format for 'password': 'super_secret_password'. Must match '^(env:[A-Z0-9_]+|keyring:[a-zA-Z0-9_/-]+)$' [type=value_error, input_value={'password': 'super_secret_password'}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/value_error
+
+tests\unit\test_non_execution_paths.py:163: ValidationError
+____________________________ test_dot_command_help ____________________________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x0000023CA8ED8770>
+
+    def test_dot_command_help(sqlite_adapter: SqliteEngineAdapter) -> None:
+        """Dot-command .help returns command summary without touching engine execution."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+>       result = orchestrator.execute_turn(".help")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_non_execution_paths.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unsql.runtime.orchestrator.SessionOrchestrator object at 0x0000023CA8D7EFD0>
+user_prompt = '.help', provider = None, mode = None, turn_id = None
+
+    def execute_turn(  # noqa: PLR0912, PLR0915
+        self,
+        user_prompt: str,
+        *,
+        provider: ProviderAdapter | None = None,
+        mode: ExecutionMode | None = None,
+        turn_id: str | None = None,
+    ) -> TurnResult:
+        """Execute a complete single-step turn through the full safe lifecycle."""
+        tid = turn_id or TurnID.generate().value
+        start_time = time.perf_counter()
+        turn_sm = TurnStateMachine(turn_id=tid, initial_state=TurnState.RECEIVED)
+    
+        self._emit_event(
+            "turn.received",
+            {"turn_id": tid, "user_prompt": user_prompt},
+            turn_id=tid,
+        )
+    
+        # 1. Routing (RECEIVED -> ROUTED)
+        decision = self.router.route(user_prompt)
+        turn_sm.transition_to(TurnState.ROUTED, reason=f"Routed as {decision.kind}")
+        self._emit_event(
+            "turn.routed",
+            {"kind": decision.kind.value, "is_sql": decision.is_sql},
+            turn_id=tid,
+        )
+    
+        # Handle early clarification exit
+        if decision.kind == RequestKind.CLARIFICATION_NEEDED:
+            turn_sm.transition_to(TurnState.TURN_FAILED, reason="Clarification needed")
+            dur = (time.perf_counter() - start_time) * 1000.0
+            summary = decision.clarification_question or "Please clarify your request."
+            self._emit_event(
+                "turn.completed",
+                {"turn_id": tid, "outcome": "Failed", "summary": summary},
+                turn_id=tid,
+            )
+            return TurnResult(
+                turn_id=tid,
+                session_id=self.session_id,
+                summary=summary,
+                plan_id=None,
+                outcome="Failed",
+                step_results=[],
+                duration_ms=round(dur, 2),
+            )
+    
+        # Handle educational & connection help without database grounding (Packet 5.7)
+        if decision.kind in {RequestKind.EDUCATIONAL, RequestKind.CONNECTION_HELP}:
+            turn_sm.transition_to(TurnState.TURN_SUCCEEDED, reason=f"Handled {decision.kind.value}")
+            dur = (time.perf_counter() - start_time) * 1000.0
+            summary = f"Educational/Help response for: {user_prompt}"
+            self._emit_event(
+                "turn.completed",
+                {"turn_id": tid, "outcome": "Success", "summary": summary},
+                turn_id=tid,
+            )
+            return TurnResult(
+                turn_id=tid,
+                session_id=self.session_id,
+                summary=summary,
+                plan_id=None,
+                outcome="Success",
+                step_results=[],
+                duration_ms=round(dur, 2),
+            )
+    
+        # 2. Live Grounding (ROUTED -> GROUNDED)
+        grounding = self.grounding_manager.capture(self.gateway._adapter)
+        self.gateway.set_baseline_snapshot(grounding.raw_schema)
+        turn_sm.transition_to(
+            TurnState.GROUNDED,
+            reason=f"Fingerprint {grounding.schema_fingerprint[:8]}",
+        )
+        self._emit_event(
+            "turn.grounded",
+            {"schema_fingerprint": grounding.schema_fingerprint},
+            turn_id=tid,
+        )
+    
+        # 3. Plan Proposal & Validation (GROUNDED -> PLANNED -> PLAN_VALIDATED)
+        active_provider = provider or self.default_provider
+        dialect = self.gateway._adapter.context.engine
+    
+        if decision.is_sql:
+            plan = self.planner.propose_plan_from_sql(
+                decision.normalized_query,
+                grounding,
+                dialect=dialect,
+            )
+        else:
+            if active_provider is None:
+                msg = "An active AIProvider is required for natural language planning."
+>               raise ValueError(msg)
+E               ValueError: An active AIProvider is required for natural language planning.
+
+src\unsql\runtime\orchestrator.py:179: ValueError
+___________________________ test_dot_command_tables ___________________________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x0000023CA8ED8B00>
+
+    def test_dot_command_tables(sqlite_adapter: SqliteEngineAdapter) -> None:
+        """Dot-command .tables lists existing tables from introspected schema."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+>       result = orchestrator.execute_turn(".tables")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_non_execution_paths.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <unsql.runtime.orchestrator.SessionOrchestrator object at 0x0000023CA8ED9940>
+user_prompt = '.tables', provider = None, mode = None, turn_id = None
+
+    def execute_turn(  # noqa: PLR0912, PLR0915
+        self,
+        user_prompt: str,
+        *,
+        provider: ProviderAdapter | None = None,
+        mode: ExecutionMode | None = None,
+        turn_id: str | None = None,
+    ) -> TurnResult:
+        """Execute a complete single-step turn through the full safe lifecycle."""
+        tid = turn_id or TurnID.generate().value
+        start_time = time.perf_counter()
+        turn_sm = TurnStateMachine(turn_id=tid, initial_state=TurnState.RECEIVED)
+    
+        self._emit_event(
+            "turn.received",
+            {"turn_id": tid, "user_prompt": user_prompt},
+            turn_id=tid,
+        )
+    
+        # 1. Routing (RECEIVED -> ROUTED)
+        decision = self.router.route(user_prompt)
+        turn_sm.transition_to(TurnState.ROUTED, reason=f"Routed as {decision.kind}")
+        self._emit_event(
+            "turn.routed",
+            {"kind": decision.kind.value, "is_sql": decision.is_sql},
+            turn_id=tid,
+        )
+    
+        # Handle early clarification exit
+        if decision.kind == RequestKind.CLARIFICATION_NEEDED:
+            turn_sm.transition_to(TurnState.TURN_FAILED, reason="Clarification needed")
+            dur = (time.perf_counter() - start_time) * 1000.0
+            summary = decision.clarification_question or "Please clarify your request."
+            self._emit_event(
+                "turn.completed",
+                {"turn_id": tid, "outcome": "Failed", "summary": summary},
+                turn_id=tid,
+            )
+            return TurnResult(
+                turn_id=tid,
+                session_id=self.session_id,
+                summary=summary,
+                plan_id=None,
+                outcome="Failed",
+                step_results=[],
+                duration_ms=round(dur, 2),
+            )
+    
+        # Handle educational & connection help without database grounding (Packet 5.7)
+        if decision.kind in {RequestKind.EDUCATIONAL, RequestKind.CONNECTION_HELP}:
+            turn_sm.transition_to(TurnState.TURN_SUCCEEDED, reason=f"Handled {decision.kind.value}")
+            dur = (time.perf_counter() - start_time) * 1000.0
+            summary = f"Educational/Help response for: {user_prompt}"
+            self._emit_event(
+                "turn.completed",
+                {"turn_id": tid, "outcome": "Success", "summary": summary},
+                turn_id=tid,
+            )
+            return TurnResult(
+                turn_id=tid,
+                session_id=self.session_id,
+                summary=summary,
+                plan_id=None,
+                outcome="Success",
+                step_results=[],
+                duration_ms=round(dur, 2),
+            )
+    
+        # 2. Live Grounding (ROUTED -> GROUNDED)
+        grounding = self.grounding_manager.capture(self.gateway._adapter)
+        self.gateway.set_baseline_snapshot(grounding.raw_schema)
+        turn_sm.transition_to(
+            TurnState.GROUNDED,
+            reason=f"Fingerprint {grounding.schema_fingerprint[:8]}",
+        )
+        self._emit_event(
+            "turn.grounded",
+            {"schema_fingerprint": grounding.schema_fingerprint},
+            turn_id=tid,
+        )
+    
+        # 3. Plan Proposal & Validation (GROUNDED -> PLANNED -> PLAN_VALIDATED)
+        active_provider = provider or self.default_provider
+        dialect = self.gateway._adapter.context.engine
+    
+        if decision.is_sql:
+            plan = self.planner.propose_plan_from_sql(
+                decision.normalized_query,
+                grounding,
+                dialect=dialect,
+            )
+        else:
+            if active_provider is None:
+                msg = "An active AIProvider is required for natural language planning."
+>               raise ValueError(msg)
+E               ValueError: An active AIProvider is required for natural language planning.
+
+src\unsql\runtime\orchestrator.py:179: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_non_execution_paths.py::test_educational_query_with_provider_no_database_touch
+FAILED tests/unit/test_non_execution_paths.py::test_educational_query_without_provider_fallback
+FAILED tests/unit/test_non_execution_paths.py::test_connection_help_deterministic_guidance
+FAILED tests/unit/test_non_execution_paths.py::test_connection_help_redacts_credentials
+FAILED tests/unit/test_non_execution_paths.py::test_dot_command_help - ValueE...
+FAILED tests/unit/test_non_execution_paths.py::test_dot_command_tables - Valu...
+============================== 6 failed in 0.78s ==============================

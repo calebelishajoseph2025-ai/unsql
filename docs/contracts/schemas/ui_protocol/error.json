@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "description": "Core notification of an error.",
+  "properties": {
+    "code": {
+      "title": "Code",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "recoverable": {
+      "default": false,
+      "title": "Recoverable",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "type": {
+      "const": "error",
+      "default": "error",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "code",
+    "message"
+  ],
+  "title": "ErrorFrame",
+  "type": "object"
+}

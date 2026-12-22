@@ -1,0 +1,105 @@
+{
+  "canonical_prompt": "Compute department cumulative running budget and rank products by unit price using dense_rank() in ClickHouse.",
+  "case_id": "BM-082",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Running budget computed and products ranked with window functions"
+    ],
+    "expected_reads": [
+      "departments",
+      "products"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_programmable_window_recursive_cte",
+    "required_step_kinds": [
+      "programmable",
+      "verification"
+    ],
+    "required_tables": [
+      "departments",
+      "products"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "clickhouse"
+  ],
+  "family": "programmable_window_recursive_cte",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Compute cumulative running budget across departments.",
+      "expected_risk": "safe",
+      "kind": "programmable",
+      "read_tables": [
+        "departments"
+      ],
+      "requires_approval": false,
+      "sql_clickhouse": "SELECT dept_id, dept_name, budget_usd, sum(budget_usd) OVER (ORDER BY dept_id ASC) AS running_budget FROM departments ORDER BY dept_id ASC;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_running_budget_window",
+      "write_tables": []
+    },
+    {
+      "depends_on": [],
+      "description": "Rank products by unit price using dense_rank().",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "products"
+      ],
+      "requires_approval": false,
+      "sql_clickhouse": "SELECT product_id, sku, unit_price, dense_rank() OVER (ORDER BY unit_price DESC) AS price_rank FROM products ORDER BY price_rank ASC, product_id ASC;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_product_window_rank",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "window_functions",
+    "running_total",
+    "dense_rank"
+  ],
+  "title": "ClickHouse Window Analytics & Running Budget Rollup",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Compute dept cumulative running budget and rank products by unit price using dense_rank() in ClickHouse. [amounts in USD / $0.00 scale] (use sensible defaults for ties/nulls & state your assumptions)",
+      "seed": 821,
+      "semantic_equivalence_hash": "641fac1334e47631b89c88aa1ef272a6a94127950b147512e0de12e7773627ca",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show ALL final tables too. Also starting context: hey quick thign -- Compute department cuumlative running budget and rank products by unit price using dense_rank() in ClickHouse.",
+      "seed": 822,
+      "semantic_equivalence_hash": "641fac1334e47631b89c88aa1ef272a6a94127950b147512e0de12e7773627ca",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

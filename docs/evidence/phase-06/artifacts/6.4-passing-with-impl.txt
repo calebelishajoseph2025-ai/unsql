@@ -1,0 +1,19 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 8 items
+
+tests/unit/test_transaction_coordinator.py::test_schema_projection_create_table PASSED [ 12%]
+tests/unit/test_transaction_coordinator.py::test_schema_projection_unsupported_ddl_fails_closed PASSED [ 25%]
+tests/unit/test_transaction_coordinator.py::test_atomic_plan_full_rollback_on_failure PASSED [ 37%]
+tests/unit/test_transaction_coordinator.py::test_per_step_plan_preserves_earlier_commits_on_failure PASSED [ 50%]
+tests/unit/test_transaction_coordinator.py::test_schema_projection_alter_table_and_indexes PASSED [ 62%]
+tests/unit/test_transaction_coordinator.py::test_atomic_plan_rejection_when_ddl_transactions_unsupported PASSED [ 75%]
+tests/unit/test_transaction_coordinator.py::test_atomic_plan_rejection_for_consumes_prior_results PASSED [ 87%]
+tests/unit/test_transaction_coordinator.py::test_atomic_plan_success_commits_all PASSED [100%]
+
+============================== 8 passed in 0.81s ==============================

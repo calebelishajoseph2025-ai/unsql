@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "event_id": "evt_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "correlation_id": "cor_1",
+  "session_id": "ses_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "timestamp": "2026-11-06T12:00:00Z",
+  "actor": {
+    "kind": "operator",
+    "id": "u1"
+  },
+  "event_type": "turn.received",
+  "payload": {},
+  "seq": -1,
+  "prev_hash": null,
+  "event_hash": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef"
+}

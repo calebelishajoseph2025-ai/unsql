@@ -1,0 +1,62 @@
+# Denied constructs for IBM Db2 (LUW) (Packet 21.5, D-120, D-165)
+
+[dynamic_sql]
+keywords = [
+    "execute",
+    "prepare",
+    "execute immediate",
+]
+
+[transaction_control]
+keywords = [
+    "commit",
+    "rollback",
+]
+
+[languages]
+allowed = [
+    "sql",
+]
+denied = [
+    "c",
+    "java",
+    "clr",
+    "cobol",
+    "fortran",
+    "ole",
+    "cpp",
+]
+
+[functions]
+denied = [
+    "admin_cmd",
+    "admin_get_tab_info",
+    "raise_error",
+]
+
+[packages]
+denied = [
+    "sysproc",
+    "sysfun",
+    "sysibm",
+]
+
+[commands]
+denied = [
+    "load",
+    "import",
+    "export",
+    "backup",
+    "restore",
+    "runstats",
+    "reorg",
+    "quiesce",
+    "prune",
+    "terminate",
+    "force",
+    "archive",
+    "activate",
+    "deactivate",
+    "connect",
+    "disconnect",
+]

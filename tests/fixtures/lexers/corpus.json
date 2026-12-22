@@ -1,0 +1,37 @@
+[
+  {
+    "id": "plpgsql_audit_trigger",
+    "dialect": "plpgsql",
+    "sql": "CREATE OR REPLACE FUNCTION process_audit() RETURNS TRIGGER AS $body$\nBEGIN\n  IF (TG_OP = 'DELETE') THEN\n    INSERT INTO emp_audit SELECT 'D', now(), user, OLD.*;\n  ELSIF (TG_OP = 'UPDATE') THEN\n    INSERT INTO emp_audit SELECT 'U', now(), user, NEW.*;\n  ELSIF (TG_OP = 'INSERT') THEN\n    INSERT INTO emp_audit SELECT 'I', now(), user, NEW.*;\n  END IF;\n  RETURN NULL;\nEND;\n$body$ LANGUAGE plpgsql;"
+  },
+  {
+    "id": "plpgsql_cursor_loop",
+    "dialect": "plpgsql",
+    "sql": "DO $$ DECLARE cur CURSOR FOR SELECT id, balance FROM accounts WHERE status = 'active'; r RECORD; BEGIN OPEN cur; LOOP FETCH cur INTO r; EXIT WHEN NOT FOUND; UPDATE accounts SET interest = r.balance * 0.05 WHERE id = r.id; END LOOP; CLOSE cur; END $$;"
+  },
+  {
+    "id": "plpgsql_nested_comments_and_escapes",
+    "dialect": "plpgsql",
+    "sql": "CREATE OR REPLACE FUNCTION complex_test() RETURNS TEXT AS $tag$\nDECLARE v_val TEXT := 'str with ''; quote and ; semicolon';\nBEGIN\n  /* outer block /* nested comment with ; and $$ */ */\n  -- line comment with ; and END and BEGIN\n  RETURN v_val;\nEND;\n$tag$ LANGUAGE plpgsql;"
+  },
+  {
+    "id": "oracle_package_body_q_quote",
+    "dialect": "plsql",
+    "sql": "CREATE OR REPLACE PACKAGE BODY emp_pkg IS\n  PROCEDURE update_sal(p_id IN NUMBER, p_amt IN NUMBER) IS\n    v_stmt VARCHAR2(500) := q'[UPDATE emp SET sal = sal + :val WHERE empno = :id; -- inside q-quote]';\n  BEGIN\n    EXECUTE IMMEDIATE v_stmt USING p_amt, p_id;\n  EXCEPTION\n    WHEN OTHERS THEN\n      ROLLBACK;\n      RAISE;\n  END update_sal;\nEND emp_pkg;"
+  },
+  {
+    "id": "oracle_autonomous_transaction",
+    "dialect": "plsql",
+    "sql": "CREATE OR REPLACE PROCEDURE log_error(p_msg IN VARCHAR2) IS\n  PRAGMA AUTONOMOUS_TRANSACTION;\nBEGIN\n  INSERT INTO error_log(log_time, msg) VALUES (SYSDATE, p_msg);\n  COMMIT;\nEND;"
+  },
+  {
+    "id": "sqlite_two_statement_trigger",
+    "dialect": "sqlite",
+    "sql": "CREATE TRIGGER cust_addr_trig AFTER UPDATE OF street ON customers\nBEGIN\n  UPDATE orders SET address = 'updated; ' || new.street WHERE cust_id = old.id;\n  INSERT INTO audit_log VALUES (old.id, 'address changed', datetime('now'));\nEND;"
+  },
+  {
+    "id": "sqlite_instead_of_view_trigger",
+    "dialect": "sqlite",
+    "sql": "CREATE TRIGGER view_insert INSTEAD OF INSERT ON active_users_view\nFOR EACH ROW\nBEGIN\n  INSERT INTO users(id, name, active) VALUES (NEW.id, NEW.name, 1);\nEND;"
+  }
+]

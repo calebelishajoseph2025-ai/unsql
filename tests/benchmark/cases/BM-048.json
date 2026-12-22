@@ -1,0 +1,120 @@
+{
+  "canonical_prompt": "Create table loyalty_ledger_1 with entry_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL referencing customers, points NUMBER, and reason VARCHAR2(100), and insert initial entries.",
+  "case_id": "BM-048",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "loyalty_ledger_1 created with foreign key and populated"
+    ],
+    "expected_reads": [
+      "customers"
+    ],
+    "expected_risk_classes": [
+      "structural",
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "loyalty_ledger_1"
+    ],
+    "oracle_id": "oracle_schema_design",
+    "required_step_kinds": [
+      "ddl",
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "loyalty_ledger_1"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "schema_design_constraints",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Create loyalty_ledger_1 with foreign key constraint.",
+      "expected_risk": "structural",
+      "kind": "ddl",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "CREATE TABLE loyalty_ledger_1 (entry_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL REFERENCES customers(customer_id), points NUMBER NOT NULL, reason VARCHAR2(100) NOT NULL)",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_create_loyalty_ledger",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_create_loyalty_ledger"
+      ],
+      "description": "Insert loyalty entries.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_oracle": "INSERT INTO loyalty_ledger_1 (entry_id, customer_id, points, reason) VALUES (1, 1, 250, 'Welcome bonus')",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_insert_loyalty_points",
+      "write_tables": [
+        "loyalty_ledger_1"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_02_insert_loyalty_points"
+      ],
+      "description": "Verify loyalty_ledger_1 count.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "loyalty_ledger_1"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT COUNT(*) AS cnt FROM loyalty_ledger_1",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_03_verify_loyalty_rows",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "ddl",
+    "constraints"
+  ],
+  "title": "Oracle Schema Design: Customer Loyalty Ledger Table with Constraints",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Create tbl loyalty_ledger_1 w/ entry_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL referencing custs, points NUMBER, and reason VARCHAR2(100), and insert initial entries. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 481,
+      "semantic_equivalence_hash": "ee45d47b84098237a65c5b54e1a9f3c459ca1300bf7139266ed981454db2e4ed",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. heasd up, need u to Create table loyalty_ledger_1 with entry_id NUMBER PRIMARY KEY, customer_id NUMBER NOT NULL referencing customers, points NUMBER, and reaosn VARCHAR2(100), uh,, and insert initial entries.",
+      "seed": 482,
+      "semantic_equivalence_hash": "ee45d47b84098237a65c5b54e1a9f3c459ca1300bf7139266ed981454db2e4ed",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

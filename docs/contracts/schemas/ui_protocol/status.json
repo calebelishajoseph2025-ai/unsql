@@ -1,0 +1,91 @@
+{
+  "additionalProperties": false,
+  "description": "Core state synchronization notification.",
+  "properties": {
+    "access_level": {
+      "title": "Access Level",
+      "type": "string"
+    },
+    "active_model": {
+      "title": "Active Model",
+      "type": "string"
+    },
+    "active_turn_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active Turn Id"
+    },
+    "connection_id": {
+      "title": "Connection Id",
+      "type": "string"
+    },
+    "database_name": {
+      "title": "Database Name",
+      "type": "string"
+    },
+    "database_user": {
+      "default": "",
+      "title": "Database User",
+      "type": "string"
+    },
+    "engine": {
+      "default": "",
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "default": "",
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "mode": {
+      "title": "Mode",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "step_summary": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Step Summary"
+    },
+    "type": {
+      "const": "status",
+      "default": "status",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "mode",
+    "access_level",
+    "connection_id",
+    "database_name",
+    "active_model"
+  ],
+  "title": "StatusFrame",
+  "type": "object"
+}

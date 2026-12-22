@@ -1,0 +1,86 @@
+# Denied constructs for PostgreSQL (D-120, D-118)
+
+[dynamic_sql]
+keywords = [
+    "execute",
+    "prepare",
+    "deallocate",
+]
+
+[transaction_control]
+keywords = [
+    "commit",
+    "rollback",
+    "savepoint",
+    "release",
+]
+
+[languages]
+allowed = [
+    "sql",
+    "plpgsql",
+]
+denied = [
+    "plpython",
+    "plpythonu",
+    "plpython2u",
+    "plpython3u",
+    "plperl",
+    "plperlu",
+    "pltcl",
+    "pltclu",
+    "c",
+    "internal",
+    "plv8",
+    "plsh",
+    "plrust",
+    "java",
+]
+
+[functions]
+denied = [
+    "pg_notify",
+    "pg_advisory_lock",
+    "pg_advisory_lock_shared",
+    "pg_advisory_unlock",
+    "pg_advisory_unlock_shared",
+    "pg_advisory_xact_lock",
+    "pg_advisory_xact_lock_shared",
+    "pg_try_advisory_lock",
+    "pg_try_advisory_lock_shared",
+    "pg_try_advisory_xact_lock",
+    "pg_try_advisory_xact_lock_shared",
+    "pg_advisory_unlock_all",
+    "pg_sleep",
+    "pg_sleep_for",
+    "pg_sleep_until",
+    "pg_reload_conf",
+    "pg_rotate_logfile",
+    "pg_ls_dir",
+    "pg_stat_file",
+    "pg_read_file",
+    "pg_read_binary_file",
+    "pg_terminate_backend",
+    "pg_cancel_backend",
+    "dblink",
+    "dblink_exec",
+    "set_config",
+    "nextval",
+    "setval",
+    "lo_import",
+    "lo_export",
+]
+
+[packages]
+denied = []
+
+[commands]
+denied = [
+    "listen",
+    "notify",
+    "create rule",
+    "create event trigger",
+    "create extension",
+    "create language",
+    "set local",
+]

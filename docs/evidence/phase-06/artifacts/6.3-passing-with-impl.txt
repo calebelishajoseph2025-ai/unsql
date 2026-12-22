@@ -1,0 +1,14 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_ready_step_execution.py::test_multistep_dependent_execution_success PASSED [ 33%]
+tests/unit/test_ready_step_execution.py::test_multistep_failure_cascade_blocks_dependents PASSED [ 66%]
+tests/unit/test_ready_step_execution.py::test_multistep_result_reference_parameter_resolution PASSED [100%]
+
+============================== 3 passed in 0.72s ==============================

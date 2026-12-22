@@ -1,0 +1,12 @@
+{
+  "turn_machine": {
+    "initial_state": "START",
+    "terminal_states": ["DONE"],
+    "transitions": {}
+  },
+  "step_machine": {
+    "initial_state": "STEP_READY",
+    "terminal_states": ["STEP_SUCCEEDED"],
+    "transitions": {}
+  }
+}

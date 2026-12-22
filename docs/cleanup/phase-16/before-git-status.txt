@@ -1,0 +1,14 @@
+ M src/unsql/enterprise/central_audit.py
+ M src/unsql/enterprise/mcp_deployment.py
+?? .agents/
+?? .claude/
+?? .gemini/
+?? .github/
+?? .mcp.json
+?? .tessl/
+?? .vscode/
+?? CLAUDE.md
+?? docs/OWNER-TEST-GUIDE.md
+?? docs/cleanup/phase-16/
+?? docs/evidence/FINAL-REPORT.md
+?? tessl.json

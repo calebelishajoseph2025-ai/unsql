@@ -1,0 +1,15 @@
+{
+  "case_id": "MS-4",
+  "engine": "mssql",
+  "sqlserver_version": "16.0.4305.5",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "consecutive_passes": 3,
+  "verified_at": "2026-11-17T06:42:18.005055+00:00",
+  "evidence": {
+    "has_cross_apply": false,
+    "has_window": true,
+    "has_both_flag": true,
+    "returned_rows_count": 42,
+    "turn_outcome": "Success"
+  }
+}

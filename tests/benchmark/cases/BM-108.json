@@ -1,0 +1,88 @@
+{
+  "case_id": "BM-108",
+  "version": "1.0.0",
+  "family": "federated_schema_cross_join",
+  "title": "DuckDB Multi-Schema Inventory Order Cross-Reconciliation",
+  "is_flagship": false,
+  "engines": [
+    "duckdb"
+  ],
+  "canonical_prompt": "Perform cross-schema inventory reconciliation join between order line items and products in DuckDB.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 1081,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Perform cross-schema inventory reconciliation join between order line items and products in DuckDB. (tbl/fk check) [amounts in USD / $0.00 scale] (if anything is unmatched or empty, still include it in the breakdown)",
+      "semantic_equivalence_hash": "5509640935dd5948a364b998f0d0edf827c066338fa2df35764d49fa7c2e4470"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 1082,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the EMPTY ones. uh basically, Perform cross-schema inventory reconciliation join bteween order line items and porducts in DuckDB.",
+      "semantic_equivalence_hash": "5509640935dd5948a364b998f0d0edf827c066338fa2df35764d49fa7c2e4470"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "order_items",
+      "products"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "order_items",
+      "products"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Reconcile order_items with catalog products"
+    ],
+    "oracle_id": "oracle_federated_cross_join"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_inventory_order_cross_join",
+      "description": "Reconcile order items against product records.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": null,
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": "SELECT oi.order_item_id, oi.order_id, p.product_name, oi.unit_price_cents FROM order_items oi JOIN products p ON oi.product_id = p.product_id ORDER BY oi.order_item_id;",
+      "depends_on": [],
+      "read_tables": [
+        "order_items",
+        "products"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "federated",
+    "duckdb",
+    "inventory"
+  ]
+}

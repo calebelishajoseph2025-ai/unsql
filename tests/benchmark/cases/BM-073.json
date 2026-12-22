@@ -1,0 +1,88 @@
+{
+  "canonical_prompt": "Calculate total completed order spending per customer and rank customers by total spending using dense_rank() in ClickHouse.",
+  "case_id": "BM-073",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Rank customers by gross completed cents in ClickHouse"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_flagship_retail",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "clickhouse"
+  ],
+  "family": "flagship_retail_lifecycle",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Aggregate completed order spend and rank customers using dense_rank().",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_clickhouse": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS total_spent, dense_rank() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS spend_rank FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.order_status = 'completed' GROUP BY c.customer_id, c.full_name ORDER BY total_spent DESC, c.customer_id ASC;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_rank_customers_by_spend",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": true,
+  "tags": [
+    "flagship",
+    "ranking",
+    "dense_rank"
+  ],
+  "title": "ClickHouse Flagship Retail Analytics & Spender Ranking",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Calculate total completed order spending per cust and rank custs by total spending using dense_rank() in ClickHouse. [ thresholds: 1k = 1000 ] (if anything is unmatched or empty, still include it in the breakdown)",
+      "seed": 731,
+      "semantic_equivalence_hash": "c9e945666f00994bfb543c9b6f60f86e9e6cfe79a067ecadf5f03f4ea7d6f6a1",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "btw show all final tablse too. Also starting context: hey quick thing -- Calculate total completed order spneding per customer and rank customers by total spending using dense_rank() in ClickHouse.",
+      "seed": 732,
+      "semantic_equivalence_hash": "c9e945666f00994bfb543c9b6f60f86e9e6cfe79a067ecadf5f03f4ea7d6f6a1",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

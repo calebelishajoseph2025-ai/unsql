@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "parsed_kind": "select",
+  "parameter_digest": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+  "action_fingerprint": "9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+  "resolved_targets": [],
+  "read_resources": [],
+  "write_resources": [],
+  "risk_class": "read",
+  "analysis_confidence": "full",
+  "effect_observability": "observed",
+  "preview_rollback_safe": true,
+  "validation_findings": []
+}

@@ -1,0 +1,10 @@
+{"schema_version":"1.0","frame_id":"frm_g01","type":"hello","client_name":"unsql-tui","client_version":"0.1.0"}
+{"schema_version":"1.0","frame_id":"frm_g02","type":"hello_ack","server_version":"0.1.0","session_id":"sess_01HZX000000000000000000001","connection_id":"con_01HZX000000000000000000001","database_name":"main.db","mode":"plan","access_level":"read-only (database)"}
+{"schema_version":"1.0","frame_id":"frm_g03","type":"status","mode":"plan","access_level":"read-only (database)","connection_id":"con_01HZX000000000000000000001","database_name":"main.db","active_model":"nvidia/nemotron-3-ultra-550b-a55b","active_turn_id":null,"step_summary":"Session established"}
+{"schema_version":"1.0","frame_id":"frm_g04","type":"submit_request","request_id":"req_01","prompt":"SELECT count(*) FROM users;"}
+{"schema_version":"1.0","frame_id":"frm_g05","type":"event","event_type":"statement_analyzed","payload":{"fingerprint":"fp_count_users","risk":"read","targets":["users"]}}
+{"schema_version":"1.0","frame_id":"frm_g06","type":"event","event_type":"statement_executed","payload":{"fingerprint":"fp_count_users","duration_ms":12,"rows":1}}
+{"schema_version":"1.0","frame_id":"frm_g07","type":"status","mode":"plan","access_level":"read-only (database)","connection_id":"con_01HZX000000000000000000001","database_name":"main.db","active_model":"nvidia/nemotron-3-ultra-550b-a55b","active_turn_id":null,"step_summary":"Turn completed: OK (1 row)"}
+{"schema_version":"1.0","frame_id":"frm_g08","type":"command","command_line":"/mode build"}
+{"schema_version":"1.0","frame_id":"frm_g09","type":"event","event_type":"command_result","payload":{"command":"/mode build","success":true,"output":"Switched to build mode"}}
+{"schema_version":"1.0","frame_id":"frm_g10","type":"status","mode":"build","access_level":"read-write (policy)","connection_id":"con_01HZX000000000000000000001","database_name":"main.db","active_model":"nvidia/nemotron-3-ultra-550b-a55b","active_turn_id":null,"step_summary":"Switched to build mode"}

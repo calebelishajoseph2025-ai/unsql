@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "description": "Client response to an approval challenge.",
+  "properties": {
+    "approved": {
+      "title": "Approved",
+      "type": "boolean"
+    },
+    "challenge_id": {
+      "title": "Challenge Id",
+      "type": "string"
+    },
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "type": {
+      "const": "approval_response",
+      "default": "approval_response",
+      "title": "Type",
+      "type": "string"
+    },
+    "typed_confirmation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Typed Confirmation"
+    }
+  },
+  "required": [
+    "frame_id",
+    "request_id",
+    "challenge_id",
+    "approved"
+  ],
+  "title": "ApprovalResponseFrame",
+  "type": "object"
+}

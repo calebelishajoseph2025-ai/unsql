@@ -1,0 +1,110 @@
+{
+  "canonical_prompt": "Apply discount percentage to order 101 and insert audit_trail log entry in ClickHouse.",
+  "case_id": "BM-080",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Audit entry inserted and order updated"
+    ],
+    "expected_reads": [
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "WriteLow",
+      "safe"
+    ],
+    "expected_writes": [
+      "audit_trail",
+      "orders"
+    ],
+    "oracle_id": "oracle_programmable_audit_trigger",
+    "required_step_kinds": [
+      "write_bounded",
+      "verification"
+    ],
+    "required_tables": [
+      "orders",
+      "audit_trail"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "clickhouse"
+  ],
+  "family": "programmable_audit_trigger",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Insert audit trail record for order discount update.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_clickhouse": "INSERT INTO audit_trail (audit_id, table_name, operation, record_id, details) VALUES (1, 'orders', 'UPDATE', 101, 'Discount applied');",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_log_audit_entry",
+      "write_tables": [
+        "audit_trail"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_log_audit_entry"
+      ],
+      "description": "Update discount on order 101 via mutation.",
+      "expected_risk": "WriteLow",
+      "kind": "write_bounded",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_clickhouse": "ALTER TABLE orders UPDATE discount_pct = 10 WHERE order_id = 101;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_update_order_discount",
+      "write_tables": [
+        "orders"
+      ]
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "audit",
+    "mutation",
+    "alter_table_update"
+  ],
+  "title": "ClickHouse Analytical Audit Trail Logging via Mutation Audit Entry",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Apply discount percentage to order 101 and insert audit_trail log entry in ClickHouse. (tbl/fk check) [ thresholds: 1k = 1000 ] (handle edge cases like NULLs/ties cleanly & list every assumption)",
+      "seed": 801,
+      "semantic_equivalence_hash": "27d93753ae2383de8958c1a4fefe180333114871140826914d8f94771b99a8e2",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "(NEED this asap pls). Also starting context: hedas up, need u to Apply discount percentage to order 101 and insetr audit_trail log entry in ClickHouse.",
+      "seed": 802,
+      "semantic_equivalence_hash": "27d93753ae2383de8958c1a4fefe180333114871140826914d8f94771b99a8e2",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,85 @@
+{
+  "case_id": "BM-092",
+  "version": "1.0.0",
+  "family": "programmable_window_recursive_cte",
+  "title": "Managed PostgreSQL Department Hierarchy Recursive CTE",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Traverse the departmental hierarchy using a recursive common table expression (CTE) starting from top-level departments.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 921,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Traverse the departmental hierarchy using a recursive common tbl expression (CTE) starting from top-level depts. [ thresholds: 1k = 1000 ] (if anything is unmatched or empty, still include it in the breakdown)",
+      "semantic_equivalence_hash": "0e36a9a6dfc582164657150ee26e5b48acd5cdd0bc4d00435bdd53fef16bfe6c"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 922,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. hey qucik thing -- Traverse the departemntal hierarchy using a recursive common table expression (CTE) starting from top-level departments.",
+      "semantic_equivalence_hash": "0e36a9a6dfc582164657150ee26e5b48acd5cdd0bc4d00435bdd53fef16bfe6c"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "departments"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "departments"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Use WITH RECURSIVE on departments table"
+    ],
+    "oracle_id": "oracle_high_cardinality"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_dept_hierarchy_cte",
+      "description": "Traverse departments recursively.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "WITH RECURSIVE dept_tree AS (  SELECT dept_id, dept_name, parent_dept_id, 1 AS level   FROM departments   WHERE parent_dept_id IS NULL   UNION ALL   SELECT d.dept_id, d.dept_name, d.parent_dept_id, dt.level + 1   FROM departments d   JOIN dept_tree dt ON d.parent_dept_id = dt.dept_id) SELECT dept_id, dept_name, level FROM dept_tree ORDER BY level, dept_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "depends_on": [],
+      "read_tables": [
+        "departments"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "managed_postgres",
+    "neon",
+    "free_tier",
+    "cloud"
+  ]
+}

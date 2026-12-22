@@ -1,0 +1,85 @@
+{
+  "case_id": "BM-109",
+  "version": "1.0.0",
+  "family": "partition_maintenance_pruning",
+  "title": "Range-Partitioned Audit Log Query with Pruning",
+  "is_flagship": false,
+  "engines": [
+    "postgres"
+  ],
+  "canonical_prompt": "Query range-partitioned audit records for a specific quarter with partition pruning verification in PostgreSQL.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 1091,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Query range-partitioned audit records for a specific quarter w/ partition pruning verification in PostgreSQL. [ thresholds: 1k = 1000 ] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "semantic_equivalence_hash": "17a91ce03b6b08c067a48169bc21e7fa605d289df1e46744b57ee5983d3fa0b6"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 1092,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. Also starting context: heads up, need u to Query range-partitioned audit recorsd for a specific quarter with partition pruning veirfication in PostgreSQL.",
+      "semantic_equivalence_hash": "17a91ce03b6b08c067a48169bc21e7fa605d289df1e46744b57ee5983d3fa0b6"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "orders"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "orders"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Filter orders with bounded created_at range"
+    ],
+    "oracle_id": "oracle_partition_pruning"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_query_partitioned_orders",
+      "description": "Query orders within partition boundary.",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": "SELECT order_id, customer_id, order_status, total_cents, created_at FROM orders WHERE created_at >= '2026-01-01' AND created_at < '2026-04-01' ORDER BY order_id;",
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": null,
+      "depends_on": [],
+      "read_tables": [
+        "orders"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "partitioning",
+    "pruning",
+    "postgres"
+  ]
+}

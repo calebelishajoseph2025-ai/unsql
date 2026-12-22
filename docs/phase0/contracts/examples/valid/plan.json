@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "pln_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "schema_fingerprint": "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+  "assumptions": ["Table users already exists with primary key id"],
+  "atomicity": "per_step",
+  "failure_policy": "stop_on_first_error",
+  "steps": [
+    {
+      "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "category": "bounded_write",
+      "purpose": "Update email for user with primary key id = 42",
+      "targets": [
+        {
+          "name": "users",
+          "kind": "table"
+        }
+      ],
+      "preconditions": ["User with id = 42 exists"],
+      "postconditions": [
+        {
+          "type": "column_value_equals",
+          "parameters": {
+            "table": "users",
+            "column": "email",
+            "key_column": "id",
+            "key_value": 42,
+            "expected_value": "new_email@example.com"
+          }
+        }
+      ],
+      "dependencies": [],
+      "consumes_prior_results": false
+    }
+  ]
+}

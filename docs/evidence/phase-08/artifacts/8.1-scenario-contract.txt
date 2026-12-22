@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/unit/test_benchmark_scenario_contract.py::test_corpus_loads_40_plus_cases_across_10_families PASSED [ 16%]
+tests/unit/test_benchmark_scenario_contract.py::test_flagship_scenario_has_equivalent_noisy_variants_and_commitments PASSED [ 33%]
+tests/unit/test_benchmark_scenario_contract.py::test_programmable_families_include_trigger_cursor_and_window_cte PASSED [ 50%]
+tests/unit/test_benchmark_scenario_contract.py::test_each_noise_operator_perturbs_prompt_deterministically PASSED [ 66%]
+tests/unit/test_benchmark_scenario_contract.py::test_invalid_variant_hash_rejected PASSED [ 83%]
+tests/unit/test_benchmark_scenario_contract.py::test_property_seeded_noise_is_pure_and_preserves_commitment_digest PASSED [100%]
+
+============================== 6 passed in 0.48s ==============================

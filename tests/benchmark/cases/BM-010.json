@@ -1,0 +1,98 @@
+{
+  "canonical_prompt": "Identify all products in the catalog that do not appear in any order_items rows.",
+  "case_id": "BM-010",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Unmatched rows identified via LEFT JOIN ... WHERE child key IS NULL",
+      "Results sorted deterministically by primary key ascending"
+    ],
+    "expected_reads": [
+      "products",
+      "order_items"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_relational_gaps",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "products",
+      "order_items"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "relational_gaps_outer_joins",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Unordered Products Anti-Join Audit",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "products",
+        "order_items"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT p.product_id, p.sku, p.product_name, p.unit_price FROM products p LEFT JOIN order_items oi ON p.product_id = oi.product_id WHERE oi.item_id IS NULL ORDER BY p.product_id ASC;",
+      "step_id": "step_01_gap_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_gap_query"
+      ],
+      "description": "Check row count of archived_orders for completeness.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "archived_orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT COUNT(*) AS archived_count FROM archived_orders;",
+      "step_id": "step_02_verify_empty_archived",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "relational_gaps_outer_joins"
+  ],
+  "title": "Unordered Products Anti-Join Audit",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Identify all products in the catalog that do not appear in any order_items rows. (tbl/fk check) (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 101,
+      "semantic_equivalence_hash": "d72b723ee0eb8250955097d92ac2fdb208b3522163757e83a535c2da7ed2cd79",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. Also statring context: uh basically, Identify all products in the catalog that do not appera in any order_items rows.",
+      "seed": 102,
+      "semantic_equivalence_hash": "d72b723ee0eb8250955097d92ac2fdb208b3522163757e83a535c2da7ed2cd79",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

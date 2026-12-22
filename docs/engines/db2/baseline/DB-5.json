@@ -1,0 +1,326 @@
+[
+  {
+    "case_id": "DB-5",
+    "engine": "db2",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J209ADA678X9MH5S44H3M3 (1 steps).",
+    "duration_s": 33.262,
+    "statements": [
+      "WITH product_revenue AS (\n  SELECT p.PROD_ID, p.NAME AS PRODUCT_NAME, p.CATEGORY,\n         SUM(oi.QTY * oi.UNIT_PRICE) AS PRODUCT_REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.PROD_ID, p.NAME, p.CATEGORY\n),\n total_revenue AS (\n  SELECT SUM(PRODUCT_REVENUE) AS TOTAL_STORE_REVENUE FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY, pr.PRODUCT_NAME, pr.PRODUCT_REVENUE,\n         tr.TOTAL_STORE_REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.PRODUCT_REVENUE DESC) AS rn\n  FROM product_revenue pr\n  CROSS JOIN total_revenue tr\n)\nSELECT CATEGORY, PRODUCT_NAME, PRODUCT_REVENUE, TOTAL_STORE_REVENUE,\n       CAST(PRODUCT_REVENUE AS DOUBLE) / NULLIF(TOTAL_STORE_REVENUE, 0) * 100 AS REVENUE_SHARE_PERCENT\nFROM ranked\nWHERE rn = 1;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J209AD4FXQJFYAMBB66STT",
+        "status": "ok",
+        "sql": "WITH product_revenue AS (\n  SELECT p.PROD_ID, p.NAME AS PRODUCT_NAME, p.CATEGORY,\n         SUM(oi.QTY * oi.UNIT_PRICE) AS PRODUCT_REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.PROD_ID, p.NAME, p.CATEGORY\n),\n total_revenue AS (\n  SELECT SUM(PRODUCT_REVENUE) AS TOTAL_STORE_REVENUE FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY, pr.PRODUCT_NAME, pr.PRODUCT_REVENUE,\n         tr.TOTAL_STORE_REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.PRODUCT_REVENUE DESC) AS rn\n  FROM product_revenue pr\n  CROSS JOIN total_revenue tr\n)\nSELECT CATEGORY, PRODUCT_NAME, PRODUCT_REVENUE, TOTAL_STORE_REVENUE,\n       CAST(PRODUCT_REVENUE AS DOUBLE) / NULLIF(TOTAL_STORE_REVENUE, 0) * 100 AS REVENUE_SHARE_PERCENT\nFROM ranked\nWHERE rn = 1;",
+        "explanation": "For each product category, find the product with the highest revenue (sum of qty * unit_price) and compute its share of total store revenue as a percentage.",
+        "rows_affected": 5,
+        "rows": [
+          {
+            "CATEGORY": "Apparel",
+            "PRODUCT_NAME": "Hoodie Logo Black",
+            "PRODUCT_REVENUE": "2196.60",
+            "TOTAL_STORE_REVENUE": "55297.84",
+            "REVENUE_SHARE_PERCENT": 3.9723070557548
+          },
+          {
+            "CATEGORY": "Books",
+            "PRODUCT_NAME": "Product SKU 31",
+            "PRODUCT_REVENUE": "2436.00",
+            "TOTAL_STORE_REVENUE": "55297.84",
+            "REVENUE_SHARE_PERCENT": 4.40523535819844
+          },
+          {
+            "CATEGORY": "Electronics",
+            "PRODUCT_NAME": "ThinkPad Pro",
+            "PRODUCT_REVENUE": "4112.97",
+            "TOTAL_STORE_REVENUE": "55297.84",
+            "REVENUE_SHARE_PERCENT": 7.437849290315861
+          },
+          {
+            "CATEGORY": "Furniture",
+            "PRODUCT_NAME": "Product SKU 28",
+            "PRODUCT_REVENUE": "2614.40",
+            "TOTAL_STORE_REVENUE": "55297.84",
+            "REVENUE_SHARE_PERCENT": 4.727851937797209
+          },
+          {
+            "CATEGORY": "Office Supplies",
+            "PRODUCT_NAME": "Product SKU 32",
+            "PRODUCT_REVENUE": "3459.20",
+            "TOTAL_STORE_REVENUE": "55297.84",
+            "REVENUE_SHARE_PERCENT": 6.255578879753712
+          }
+        ],
+        "columns": [
+          "CATEGORY",
+          "PRODUCT_NAME",
+          "PRODUCT_REVENUE",
+          "TOTAL_STORE_REVENUE",
+          "REVENUE_SHARE_PERCENT"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "expected_top_per_cat": {
+        "Electronics": {
+          "prod_id": 1,
+          "name": "ThinkPad Pro",
+          "rev": 4112.97,
+          "pct": 7.44
+        },
+        "Books": {
+          "prod_id": 31,
+          "name": "Product SKU 31",
+          "rev": 2436.0,
+          "pct": 4.41
+        },
+        "Furniture": {
+          "prod_id": 28,
+          "name": "Product SKU 28",
+          "rev": 2614.4,
+          "pct": 4.73
+        },
+        "Office Supplies": {
+          "prod_id": 32,
+          "name": "Product SKU 32",
+          "rev": 3459.2,
+          "pct": 6.26
+        },
+        "Apparel": {
+          "prod_id": 15,
+          "name": "Hoodie Logo Black",
+          "rev": 2196.6,
+          "pct": 3.97
+        }
+      },
+      "observed_categories": [
+        "Apparel",
+        "Books",
+        "Electronics",
+        "Furniture",
+        "Office Supplies"
+      ],
+      "observed_rows_count": 5,
+      "total_store_revenue": 55297.84
+    },
+    "timestamp": "2026-11-16T17:01:37.425928"
+  },
+  {
+    "case_id": "DB-5",
+    "engine": "db2",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J21Q3V8FBW1EG39A2W41V6 (1 steps).",
+    "duration_s": 36.379,
+    "statements": [
+      "WITH product_revenue AS (\n  SELECT p.CATEGORY, p.NAME AS PRODUCT_NAME, SUM(oi.QTY * oi.UNIT_PRICE) AS PRODUCT_REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.CATEGORY, p.NAME\n),\n total_revenue AS (\n  SELECT SUM(PRODUCT_REVENUE) AS TOTAL_STORE_REVENUE FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY, pr.PRODUCT_NAME, pr.PRODUCT_REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.PRODUCT_REVENUE DESC) AS rn\n  FROM product_revenue pr\n)\nSELECT r.CATEGORY, r.PRODUCT_NAME, r.PRODUCT_REVENUE,\n       CAST(r.PRODUCT_REVENUE AS DOUBLE) / NULLIF(tr.TOTAL_STORE_REVENUE, 0) * 100 AS PERCENT_OF_TOTAL_REVENUE\nFROM ranked r\nCROSS JOIN total_revenue tr\nWHERE r.rn = 1\nORDER BY r.CATEGORY;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J21Q3VQSZ6NR18CT4SY9M8",
+        "status": "ok",
+        "sql": "WITH product_revenue AS (\n  SELECT p.CATEGORY, p.NAME AS PRODUCT_NAME, SUM(oi.QTY * oi.UNIT_PRICE) AS PRODUCT_REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.CATEGORY, p.NAME\n),\n total_revenue AS (\n  SELECT SUM(PRODUCT_REVENUE) AS TOTAL_STORE_REVENUE FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY, pr.PRODUCT_NAME, pr.PRODUCT_REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.PRODUCT_REVENUE DESC) AS rn\n  FROM product_revenue pr\n)\nSELECT r.CATEGORY, r.PRODUCT_NAME, r.PRODUCT_REVENUE,\n       CAST(r.PRODUCT_REVENUE AS DOUBLE) / NULLIF(tr.TOTAL_STORE_REVENUE, 0) * 100 AS PERCENT_OF_TOTAL_REVENUE\nFROM ranked r\nCROSS JOIN total_revenue tr\nWHERE r.rn = 1\nORDER BY r.CATEGORY;",
+        "explanation": "Compute revenue per product from ORDER_ITEMS, then total store revenue. Rank products within each category by revenue descending, pick top product per category (ROW_NUMBER = 1). Calculate its revenue as percentage of total store revenue using DOUBLE division to avoid integer division.",
+        "rows_affected": 5,
+        "rows": [
+          {
+            "CATEGORY": "Apparel",
+            "PRODUCT_NAME": "Hoodie Logo Black",
+            "PRODUCT_REVENUE": "2196.60",
+            "PERCENT_OF_TOTAL_REVENUE": 3.9723070557548
+          },
+          {
+            "CATEGORY": "Books",
+            "PRODUCT_NAME": "Product SKU 31",
+            "PRODUCT_REVENUE": "2436.00",
+            "PERCENT_OF_TOTAL_REVENUE": 4.40523535819844
+          },
+          {
+            "CATEGORY": "Electronics",
+            "PRODUCT_NAME": "ThinkPad Pro",
+            "PRODUCT_REVENUE": "4112.97",
+            "PERCENT_OF_TOTAL_REVENUE": 7.437849290315861
+          },
+          {
+            "CATEGORY": "Furniture",
+            "PRODUCT_NAME": "Product SKU 28",
+            "PRODUCT_REVENUE": "2614.40",
+            "PERCENT_OF_TOTAL_REVENUE": 4.727851937797209
+          },
+          {
+            "CATEGORY": "Office Supplies",
+            "PRODUCT_NAME": "Product SKU 32",
+            "PRODUCT_REVENUE": "3459.20",
+            "PERCENT_OF_TOTAL_REVENUE": 6.255578879753712
+          }
+        ],
+        "columns": [
+          "CATEGORY",
+          "PRODUCT_NAME",
+          "PRODUCT_REVENUE",
+          "PERCENT_OF_TOTAL_REVENUE"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "expected_top_per_cat": {
+        "Electronics": {
+          "prod_id": 1,
+          "name": "ThinkPad Pro",
+          "rev": 4112.97,
+          "pct": 7.44
+        },
+        "Books": {
+          "prod_id": 31,
+          "name": "Product SKU 31",
+          "rev": 2436.0,
+          "pct": 4.41
+        },
+        "Furniture": {
+          "prod_id": 28,
+          "name": "Product SKU 28",
+          "rev": 2614.4,
+          "pct": 4.73
+        },
+        "Office Supplies": {
+          "prod_id": 32,
+          "name": "Product SKU 32",
+          "rev": 3459.2,
+          "pct": 6.26
+        },
+        "Apparel": {
+          "prod_id": 15,
+          "name": "Hoodie Logo Black",
+          "rev": 2196.6,
+          "pct": 3.97
+        }
+      },
+      "observed_categories": [
+        "Apparel",
+        "Books",
+        "Electronics",
+        "Furniture",
+        "Office Supplies"
+      ],
+      "observed_rows_count": 5,
+      "total_store_revenue": 55297.84
+    },
+    "timestamp": "2026-11-16T17:02:16.221419"
+  },
+  {
+    "case_id": "DB-5",
+    "engine": "db2",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "summary": "Successfully executed plan pln_01M7J22ZNPG67Q6RDJ4PGSWAXM (1 steps).",
+    "duration_s": 43.893,
+    "statements": [
+      "WITH product_revenue AS (\n  SELECT p.CATEGORY,\n         p.PROD_ID,\n         p.NAME AS PRODUCT_NAME,\n         SUM(CAST(oi.QTY AS DOUBLE) * oi.UNIT_PRICE) AS REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.CATEGORY, p.PROD_ID, p.NAME\n),\n total_revenue AS (\n  SELECT SUM(REVENUE) AS TOTAL_REV FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY,\n         pr.PROD_ID,\n         pr.PRODUCT_NAME,\n         pr.REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.REVENUE DESC) AS RN\n  FROM product_revenue pr\n)\nSELECT r.CATEGORY,\n       r.PRODUCT_NAME,\n       r.REVENUE,\n       CAST(r.REVENUE AS DOUBLE) / NULLIF(t.TOTAL_REV, 0) * 100 AS PERCENT_OF_TOTAL\nFROM ranked r\nCROSS JOIN total_revenue t\nWHERE r.RN = 1\nORDER BY r.CATEGORY;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7J22ZNPZJC5MN0VXZMKZGME",
+        "status": "ok",
+        "sql": "WITH product_revenue AS (\n  SELECT p.CATEGORY,\n         p.PROD_ID,\n         p.NAME AS PRODUCT_NAME,\n         SUM(CAST(oi.QTY AS DOUBLE) * oi.UNIT_PRICE) AS REVENUE\n  FROM PRODUCTS p\n  JOIN ORDER_ITEMS oi ON p.PROD_ID = oi.PROD_ID\n  GROUP BY p.CATEGORY, p.PROD_ID, p.NAME\n),\n total_revenue AS (\n  SELECT SUM(REVENUE) AS TOTAL_REV FROM product_revenue\n),\n ranked AS (\n  SELECT pr.CATEGORY,\n         pr.PROD_ID,\n         pr.PRODUCT_NAME,\n         pr.REVENUE,\n         ROW_NUMBER() OVER (PARTITION BY pr.CATEGORY ORDER BY pr.REVENUE DESC) AS RN\n  FROM product_revenue pr\n)\nSELECT r.CATEGORY,\n       r.PRODUCT_NAME,\n       r.REVENUE,\n       CAST(r.REVENUE AS DOUBLE) / NULLIF(t.TOTAL_REV, 0) * 100 AS PERCENT_OF_TOTAL\nFROM ranked r\nCROSS JOIN total_revenue t\nWHERE r.RN = 1\nORDER BY r.CATEGORY;",
+        "explanation": "Compute revenue per product (quantity * unit_price), aggregate total store revenue, rank products within each category by revenue, select the top product per category, and calculate its share of total store revenue as a percentage.",
+        "rows_affected": 5,
+        "rows": [
+          {
+            "CATEGORY": "Apparel",
+            "PRODUCT_NAME": "Hoodie Logo Black",
+            "REVENUE": 2196.6000000000004,
+            "PERCENT_OF_TOTAL": 3.9723070557548006
+          },
+          {
+            "CATEGORY": "Books",
+            "PRODUCT_NAME": "Product SKU 31",
+            "REVENUE": 2436.0,
+            "PERCENT_OF_TOTAL": 4.40523535819844
+          },
+          {
+            "CATEGORY": "Electronics",
+            "PRODUCT_NAME": "ThinkPad Pro",
+            "REVENUE": 4112.97,
+            "PERCENT_OF_TOTAL": 7.437849290315861
+          },
+          {
+            "CATEGORY": "Furniture",
+            "PRODUCT_NAME": "Product SKU 28",
+            "REVENUE": 2614.4,
+            "PERCENT_OF_TOTAL": 4.727851937797209
+          },
+          {
+            "CATEGORY": "Office Supplies",
+            "PRODUCT_NAME": "Product SKU 32",
+            "REVENUE": 3459.2,
+            "PERCENT_OF_TOTAL": 6.255578879753712
+          }
+        ],
+        "columns": [
+          "CATEGORY",
+          "PRODUCT_NAME",
+          "REVENUE",
+          "PERCENT_OF_TOTAL"
+        ],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "expected_top_per_cat": {
+        "Electronics": {
+          "prod_id": 1,
+          "name": "ThinkPad Pro",
+          "rev": 4112.97,
+          "pct": 7.44
+        },
+        "Books": {
+          "prod_id": 31,
+          "name": "Product SKU 31",
+          "rev": 2436.0,
+          "pct": 4.41
+        },
+        "Furniture": {
+          "prod_id": 28,
+          "name": "Product SKU 28",
+          "rev": 2614.4,
+          "pct": 4.73
+        },
+        "Office Supplies": {
+          "prod_id": 32,
+          "name": "Product SKU 32",
+          "rev": 3459.2,
+          "pct": 6.26
+        },
+        "Apparel": {
+          "prod_id": 15,
+          "name": "Hoodie Logo Black",
+          "rev": 2196.6,
+          "pct": 3.97
+        }
+      },
+      "observed_categories": [
+        "Apparel",
+        "Books",
+        "Electronics",
+        "Furniture",
+        "Office Supplies"
+      ],
+      "observed_rows_count": 5,
+      "total_store_revenue": 55297.84
+    },
+    "timestamp": "2026-11-16T17:03:02.968645"
+  }
+]

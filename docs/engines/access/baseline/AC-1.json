@@ -1,0 +1,31 @@
+{
+  "test_id": "AC-1",
+  "engine": "access",
+  "model": "poolside/laguna-xs-2.1",
+  "prompt": "a table with years down the side and categories across the top showing total sales, with a total row and column",
+  "timestamp": "2026-11-16T06:11:45.704747+00:00",
+  "independent_oracle_result": {
+    "oracle_passed": true,
+    "expected_years": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "observed_years": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "expected_row_totals": {
+      "2024": 24078.86,
+      "2023": 31271.98,
+      "2026": 1477.5,
+      "2025": 1082.0
+    },
+    "observed_row_count": 5
+  },
+  "observed_row_count": 5,
+  "verdict": "PASS"
+}

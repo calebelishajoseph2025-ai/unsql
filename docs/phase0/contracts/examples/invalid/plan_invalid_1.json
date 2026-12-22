@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "pln_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "schema_fingerprint": "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+  "assumptions": [],
+  "atomicity": "per_step",
+  "failure_policy": "stop_on_first_error",
+  "steps": []
+}

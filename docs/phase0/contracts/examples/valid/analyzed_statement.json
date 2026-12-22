@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "step_id": "stp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "parsed_kind": "update",
+  "statement_fingerprint": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
+  "parameter_digest": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+  "action_fingerprint": "9876543210fedcba9876543210fedcba9876543210fedcba9876543210fedcba",
+  "resolved_targets": [
+    {
+      "name": "users",
+      "kind": "table"
+    }
+  ],
+  "read_resources": ["users.id"],
+  "write_resources": ["users.email"],
+  "risk_class": "bounded_write",
+  "analysis_confidence": "full",
+  "effect_observability": "observed",
+  "preview_rollback_safe": true,
+  "validation_findings": [],
+  "scope_evidence": {
+    "target_table": "users",
+    "key_type": "primary_key",
+    "columns": ["id"]
+  },
+  "language": null,
+  "source_hash": null
+}

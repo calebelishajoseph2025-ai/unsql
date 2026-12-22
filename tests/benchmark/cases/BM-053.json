@@ -1,0 +1,86 @@
+{
+  "canonical_prompt": "Calculate total completed order spending per customer and rank customers by total spending using DENSE_RANK() in T-SQL.",
+  "case_id": "BM-053",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Rank customers by gross completed cents in SQL Server"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_flagship_retail",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "mssql"
+  ],
+  "family": "flagship_retail_lifecycle",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Aggregate completed order spend and rank customers using DENSE_RANK().",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_mssql": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS total_spent, DENSE_RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS spend_rank FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.order_status = 'completed' GROUP BY c.customer_id, c.full_name ORDER BY total_spent DESC, c.customer_id ASC;",
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_rank_customers_by_spend",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": true,
+  "tags": [
+    "flagship",
+    "ranking",
+    "dense_rank"
+  ],
+  "title": "SQL Server Flagship Retail Analytics & Spender Ranking",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Calculate total completed order spending per cust and rank custs by total spending using DENSE_RANK() in T-SQL. [amounts in USD / $0.00 scale] (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 531,
+      "semantic_equivalence_hash": "8e2a9968e4fb8a0aa9b6f5152a54762ae3cee76f122f7c8505b9534cb59d6444",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the EMPTY ones. Also startign context: uh basically, Calculate total completed order spending per customre and rank customers by total spending using DENSE_RANK() in T-SQL.",
+      "seed": 532,
+      "semantic_equivalence_hash": "8e2a9968e4fb8a0aa9b6f5152a54762ae3cee76f122f7c8505b9534cb59d6444",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

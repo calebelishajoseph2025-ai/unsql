@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 7 items
+
+tests/unit/test_reliability.py::test_backoff_delay_exponential_with_jitter PASSED [ 14%]
+tests/unit/test_reliability.py::test_retry_after_honored_up_to_30s PASSED [ 28%]
+tests/unit/test_reliability.py::test_circuit_breaker_transitions PASSED  [ 42%]
+tests/unit/test_reliability.py::test_circuit_breaker_half_open_failure_reopens PASSED [ 57%]
+tests/unit/test_reliability.py::test_transient_error_retries_and_succeeds PASSED [ 71%]
+tests/unit/test_reliability.py::test_permanent_error_fails_immediately_without_retry PASSED [ 85%]
+tests/unit/test_reliability.py::test_cancellation_interrupts_backoff_within_250ms PASSED [100%]
+
+============================== 7 passed in 0.46s ==============================

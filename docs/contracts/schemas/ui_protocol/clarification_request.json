@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "ClarificationQuestion": {
+      "additionalProperties": false,
+      "description": "One required selection with an optional operator-supplied answer.",
+      "properties": {
+        "custom_allowed": {
+          "default": true,
+          "title": "Custom Allowed",
+          "type": "boolean"
+        },
+        "options": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "object"
+        },
+        "question_id": {
+          "title": "Question Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question_id",
+        "title",
+        "options"
+      ],
+      "title": "ClarificationQuestion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Core issuance of a clarifying question.",
+  "properties": {
+    "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+    },
+    "input_type": {
+      "anyOf": [
+        {
+          "enum": [
+            "text",
+            "positive_number"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input Type"
+    },
+    "options": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Options"
+    },
+    "question_id": {
+      "title": "Question Id",
+      "type": "string"
+    },
+    "question_text": {
+      "title": "Question Text",
+      "type": "string"
+    },
+    "questions": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ClarificationQuestion"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Questions"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "turn_id": {
+      "title": "Turn Id",
+      "type": "string"
+    },
+    "type": {
+      "const": "clarification_request",
+      "default": "clarification_request",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "frame_id",
+    "question_id",
+    "turn_id",
+    "question_text"
+  ],
+  "title": "ClarificationRequestFrame",
+  "type": "object"
+}

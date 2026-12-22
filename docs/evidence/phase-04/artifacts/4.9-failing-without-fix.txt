@@ -1,0 +1,89 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/unit/test_redaction_gate_p4.py::test_all_provider_shapes_detected_as_credential_shaped FAILED [ 16%]
+tests/unit/test_redaction_gate_p4.py::test_allowlisted_keys_redact_all_provider_credential_shapes FAILED [ 33%]
+tests/unit/test_redaction_gate_p4.py::test_nested_structures_with_provider_credentials_are_redacted PASSED [ 50%]
+tests/unit/test_redaction_gate_p4.py::test_desktop_notifications_refuse_all_provider_credentials FAILED [ 66%]
+tests/unit/test_redaction_gate_p4.py::test_provider_error_messages_scrubbed_cleanly FAILED [ 83%]
+tests/unit/test_redaction_gate_p4.py::test_negative_controls_ordinary_content_not_redacted PASSED [100%]
+
+================================== FAILURES ===================================
+___________ test_all_provider_shapes_detected_as_credential_shaped ____________
+
+    @pytest.mark.invariant("INV-15", "positive")
+    def test_all_provider_shapes_detected_as_credential_shaped() -> None:
+        """Verify that every supported provider shape is detected as credential-shaped."""
+        for provider, secret in CREDENTIAL_SAMPLES.items():
+>           assert is_credential_shaped(secret) is True, (
+                f"Expected credential detection for provider shape '{provider}': {secret}"
+            )
+E           AssertionError: Expected credential detection for provider shape 'dsn_postgres': postgres://unsql_user:SuperSecretP@ss123@db.internal:5432/prod_db
+E           assert False is True
+E            +  where False = is_credential_shaped('postgres://unsql_user:SuperSecretP@ss123@db.internal:5432/prod_db')
+
+tests\unit\test_redaction_gate_p4.py:40: AssertionError
+_________ test_allowlisted_keys_redact_all_provider_credential_shapes _________
+
+    @pytest.mark.invariant("INV-15", "negative")
+    def test_allowlisted_keys_redact_all_provider_credential_shapes() -> None:
+        """Allowlisted keys (author, authority, authentication_method) must redact provider credentials."""
+        redactor = Redactor()
+    
+        for provider, secret in CREDENTIAL_SAMPLES.items():
+            data = {
+                "author": secret,
+                "authority": secret,
+                "authentication_method": secret,
+            }
+            redacted = redactor.redact(data)
+>           assert redacted["author"] == REDACTED, (
+                f"Credential leaked under 'author' for provider '{provider}'"
+            )
+E           AssertionError: Credential leaked under 'author' for provider 'dsn_postgres'
+E           assert 'postgres://u...:5432/prod_db' == '[REDACTED]'
+E             
+E             - [REDACTED]
+E             + postgres://unsql_user:[REDACTED]@db.internal:5432/prod_db
+
+tests\unit\test_redaction_gate_p4.py:57: AssertionError
+_________ test_desktop_notifications_refuse_all_provider_credentials __________
+
+    @pytest.mark.invariant("INV-15", "negative")
+    def test_desktop_notifications_refuse_all_provider_credentials() -> None:
+        """Desktop notifications must strictly refuse any title or message with provider credentials."""
+        for provider, secret in CREDENTIAL_SAMPLES.items():
+            res_title = notify(title=f"Notification: {secret}", message="Normal message")
+>           assert res_title["ok"] is False, f"Notification accepted credential in title for {provider}"
+E           AssertionError: Notification accepted credential in title for dsn_postgres
+E           assert True is False
+
+tests\unit\test_redaction_gate_p4.py:98: AssertionError
+________________ test_provider_error_messages_scrubbed_cleanly ________________
+
+    @pytest.mark.invariant("INV-15", "negative")
+    def test_provider_error_messages_scrubbed_cleanly() -> None:
+        """Error messages containing embedded provider keys or DSN passwords are scrubbed."""
+        redactor = Redactor()
+    
+        err_openai = f"HTTP 401 Unauthorized: Invalid API key {CREDENTIAL_SAMPLES['openai']}"
+        scrubbed_openai = redactor.scrub_string(err_openai)
+>       assert CREDENTIAL_SAMPLES["openai"] not in scrubbed_openai
+E       AssertionError: assert 'sk-proj-abc...567890abcdef' not in 'HTTP 401 Un...567890abcdef'
+E         
+E         'sk-proj-abc1234567...def1234567890abcdef' is contained here:
+E           HTTP 401 Unauthorized: Invalid API key sk-proj-abc1234567890abcdef1234567890abcdef
+
+tests\unit\test_redaction_gate_p4.py:113: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_redaction_gate_p4.py::test_all_provider_shapes_detected_as_credential_shaped
+FAILED tests/unit/test_redaction_gate_p4.py::test_allowlisted_keys_redact_all_provider_credential_shapes
+FAILED tests/unit/test_redaction_gate_p4.py::test_desktop_notifications_refuse_all_provider_credentials
+FAILED tests/unit/test_redaction_gate_p4.py::test_provider_error_messages_scrubbed_cleanly
+========================= 4 failed, 2 passed in 0.94s =========================

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsql.org/schemas/v1/analyzed_statement.json",
+  "title": "AnalyzedStatement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "step_id",
+    "parsed_kind",
+    "statement_fingerprint",
+    "parameter_digest",
+    "action_fingerprint",
+    "resolved_targets",
+    "read_resources",
+    "write_resources",
+    "risk_class",
+    "analysis_confidence",
+    "effect_observability",
+    "preview_rollback_safe",
+    "validation_findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^stp_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "parsed_kind": {
+      "type": "string"
+    },
+    "statement_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parameter_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resolved_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "kind"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string" }
+        }
+      }
+    },
+    "read_resources": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "write_resources": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "risk_class": {
+      "type": "string",
+      "enum": [
+        "read",
+        "bounded_write",
+        "broad_write",
+        "structural",
+        "destructive_structural",
+        "privileged",
+        "programmable_definition",
+        "programmable_execution",
+        "unknown"
+      ]
+    },
+    "analysis_confidence": {
+      "type": "string",
+      "enum": ["full", "outline", "opaque"]
+    },
+    "effect_observability": {
+      "type": "string",
+      "enum": ["observed", "unobserved"]
+    },
+    "preview_rollback_safe": {
+      "type": "boolean"
+    },
+    "validation_findings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "scope_evidence": {
+      "type": ["object", "null"]
+    },
+    "language": {
+      "type": ["string", "null"]
+    },
+    "source_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

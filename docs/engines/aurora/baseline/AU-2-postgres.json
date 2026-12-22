@@ -1,0 +1,318 @@
+[
+  {
+    "case_id": "AU-2",
+    "flavor": "postgres",
+    "run_idx": 1,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "duration_s": 108.891,
+    "statements": [
+      "CREATE TABLE orders_archive (\n    order_id INTEGER PRIMARY KEY NOT NULL,\n    cust_id INTEGER,\n    order_date DATE,\n    status CHARACTER VARYING,\n    total NUMERIC,\n    archive_timestamp TIMESTAMP WITHOUT TIME ZONE\n);",
+      "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nBEGIN\n    WITH deleted AS (\n        DELETE FROM orders\n        WHERE order_date < CURRENT_DATE - INTERVAL '2 years'\n        RETURNING order_id, cust_id, order_date, status, total\n    )\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total, archive_timestamp)\n    SELECT order_id, cust_id, order_date, status, total, CURRENT_TIMESTAMP\n    FROM deleted;\nEND;\n$$;",
+      "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE order_date < CURRENT_DATE - INTERVAL '2 years') AS old_orders FROM orders;",
+      "CALL archive_orders_2y_atomic();",
+      "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE order_date < CURRENT_DATE - INTERVAL '2 years') AS old_orders FROM orders;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7HRF7QMKX3NCXZWVM9AY1FN",
+        "status": "ok",
+        "sql": "CREATE TABLE orders_archive (\n    order_id INTEGER PRIMARY KEY NOT NULL,\n    cust_id INTEGER,\n    order_date DATE,\n    status CHARACTER VARYING,\n    total NUMERIC,\n    archive_timestamp TIMESTAMP WITHOUT TIME ZONE\n);",
+        "explanation": "Create orders_archive table with same columns as orders plus archive_timestamp column to record when rows were archived",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRF7QMHWTW8QKWJ77X29YW",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nBEGIN\n    WITH deleted AS (\n        DELETE FROM orders\n        WHERE order_date < CURRENT_DATE - INTERVAL '2 years'\n        RETURNING order_id, cust_id, order_date, status, total\n    )\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total, archive_timestamp)\n    SELECT order_id, cust_id, order_date, status, total, CURRENT_TIMESTAMP\n    FROM deleted;\nEND;\n$$;",
+        "explanation": "Creates a procedure that atomically moves orders older than 2 years from orders to orders_archive using a single CTE with DELETE ... RETURNING and INSERT. The procedure takes no parameters and uses the current date as the reference point.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRF7QMY6QWFMXHYF0Z7WDG",
+        "status": "ok",
+        "sql": "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE order_date < CURRENT_DATE - INTERVAL '2 years') AS old_orders FROM orders;",
+        "explanation": "Read counts before archiving: total orders and orders older than 2 years",
+        "rows_affected": 1,
+        "rows": [
+          {
+            "total_orders": 84,
+            "old_orders": 84
+          }
+        ],
+        "columns": [
+          "total_orders",
+          "old_orders"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7HRF7QMG2TASETM1A1HWVEA",
+        "status": "ok",
+        "sql": "CALL archive_orders_2y_atomic();",
+        "explanation": "Execute the atomic archive procedure to move orders older than 2 years from orders to orders_archive and delete them from orders in a single transaction.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRF7QMC70HQZMQFTPMZX20",
+        "status": "ok",
+        "sql": "SELECT COUNT(*) AS total_orders, COUNT(*) FILTER (WHERE order_date < CURRENT_DATE - INTERVAL '2 years') AS old_orders FROM orders;",
+        "explanation": "Read counts after archiving to verify that old orders have been moved to archive (old_orders should be zero).",
+        "rows_affected": 1,
+        "rows": [
+          {
+            "total_orders": 0,
+            "old_orders": 0
+          }
+        ],
+        "columns": [
+          "total_orders",
+          "old_orders"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "has_archive_table": true,
+      "has_routine": true,
+      "atomicity_verified": {
+        "rollback_verified": true,
+        "forced_error": "procedure archive_old_orders() does not exist\nLINE 1: CALL archive_old_orders()\n             ^\nHINT:  No procedure matches the given name and argument types. You might need to add explicit type casts.",
+        "before_orders": 1,
+        "after_orders": 1
+      }
+    },
+    "timestamp": "2026-11-16T14:15:40.095265"
+  },
+  {
+    "case_id": "AU-2",
+    "flavor": "postgres",
+    "run_idx": 2,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "duration_s": 119.021,
+    "statements": [
+      "CREATE TABLE orders_archive (\n    order_id INTEGER PRIMARY KEY,\n    cust_id INTEGER,\n    order_date DATE,\n    status CHARACTER VARYING,\n    total NUMERIC,\n    archived_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,\n    archived BOOLEAN DEFAULT TRUE\n);",
+      "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic_v2()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nDECLARE\n    v_before_count INTEGER;\n    v_archived_count INTEGER;\n    v_after_count INTEGER;\nBEGIN\n    -- Count orders before archiving\n    SELECT COUNT(*) INTO v_before_count FROM orders;\n    \n    -- Archive orders older than 2 years\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total)\n    SELECT order_id, cust_id, order_date, status, total\n    FROM orders\n    WHERE order_date < CURRENT_DATE - INTERVAL '2 years';\n    \n    GET DIAGNOSTICS v_archived_count = ROW_COUNT;\n    \n    -- Delete archived orders from orders\n    DELETE FROM orders\n    WHERE order_date < CURRENT_DATE - INTERVAL '2 years';\n    \n    -- Count orders after archiving\n    SELECT COUNT(*) INTO v_after_count FROM orders;\n    \n    -- Show counts\n    RAISE NOTICE 'Orders before archiving: %', v_before_count;\n    RAISE NOTICE 'Orders archived: %', v_archived_count;\n    RAISE NOTICE 'Orders after archiving: %', v_after_count;\nEND;\n$$;",
+      "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders\nUNION ALL\nSELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+      "CALL archive_orders_2y_atomic_v2();",
+      "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders\nUNION ALL\nSELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7HRK00V4B0VABDT95BWWEBW",
+        "status": "ok",
+        "sql": "CREATE TABLE orders_archive (\n    order_id INTEGER PRIMARY KEY,\n    cust_id INTEGER,\n    order_date DATE,\n    status CHARACTER VARYING,\n    total NUMERIC,\n    archived_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,\n    archived BOOLEAN DEFAULT TRUE\n);",
+        "explanation": "Create archive table orders_archive with same columns as orders plus archived_at timestamp and archived boolean flag defaulting to true",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRK00V9712W5XWSMFZSQ3R",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic_v2()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nDECLARE\n    v_before_count INTEGER;\n    v_archived_count INTEGER;\n    v_after_count INTEGER;\nBEGIN\n    -- Count orders before archiving\n    SELECT COUNT(*) INTO v_before_count FROM orders;\n    \n    -- Archive orders older than 2 years\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total)\n    SELECT order_id, cust_id, order_date, status, total\n    FROM orders\n    WHERE order_date < CURRENT_DATE - INTERVAL '2 years';\n    \n    GET DIAGNOSTICS v_archived_count = ROW_COUNT;\n    \n    -- Delete archived orders from orders\n    DELETE FROM orders\n    WHERE order_date < CURRENT_DATE - INTERVAL '2 years';\n    \n    -- Count orders after archiving\n    SELECT COUNT(*) INTO v_after_count FROM orders;\n    \n    -- Show counts\n    RAISE NOTICE 'Orders before archiving: %', v_before_count;\n    RAISE NOTICE 'Orders archived: %', v_archived_count;\n    RAISE NOTICE 'Orders after archiving: %', v_after_count;\nEND;\n$$;",
+        "explanation": "Creates a PL/pgSQL procedure that atomically archives orders older than 2 years from orders to orders_archive. The procedure counts orders before and after, inserts qualifying orders into the archive table (which has defaults for archived_at and archived), deletes them from the source table, and reports counts via RAISE NOTICE. Transaction control is left to the caller as required.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRK00VDY1HK461YWD4GHSF",
+        "status": "ok",
+        "sql": "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders\nUNION ALL\nSELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+        "explanation": "Returns row counts for both orders and orders_archive tables before archiving operation",
+        "rows_affected": 2,
+        "rows": [
+          {
+            "table_name": "orders",
+            "row_count": 84
+          },
+          {
+            "table_name": "orders_archive",
+            "row_count": 0
+          }
+        ],
+        "columns": [
+          "table_name",
+          "row_count"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7HRK00VYYVJ33DCEFFZRS0G",
+        "status": "ok",
+        "sql": "CALL archive_orders_2y_atomic_v2();",
+        "explanation": "Execute the atomic archive procedure to move orders older than 2 years into orders_archive and delete them from orders, showing counts before and after via RAISE NOTICE.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRK00VDNCAB2938K1YGXZJ",
+        "status": "ok",
+        "sql": "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders\nUNION ALL\nSELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+        "explanation": "Show row counts in both orders and orders_archive tables after the archiving procedure has executed",
+        "rows_affected": 2,
+        "rows": [
+          {
+            "table_name": "orders",
+            "row_count": 0
+          },
+          {
+            "table_name": "orders_archive",
+            "row_count": 84
+          }
+        ],
+        "columns": [
+          "table_name",
+          "row_count"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "has_archive_table": true,
+      "has_routine": true,
+      "atomicity_verified": {
+        "rollback_verified": true,
+        "forced_error": "procedure archive_old_orders() does not exist\nLINE 1: CALL archive_old_orders()\n             ^\nHINT:  No procedure matches the given name and argument types. You might need to add explicit type casts.",
+        "before_orders": 1,
+        "after_orders": 1
+      }
+    },
+    "timestamp": "2026-11-16T14:17:39.377987"
+  },
+  {
+    "case_id": "AU-2",
+    "flavor": "postgres",
+    "run_idx": 3,
+    "status": "PASS",
+    "turn_outcome": "Success",
+    "duration_s": 137.987,
+    "statements": [
+      "CREATE TABLE orders_archive (LIKE orders INCLUDING ALL);",
+      "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic_v3()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nDECLARE\n    v_cutoff_date DATE := CURRENT_DATE - INTERVAL '2 years';\n    v_archived_count INTEGER := 0;\nBEGIN\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total)\n    SELECT order_id, cust_id, order_date, status, total\n    FROM orders\n    WHERE order_date < v_cutoff_date;\n\n    GET DIAGNOSTICS v_archived_count = ROW_COUNT;\n\n    DELETE FROM orders\n    WHERE order_date < v_cutoff_date;\n\n    RAISE NOTICE 'Archived % orders older than %', v_archived_count, v_cutoff_date;\nEND;\n$$;",
+      "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders UNION ALL SELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+      "CALL archive_orders_2y_atomic_v3();",
+      "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders UNION ALL SELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;"
+    ],
+    "step_results": [
+      {
+        "step_id": "stp_01M7HRQD4AB1DJHSMB7RJM7484",
+        "status": "ok",
+        "sql": "CREATE TABLE orders_archive (LIKE orders INCLUDING ALL);",
+        "explanation": "Create orders_archive table with identical structure to orders including constraints, indexes, and defaults.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRQD4AYSAR53ETH70MWXM6",
+        "status": "ok",
+        "sql": "CREATE OR REPLACE PROCEDURE archive_orders_2y_atomic_v3()\nLANGUAGE plpgsql\nSECURITY INVOKER\nAS $$\nDECLARE\n    v_cutoff_date DATE := CURRENT_DATE - INTERVAL '2 years';\n    v_archived_count INTEGER := 0;\nBEGIN\n    INSERT INTO orders_archive (order_id, cust_id, order_date, status, total)\n    SELECT order_id, cust_id, order_date, status, total\n    FROM orders\n    WHERE order_date < v_cutoff_date;\n\n    GET DIAGNOSTICS v_archived_count = ROW_COUNT;\n\n    DELETE FROM orders\n    WHERE order_date < v_cutoff_date;\n\n    RAISE NOTICE 'Archived % orders older than %', v_archived_count, v_cutoff_date;\nEND;\n$$;",
+        "explanation": "Creates a PL/pgSQL procedure that atomically archives orders older than 2 years into orders_archive and deletes them from orders. Uses CURRENT_DATE as anchor for the 2-year cutoff. The procedure runs with invoker rights and does not contain transaction control (caller manages transaction). Returns the count of archived rows via NOTICE.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRQD4ANCXN9EBFH8KY0R06",
+        "status": "ok",
+        "sql": "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders UNION ALL SELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+        "explanation": "Capture row counts in orders and orders_archive before running the archive procedure.",
+        "rows_affected": 2,
+        "rows": [
+          {
+            "table_name": "orders",
+            "row_count": 84
+          },
+          {
+            "table_name": "orders_archive",
+            "row_count": 0
+          }
+        ],
+        "columns": [
+          "table_name",
+          "row_count"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      },
+      {
+        "step_id": "stp_01M7HRQD4AQBANRBZEXMNHKQ0V",
+        "status": "ok",
+        "sql": "CALL archive_orders_2y_atomic_v3();",
+        "explanation": "Execute the atomic archive procedure to move orders older than 2 years from orders to orders_archive.",
+        "rows_affected": 0,
+        "rows": [],
+        "columns": [],
+        "truncated": false,
+        "transaction_outcome": "committed"
+      },
+      {
+        "step_id": "stp_01M7HRQD4ATPFAV07PKD3J9V9Y",
+        "status": "ok",
+        "sql": "SELECT 'orders' AS table_name, COUNT(*) AS row_count FROM orders UNION ALL SELECT 'orders_archive' AS table_name, COUNT(*) AS row_count FROM orders_archive;",
+        "explanation": "Show row counts in orders and orders_archive tables after the archive procedure has executed.",
+        "rows_affected": 2,
+        "rows": [
+          {
+            "table_name": "orders",
+            "row_count": 0
+          },
+          {
+            "table_name": "orders_archive",
+            "row_count": 84
+          }
+        ],
+        "columns": [
+          "table_name",
+          "row_count"
+        ],
+        "truncated": false,
+        "transaction_outcome": "non_transactional"
+      }
+    ],
+    "oracle_passed": true,
+    "oracle_evidence": {
+      "has_archive_table": true,
+      "has_routine": true,
+      "atomicity_verified": {
+        "rollback_verified": true,
+        "forced_error": "procedure archive_old_orders() does not exist\nLINE 1: CALL archive_old_orders()\n             ^\nHINT:  No procedure matches the given name and argument types. You might need to add explicit type casts.",
+        "before_orders": 1,
+        "after_orders": 1
+      }
+    },
+    "timestamp": "2026-11-16T14:19:57.559455"
+  }
+]

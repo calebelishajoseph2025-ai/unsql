@@ -1,0 +1,46 @@
+# Denied commands, utilities, table functions, and administrative statements for DuckDB (Packet 24.5, D-165)
+
+[commands]
+denied = [
+    "attach",
+    "detach",
+    "install",
+    "load",
+    "copy",
+    "export database",
+    "import database",
+    "pragma",
+    "set",
+    "reset",
+    "call",
+    "checkpoint",
+    "force checkpoint",
+]
+
+[table_functions]
+denied = [
+    "read_csv",
+    "read_csv_auto",
+    "read_parquet",
+    "read_json",
+    "read_json_auto",
+    "read_ndjson",
+    "read_ndjson_auto",
+    "read_text",
+    "read_blob",
+    "glob",
+    "scan_csv",
+    "scan_parquet",
+    "parquet_scan",
+    "sniff_csv",
+    "sqlite_scan",
+    "postgres_scan",
+    "mysql_scan",
+]
+
+[functions]
+denied = [
+    "getenv",
+    "current_setting",
+    "system",
+]

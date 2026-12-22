@@ -1,0 +1,73 @@
+# Denied commands, utilities, table functions, and administrative statements for ClickHouse (Packet 22.5, D-165)
+
+[commands]
+denied = [
+    "system",
+    "kill",
+    "grant",
+    "revoke",
+    "attach",
+    "detach",
+    "exchange tables",
+    "exchange",
+    "set",
+    "create user",
+    "alter user",
+    "drop user",
+    "create role",
+    "alter role",
+    "drop role",
+    "create quota",
+    "alter quota",
+    "drop quota",
+    "create row policy",
+    "alter row policy",
+    "drop row policy",
+    "create settings profile",
+    "alter settings profile",
+    "drop settings profile",
+    "use",
+    "shutdown",
+]
+
+[table_functions]
+denied = [
+    "file",
+    "url",
+    "s3",
+    "remote",
+    "remoteSecure",
+    "mysql",
+    "postgresql",
+    "executable",
+    "hdfs",
+    "input",
+    "cluster",
+    "clusterAllReplicas",
+    "sqlite",
+    "odbc",
+    "jdbc",
+]
+
+[functions]
+denied = [
+    "file",
+    "url",
+    "s3",
+    "remote",
+    "executable",
+    "hdfs",
+    "input",
+]
+
+[packages]
+denied = []
+
+[languages]
+denied = []
+
+[dynamic_sql]
+keywords = []
+
+[transaction_control]
+keywords = []

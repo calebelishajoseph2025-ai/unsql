@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 6 items
+
+tests/integration/test_function_pinning.py::test_pin_function_requires_approval PASSED [ 16%]
+tests/integration/test_function_pinning.py::test_oracle_functions_never_pinned PASSED [ 33%]
+tests/integration/test_function_pinning.py::test_project_config_cannot_pin_functions PASSED [ 50%]
+tests/integration/test_function_pinning.py::test_postgres_function_pinning_lifecycle PASSED [ 66%]
+tests/integration/test_function_pinning.py::test_routine_not_found_raises_policy_error PASSED [ 83%]
+tests/integration/test_function_pinning.py::test_unresolved_function_name_classified_as_unknown PASSED [100%]
+
+============================== 6 passed in 0.73s ==============================

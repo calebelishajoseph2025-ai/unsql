@@ -1,0 +1,15 @@
+{
+  "turn_machine": {
+    "initial_state": "RECEIVED",
+    "terminal_states": ["TURN_SUCCEEDED"],
+    "transitions": {}
+  },
+  "step_machine": {
+    "initial_state": "STEP_READY",
+    "terminal_states": ["STEP_SUCCEEDED"],
+    "transitions": {}
+  },
+  "unsupported_machine": {
+    "extra": "fail_closed"
+  }
+}

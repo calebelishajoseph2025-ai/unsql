@@ -1,0 +1,226 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_ready_step_execution.py::test_multistep_dependent_execution_success FAILED [ 33%]
+tests/unit/test_ready_step_execution.py::test_multistep_failure_cascade_blocks_dependents FAILED [ 66%]
+tests/unit/test_ready_step_execution.py::test_multistep_result_reference_parameter_resolution FAILED [100%]
+
+================================== FAILURES ===================================
+_________________ test_multistep_dependent_execution_success __________________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x00000148A66838C0>
+
+    def test_multistep_dependent_execution_success(sqlite_adapter: SqliteEngineAdapter) -> None:
+        """Multi-step plan executes in dependency order and reaches exact expected final state."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+        s1_id = StepID.generate().value
+        s2_id = StepID.generate().value
+    
+        s1 = PlanStep(
+            step_id=s1_id,
+            category="bounded_write",
+            purpose="Insert new user bob",
+            targets=[PlanTarget(name="users", kind="table")],
+            preconditions=[],
+            postconditions=[Postcondition(type="row_exists", parameters={"table": "users"})],
+            dependencies=[],
+            consumes_prior_results=False,
+        )
+        s2 = PlanStep(
+            step_id=s2_id,
+            category="bounded_write",
+            purpose="Insert order for bob",
+            targets=[PlanTarget(name="orders", kind="table")],
+            preconditions=[],
+            postconditions=[Postcondition(type="row_exists", parameters={"table": "orders"})],
+            dependencies=[s1_id],
+            consumes_prior_results=False,
+        )
+    
+        grounding = orchestrator.grounding_manager.capture(sqlite_adapter)
+        plan = Plan(
+            plan_id=PlanID.generate().value,
+            schema_fingerprint=grounding.schema_fingerprint,
+            assumptions=["Insert bob and bob's order"],
+            atomicity="per_step",
+            failure_policy="stop_on_first_error",
+            steps=[s1, s2],
+        )
+    
+        step_sql_map = {
+            s1_id: "INSERT INTO users (id, username) VALUES (2, 'bob');",
+            s2_id: "INSERT INTO orders (id, user_id, amount) VALUES (10, 2, 99.5);",
+        }
+    
+>       result = orchestrator.execute_plan(plan, step_sql_map=step_sql_map)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SessionOrchestrator' object has no attribute 'execute_plan'. Did you mean: 'execute_turn'?
+
+tests\unit\test_ready_step_execution.py:127: AttributeError
+______________ test_multistep_failure_cascade_blocks_dependents _______________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x00000148A8784690>
+
+    def test_multistep_failure_cascade_blocks_dependents(
+        sqlite_adapter: SqliteEngineAdapter,
+    ) -> None:
+        """Step failure blocks downstream dependents; dependent steps never run (Exit Criterion 6)."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+        s1_id = StepID.generate().value
+        s2_id = StepID.generate().value
+        s3_id = StepID.generate().value
+    
+        # s1: succeeds
+        s1 = PlanStep(
+            step_id=s1_id,
+            category="bounded_write",
+            purpose="Insert charlie",
+            targets=[PlanTarget(name="users", kind="table")],
+            preconditions=[],
+            postconditions=[],
+            dependencies=[],
+            consumes_prior_results=False,
+        )
+        # s2: will fail (duplicate primary key 1)
+        s2 = PlanStep(
+            step_id=s2_id,
+            category="bounded_write",
+            purpose="Insert duplicate id 1",
+            targets=[PlanTarget(name="users", kind="table")],
+            preconditions=[],
+            postconditions=[],
+            dependencies=[s1_id],
+            consumes_prior_results=False,
+        )
+        # s3: depends on s2, must NOT execute
+        s3 = PlanStep(
+            step_id=s3_id,
+            category="bounded_write",
+            purpose="Insert order dependent on failed step",
+            targets=[PlanTarget(name="orders", kind="table")],
+            preconditions=[],
+            postconditions=[],
+            dependencies=[s2_id],
+            consumes_prior_results=False,
+        )
+    
+        grounding = orchestrator.grounding_manager.capture(sqlite_adapter)
+        plan = Plan(
+            plan_id=PlanID.generate().value,
+            schema_fingerprint=grounding.schema_fingerprint,
+            assumptions=["Test failure cascade"],
+            atomicity="per_step",
+            failure_policy="stop_on_first_error",
+            steps=[s1, s2, s3],
+        )
+    
+        step_sql_map = {
+            s1_id: "INSERT INTO users (id, username) VALUES (3, 'charlie');",
+            s2_id: "INSERT INTO users (id, username) VALUES (1, 'conflict');",  # PK conflict!
+            s3_id: "INSERT INTO orders (id, user_id, amount) VALUES (999, 1, 10.0);",
+        }
+    
+>       result = orchestrator.execute_plan(plan, step_sql_map=step_sql_map)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SessionOrchestrator' object has no attribute 'execute_plan'. Did you mean: 'execute_turn'?
+
+tests\unit\test_ready_step_execution.py:209: AttributeError
+____________ test_multistep_result_reference_parameter_resolution _____________
+
+sqlite_adapter = <unsql.engines.sqlite.SqliteEngineAdapter object at 0x00000148A8785A90>
+
+    def test_multistep_result_reference_parameter_resolution(
+        sqlite_adapter: SqliteEngineAdapter,
+    ) -> None:
+        """Result reference from step 1 is resolved into step 2 parameters (D-92)."""
+        gateway = ExecutionGateway(sqlite_adapter)
+        orchestrator = SessionOrchestrator(
+            gateway=gateway,
+            grounding_manager=GroundingManager(),
+            router=IntentRouter(),
+            planner=SingleStepPlanner(),
+        )
+    
+        s1_id = StepID.generate().value
+        s2_id = StepID.generate().value
+    
+        s1 = PlanStep(
+            step_id=s1_id,
+            category="read",
+            purpose="Read user id for alice",
+            targets=[PlanTarget(name="users", kind="table")],
+            preconditions=[],
+            postconditions=[],
+            dependencies=[],
+            consumes_prior_results=False,
+        )
+        s2 = PlanStep(
+            step_id=s2_id,
+            category="bounded_write",
+            purpose="Insert order with referenced user id",
+            targets=[PlanTarget(name="orders", kind="table")],
+            preconditions=[],
+            postconditions=[],
+            dependencies=[s1_id],
+            consumes_prior_results=True,
+        )
+    
+        grounding = orchestrator.grounding_manager.capture(sqlite_adapter)
+        plan = Plan(
+            plan_id=PlanID.generate().value,
+            schema_fingerprint=grounding.schema_fingerprint,
+            assumptions=["Read alice id and create order"],
+            atomicity="per_step",
+            failure_policy="stop_on_first_error",
+            steps=[s1, s2],
+        )
+    
+        step_proposals = {
+            s1_id: StatementProposal(
+                step_id=s1_id,
+                sql="SELECT id FROM users WHERE username = 'alice';",
+                parameters={},
+                expected_kind="read",
+                intended_resources=[],
+                explanation="Fetch alice id",
+            ),
+            s2_id: StatementProposal(
+                step_id=s2_id,
+                sql="INSERT INTO orders (id, user_id, amount) VALUES (200, :uid, 50.0);",
+                parameters={"uid": {"ref": f"{s1_id}.id[0]"}},
+                expected_kind="write",
+                intended_resources=[],
+                explanation="Insert order referencing alice id",
+            ),
+        }
+    
+>       result = orchestrator.execute_plan(plan, step_proposals=step_proposals)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'SessionOrchestrator' object has no attribute 'execute_plan'. Did you mean: 'execute_turn'?
+
+tests\unit\test_ready_step_execution.py:290: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_ready_step_execution.py::test_multistep_dependent_execution_success
+FAILED tests/unit/test_ready_step_execution.py::test_multistep_failure_cascade_blocks_dependents
+FAILED tests/unit/test_ready_step_execution.py::test_multistep_result_reference_parameter_resolution
+============================== 3 failed in 0.77s ==============================

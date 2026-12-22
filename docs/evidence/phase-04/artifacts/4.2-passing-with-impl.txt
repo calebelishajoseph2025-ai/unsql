@@ -1,0 +1,18 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 7 items
+
+tests/unit/test_provider_config.py::test_model_selection_parsing PASSED  [ 14%]
+tests/unit/test_provider_config.py::test_multiple_named_providers_configuration PASSED [ 28%]
+tests/unit/test_provider_config.py::test_inv14_missing_active_model_fails_strictly PASSED [ 42%]
+tests/unit/test_provider_config.py::test_inv14_no_silent_fallback_on_unknown_provider PASSED [ 57%]
+tests/unit/test_provider_config.py::test_credential_resolution_order PASSED [ 71%]
+tests/unit/test_provider_config.py::test_credential_resolution_missing_fails PASSED [ 85%]
+tests/unit/test_provider_config.py::test_model_cache_lifecycle_and_age_display PASSED [100%]
+
+============================== 7 passed in 0.42s ==============================

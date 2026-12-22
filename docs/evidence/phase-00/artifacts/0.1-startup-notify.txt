@@ -1,0 +1,2 @@
+$ uv run python scripts/notify.py --title "UNSQL: agent started" --message "Notifications work. The agent will notify you at the end of each phase."
+{"detail": "", "level": "info", "method": "windows-toast", "ok": true, "title": "UNSQL: agent started"}

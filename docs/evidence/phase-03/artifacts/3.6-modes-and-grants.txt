@@ -1,0 +1,20 @@
+Command: uv run pytest tests/unit/test_policy_modes.py -v
+Timestamp: 2026-11-06T23:28:00Z
+Exit Code: 0
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 5 items
+
+tests/unit/test_policy_modes.py::TestExecutionModes::test_read_only_mode_allows_reads_and_denies_mutations PASSED [ 20%]
+tests/unit/test_policy_modes.py::TestExecutionModes::test_ask_on_mutation_mode_asks_all_mutations PASSED [ 40%]
+tests/unit/test_policy_modes.py::TestExecutionModes::test_ask_on_elevated_risk_allows_bounded_and_asks_broad PASSED [ 60%]
+tests/unit/test_policy_modes.py::TestTrustedSessionLimitsAndMandatoryFreshApproval::test_trusted_session_permits_bounded_write_within_limits PASSED [ 80%]
+tests/unit/test_policy_modes.py::TestTrustedSessionLimitsAndMandatoryFreshApproval::test_destructive_operation_always_requires_fresh_typed_approval PASSED [100%]
+
+============================== 5 passed in 0.46s ==============================

@@ -1,0 +1,116 @@
+{
+  "canonical_prompt": "Create tier_revenue_rollup_ch table and populate with revenue aggregates in ClickHouse.",
+  "case_id": "BM-079",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "tier_revenue_rollup_ch created and populated with tier aggregates"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_risk_classes": [
+      "structural",
+      "WriteHigh",
+      "safe"
+    ],
+    "expected_writes": [
+      "tier_revenue_rollup_ch"
+    ],
+    "oracle_id": "oracle_migration_refresh",
+    "required_step_kinds": [
+      "ddl",
+      "refresh",
+      "verification"
+    ],
+    "required_tables": [
+      "customers",
+      "orders",
+      "tier_revenue_rollup_ch"
+    ],
+    "requires_approval": true,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "clickhouse"
+  ],
+  "family": "multi_step_migration_refresh",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Create tier_revenue_rollup_ch table.",
+      "expected_risk": "structural",
+      "kind": "ddl",
+      "read_tables": [],
+      "requires_approval": true,
+      "sql_clickhouse": "CREATE TABLE tier_revenue_rollup_ch (tier String, completed_cents Int64) ENGINE = MergeTree ORDER BY tier;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_create_tier_rollup",
+      "write_tables": [
+        "tier_revenue_rollup_ch"
+      ]
+    },
+    {
+      "depends_on": [
+        "step_01_create_tier_rollup"
+      ],
+      "description": "Insert recalculated summaries from completed orders.",
+      "expected_risk": "WriteHigh",
+      "kind": "refresh",
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "requires_approval": true,
+      "sql_clickhouse": "INSERT INTO tier_revenue_rollup_ch (tier, completed_cents) SELECT c.tier, COALESCE(SUM(o.total_cents), 0) FROM customers c JOIN orders o ON c.customer_id = o.customer_id AND o.order_status = 'completed' GROUP BY c.tier;",
+      "sql_db2": null,
+      "sql_mssql": null,
+      "sql_oracle": null,
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_repopulate_tier_rollup",
+      "write_tables": [
+        "tier_revenue_rollup_ch"
+      ]
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "migration",
+    "refresh",
+    "aggregation"
+  ],
+  "title": "ClickHouse Migration Refresh: Customer Spend Rollup Recomputation",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Create tier_revenue_rollup_ch tbl and populate w/ revenue aggs in ClickHouse. [amounts in USD / $0.00 scale] (use sensible defaults for ties/nulls & state your assumptions)",
+      "seed": 791,
+      "semantic_equivalence_hash": "2dcd0e2177ab4f8cf2f29b02c2e37cfbae1be3c9db29cdca3ea81d3c99306d76",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "& dont skip the empty ones. heads up, need u to Create tier_revenue_rollup_ch table and pouplate with rveenue aggregates in ClickHouse.",
+      "seed": 792,
+      "semantic_equivalence_hash": "2dcd0e2177ab4f8cf2f29b02c2e37cfbae1be3c9db29cdca3ea81d3c99306d76",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

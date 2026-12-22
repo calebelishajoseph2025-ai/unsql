@@ -1,0 +1,14 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 3 items
+
+tests/unit/test_benchmark_rubric.py::test_flagship_presentation_passes_all_structural_rubric_checks PASSED [ 33%]
+tests/unit/test_benchmark_rubric.py::test_undeclared_write_rollback_presentation_surfaces_rollback_reason PASSED [ 66%]
+tests/unit/test_benchmark_rubric.py::test_rubric_evaluator_rejects_omitted_empty_table_or_assumption PASSED [100%]
+
+============================== 3 passed in 1.12s ==============================

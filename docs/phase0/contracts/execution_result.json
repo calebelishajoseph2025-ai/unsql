@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unsql.org/schemas/v1/execution_result.json",
+  "title": "ExecutionResult",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "step_id",
+    "status",
+    "rows_affected",
+    "columns",
+    "rows",
+    "truncated",
+    "execution_time_ms",
+    "transaction_outcome",
+    "cancellation_state",
+    "verification_result"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "step_id": {
+      "type": "string",
+      "pattern": "^stp_[0-9A-HJ-KM-NP-TV-Z]{26}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "error", "outcome_unknown"]
+    },
+    "rows_affected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "columns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "rows": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "execution_time_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "transaction_outcome": {
+      "type": "string",
+      "enum": ["committed", "rolled_back", "non_transactional", "outcome_unknown"]
+    },
+    "cancellation_state": {
+      "type": "string",
+      "enum": [
+        "not_cancelled",
+        "cancel_requested",
+        "driver_confirmed",
+        "outcome_unknown"
+      ]
+    },
+    "error_code": {
+      "type": ["string", "null"]
+    },
+    "error_message": {
+      "type": ["string", "null"]
+    },
+    "verification_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "details"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "details": { "type": "string" }
+      }
+    }
+  }
+}

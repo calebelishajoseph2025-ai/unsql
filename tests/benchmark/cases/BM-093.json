@@ -1,0 +1,89 @@
+{
+  "case_id": "BM-093",
+  "version": "1.0.0",
+  "family": "flagship_retail_lifecycle",
+  "title": "DuckDB Flagship Customer Lifetime Spend & Ranking",
+  "is_flagship": true,
+  "engines": [
+    "duckdb"
+  ],
+  "canonical_prompt": "Calculate total completed order spending per customer and rank customers by total spending using DENSE_RANK() in DuckDB.",
+  "variants": [
+    {
+      "variant_id": "v1_noisy_a",
+      "seed": 931,
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Calculate total completed order spending per cust and rank custs by total spending using DENSE_RANK() in DuckDB. [ thresholds: 1k = 1000 ] (if anything is unmatched or empty, still include it in the breakdown)",
+      "semantic_equivalence_hash": "e7d76e2b84ed1cce268534bcd74a1ab5a53c99110370f3cff0653a85dd079b1b"
+    },
+    {
+      "variant_id": "v2_noisy_b",
+      "seed": 932,
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "thx!!. Also strating context: heads up, need u to Calculate ttoal completed order spending per customer and rank customers by total spending using DENSE_RANK() in DuckDB.",
+      "semantic_equivalence_hash": "e7d76e2b84ed1cce268534bcd74a1ab5a53c99110370f3cff0653a85dd079b1b"
+    }
+  ],
+  "commitments": {
+    "required_tables": [
+      "customers",
+      "orders"
+    ],
+    "required_step_kinds": [
+      "read"
+    ],
+    "expected_reads": [
+      "customers",
+      "orders"
+    ],
+    "expected_writes": [],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "declared_write_set": [],
+    "undeclared_write_target": null,
+    "expected_assumptions": [
+      "Rank customers by gross completed cents in DuckDB"
+    ],
+    "oracle_id": "oracle_flagship_retail"
+  },
+  "golden_steps": [
+    {
+      "step_id": "step_01_rank_customers_by_spend",
+      "description": "Aggregate completed order spend and rank customers using DENSE_RANK().",
+      "kind": "read",
+      "sql_sqlite": null,
+      "sql_postgres": null,
+      "sql_oracle": null,
+      "sql_mssql": null,
+      "sql_db2": null,
+      "sql_clickhouse": null,
+      "sql_duckdb": "SELECT c.customer_id, c.full_name, COALESCE(SUM(o.total_cents), 0) AS total_spent, DENSE_RANK() OVER (ORDER BY COALESCE(SUM(o.total_cents), 0) DESC) AS spend_rank FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.order_status = 'completed' GROUP BY c.customer_id, c.full_name ORDER BY spend_rank, c.customer_id;",
+      "depends_on": [],
+      "read_tables": [
+        "customers",
+        "orders"
+      ],
+      "write_tables": [],
+      "expected_risk": "safe",
+      "requires_approval": false
+    }
+  ],
+  "tags": [
+    "duckdb",
+    "embedded",
+    "olap",
+    "single_file"
+  ]
+}

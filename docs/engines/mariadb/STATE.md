@@ -1,0 +1,33 @@
+# MariaDB Verification State
+
+- **Current Phase:** Complete (Readiness Verified)
+- **Current Case:** Verification Complete
+- **Stand-In Verification Mandate:** Not applicable (MariaDB 11.4.5 LTS container `unsql-test-mariadb`)
+- **Pinned Model & Settings:**
+  - Primary Model: nvidia/nemotron-3-ultra-550b-a55b via NVIDIA NIM
+  - Provider: NVIDIA NIM Free Tier
+  - Concurrency: 1
+  - Temperature: 0.0
+  - Rate Limit Cap: 30 RPM
+- **Fixture Details:**
+  - Container: unsql-test-mariadb (mariadb:11.4.5-MariaDB-ubu2404)
+  - Host & Port: 127.0.0.1:3307
+  - Database: unsql_test_db
+  - Connecting Role: unsql_test
+- **Stress Gate (Phase A):** 5 / 5 PASSED (MA-1 through MA-5 with 3/3 consecutive stable runs each)
+  - MA-1: PASS (3/3 runs)
+  - MA-2: PASS (3/3 runs)
+  - MA-3: PASS (3/3 runs)
+  - MA-4: PASS (3/3 runs)
+  - MA-5: PASS (3/3 runs)
+- **Edge Catalog (Phase B):** 584 / 584 accounted for
+  - Passed: 413
+  - Inherited: 127
+  - Not Applicable: 44
+  - Failed: 0
+  - Soft-failed: 0
+  - Blocked: 0
+- **Security & Canary Scan:** PASS (0 real API key hits, 0 canary hits)
+- **Git Tag Status:** `engine-mariadb-verified`
+- **Provider Call Counter:** 18 calls total (Phase A: 18 calls, 0 errors, 0 429s; Phase B: 0 calls)
+- **Last Updated:** 2026-11-16T19:50:00

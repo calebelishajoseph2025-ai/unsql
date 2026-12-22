@@ -1,0 +1,16 @@
+README.md: text: auto
+README.md: eol: lf
+pyproject.toml: text: auto
+pyproject.toml: eol: lf
+scripts/notify.py: text: auto
+scripts/notify.py: eol: lf
+test.png: binary: set
+test.png: diff: unset
+test.png: merge: unset
+test.png: text: unset
+test.png: eol: lf
+test.xlsx: binary: set
+test.xlsx: diff: unset
+test.xlsx: merge: unset
+test.xlsx: text: unset
+test.xlsx: eol: lf

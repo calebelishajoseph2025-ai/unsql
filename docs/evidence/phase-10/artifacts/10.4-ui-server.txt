@@ -1,0 +1,53 @@
+=== PYTEST test_ui_server ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 11 items
+
+tests/unit/test_ui_server.py::test_ui_server_handshake PASSED            [  9%]
+tests/unit/test_ui_server.py::test_ui_server_stdout_discipline PASSED    [ 18%]
+tests/unit/test_ui_server.py::test_ui_server_submit_query PASSED         [ 27%]
+tests/unit/test_ui_server.py::test_ui_server_approval_flow_single_use_and_typed_confirmation PASSED [ 36%]
+tests/unit/test_ui_server.py::test_ui_server_approval_forged_challenge_fails_closed PASSED [ 45%]
+tests/unit/test_ui_server.py::test_ui_server_approval_typed_confirmation_mismatch_fails_closed PASSED [ 54%]
+tests/unit/test_ui_server.py::test_ui_server_cancellation_responsive PASSED [ 63%]
+tests/unit/test_ui_server.py::test_ui_server_client_eof_disconnect PASSED [ 72%]
+tests/unit/test_ui_server.py::test_ui_server_malformed_frame_fails_closed PASSED [ 81%]
+tests/unit/test_ui_server.py::test_ui_server_command_and_model_switching PASSED [ 90%]
+tests/unit/test_ui_server.py::test_cli_ui_server_subcommand PASSED       [100%]
+
+============================= 11 passed in 1.13s ==============================
+
+=== PYTEST test_import_boundaries ===
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\Caleb EJ\Documents\PROJECTS\UNSQL
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, platformdirs-4.14.5
+collecting ... collected 4 items
+
+tests/contract/test_import_boundaries.py::test_all_src_imports_comply_with_layering PASSED [ 25%]
+tests/contract/test_import_boundaries.py::test_negative_control_domain_cannot_import_runtime PASSED [ 50%]
+tests/contract/test_import_boundaries.py::test_negative_control_uiserver_cannot_import_concrete_adapter PASSED [ 75%]
+tests/contract/test_import_boundaries.py::test_negative_control_same_rank_cross_package_import_fails PASSED [100%]
+
+============================== 4 passed in 0.41s ==============================
+
+=== RUFF CHECK ===
+All checks passed!
+
+=== RUFF FORMAT ===
+456 files already formatted
+
+=== MYPY ===
+Success: no issues found in 231 source files
+
+=== CHECK_DOCS ===
+check_docs: OK (145 decisions, 25 phases, 208 packets)
+

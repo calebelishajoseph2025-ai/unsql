@@ -1,0 +1,395 @@
+{
+  "dated": "2026-11-06",
+  "kind": "preflight_and_unsql_fitness_ranking",
+  "free_only": true,
+  "probe_request": {
+    "prompt": "Reply with exactly: pong",
+    "max_tokens": 64
+  },
+  "recommended_picks": {
+    "nvidia": {
+      "tier_1_primary_planner_and_sql": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "stepfun-ai/step-5-preview"
+      ],
+      "tier_1_fast_code_and_smoke": [
+        "poolside/laguna-xs-2.1",
+        "nvidia/nemotron-3.5-lightning-30b-a3b"
+      ],
+      "tier_2_backup": [
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "tier_3_avoid_slow_or_mismatch": [
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "mistralai/mistral-large-4-1t-a52b",
+        "google/gemma-4-31b-it",
+        "meta/muse-glimmer-30b"
+      ]
+    },
+    "openrouter": {
+      "tier_1_primary_structured_and_sql": [
+        "dots-studio/dots-3-note-preview:free",
+        "recursive/flint-v1.0:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "cohere/north-mini-code:free"
+      ],
+      "tier_2_backup": [
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "tier_3_avoid_slow_or_mismatch": [
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "xingchen-agi/xing4.0-29b-a4b:free",
+        "liquid/lfm-2.5-2.6b:free"
+      ],
+      "untested_rate_limited_429": [
+        "google/gemma-4-26b-a4b-it:free",
+        "google/gemma-4-31b-it:free"
+      ]
+    },
+    "gemini": {
+      "status": "blocked_403_free_tier_unavailable_for_project",
+      "action": "Mark Gemini live gates Evidence pending; never enable billing (D-167)."
+    }
+  },
+  "openrouter_models": [
+    {
+      "rank": 1,
+      "tier": "tier_1_primary",
+      "model": "dots-studio/dots-3-note-preview:free",
+      "status": "works",
+      "probe_latency_ms": 1508,
+      "active_params": "16B",
+      "total_params": "280B",
+      "context_length": 512000,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": true,
+      "unsql_fit_reason": "Best overall on OpenRouter: 280B/16B agentic MoE with native structured_outputs + response_format and fast 1.51s latency."
+    },
+    {
+      "rank": 2,
+      "tier": "tier_1_primary",
+      "model": "recursive/flint-v1.0:free",
+      "status": "works",
+      "probe_latency_ms": 1607,
+      "active_params": "2.5B",
+      "total_params": "40B",
+      "context_length": 262144,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "Purpose-built coding-agent MoE (Recursive Eureka Machine) with response_format and tools at 1.61s latency."
+    },
+    {
+      "rank": 3,
+      "tier": "tier_1_primary",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "status": "works",
+      "probe_latency_ms": 3122,
+      "active_params": "55B",
+      "total_params": "550B",
+      "context_length": 1000000,
+      "supports_tools": true,
+      "supports_response_format": false,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "Strongest raw reasoning capacity on OpenRouter (550B/55B hybrid Mamba-Transformer MoE) at 3.12s; best for complex procedural SQL and multi-step plans."
+    },
+    {
+      "rank": 4,
+      "tier": "tier_1_fast_smoke",
+      "model": "cohere/north-mini-code:free",
+      "status": "works",
+      "probe_latency_ms": 561,
+      "active_params": "3B",
+      "total_params": "30B",
+      "context_length": 256000,
+      "supports_tools": true,
+      "supports_response_format": false,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "Fastest coding-specialized model on OpenRouter (561 ms, Cohere North 30B-A3B); ideal for fast live-adapter smoke checks and tool use."
+    },
+    {
+      "rank": 5,
+      "tier": "tier_2_backup",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "status": "works",
+      "probe_latency_ms": 1127,
+      "active_params": "3B",
+      "total_params": "30B",
+      "context_length": 1000000,
+      "supports_tools": true,
+      "supports_response_format": false,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "Fast (1.13s) high-throughput agent execution model; smaller active capacity than dots-3-note or nemotron-3-ultra."
+    },
+    {
+      "rank": 6,
+      "tier": "tier_2_backup",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "works",
+      "probe_latency_ms": 6672,
+      "active_params": "12B",
+      "total_params": "120B",
+      "context_length": 1000000,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": true,
+      "unsql_fit_reason": "Supports structured_outputs and has 120B/12B capacity, but slower (6.67s) and vision-focused."
+    },
+    {
+      "rank": 7,
+      "tier": "tier_3_avoid",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "status": "works",
+      "probe_latency_ms": 880,
+      "active_params": "3B",
+      "total_params": "30B",
+      "context_length": 256000,
+      "supports_tools": true,
+      "supports_response_format": false,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "Fast (880 ms), but built as a multimodal audio/video/image perception sub-agent rather than a SQL/code generator."
+    },
+    {
+      "rank": 8,
+      "tier": "tier_3_avoid",
+      "model": "xingchen-agi/xing4.0-29b-a4b:free",
+      "status": "works",
+      "probe_latency_ms": 16246,
+      "active_params": "4B",
+      "total_params": "29B",
+      "context_length": 262144,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": true,
+      "unsql_fit_reason": "Supports structured_outputs, but 16.25s ping latency is 10x slower than dots-3-note or flint-v1.0."
+    },
+    {
+      "rank": 9,
+      "tier": "tier_3_avoid",
+      "model": "liquid/lfm-2.5-2.6b:free",
+      "status": "works",
+      "probe_latency_ms": 523,
+      "active_params": "2.6B",
+      "total_params": "2.6B",
+      "context_length": 65536,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": true,
+      "unsql_fit_reason": "Fastest ping (523 ms), but Liquid AI explicitly advises against using LFM 2.5 2.6B for agentic coding."
+    },
+    {
+      "rank": null,
+      "tier": "untested_429",
+      "model": "google/gemma-4-26b-a4b-it:free",
+      "status": "untested",
+      "probe_latency_ms": 450,
+      "active_params": "3.8B",
+      "total_params": "25.2B",
+      "context_length": 262144,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "HTTP 429 upstream rate limit during preflight; retry once in Packet 4.10."
+    },
+    {
+      "rank": null,
+      "tier": "untested_429",
+      "model": "google/gemma-4-31b-it:free",
+      "status": "untested",
+      "probe_latency_ms": 396,
+      "active_params": "30.7B",
+      "total_params": "30.7B",
+      "context_length": 262144,
+      "supports_tools": true,
+      "supports_response_format": true,
+      "supports_structured_outputs": false,
+      "unsql_fit_reason": "HTTP 429 upstream rate limit during preflight; retry once in Packet 4.10."
+    }
+  ],
+  "nvidia_free_endpoint_models": [
+    {
+      "rank": 1,
+      "tier": "tier_1_primary",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "status": "works",
+      "probe_latency_ms": 1061,
+      "active_params": "55B",
+      "total_params": "550B",
+      "unsql_fit_reason": "Best overall model in the repo: frontier 550B/55B reasoning & orchestration MoE responding in 1.06s."
+    },
+    {
+      "rank": 2,
+      "tier": "tier_1_primary",
+      "model": "stepfun-ai/step-5-preview",
+      "status": "works",
+      "probe_latency_ms": 1873,
+      "active_params": "27B",
+      "total_params": "600B",
+      "unsql_fit_reason": "Flagship 600B/27B software-engineering and reasoning MoE with 1M context responding in 1.87s."
+    },
+    {
+      "rank": 3,
+      "tier": "tier_1_fast_code",
+      "model": "poolside/laguna-xs-2.1",
+      "status": "works",
+      "probe_latency_ms": 312,
+      "active_params": "3B",
+      "total_params": "33B",
+      "unsql_fit_reason": "Fastest working model in the entire preflight (312 ms), trained by Poolside specifically for agentic coding and terminal tasks."
+    },
+    {
+      "rank": 4,
+      "tier": "tier_1_fast_agent",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "status": "works",
+      "probe_latency_ms": 942,
+      "active_params": "3B",
+      "total_params": "30B",
+      "unsql_fit_reason": "Sub-second (942 ms) agentic execution MoE built for high-frequency tool calling."
+    },
+    {
+      "rank": 5,
+      "tier": "tier_2_backup",
+      "model": "nvidia/nemotron-3.5-bolt-e4b",
+      "status": "works",
+      "probe_latency_ms": 400,
+      "active_params": "4B",
+      "total_params": "8B",
+      "unsql_fit_reason": "Very fast (400 ms) compact tool-calling model; good for smoke checks, too small for complex procedural SQL."
+    },
+    {
+      "rank": 6,
+      "tier": "tier_2_backup",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "status": "works",
+      "probe_latency_ms": 9550,
+      "active_params": "12B",
+      "total_params": "120B",
+      "unsql_fit_reason": "Capable 120B/12B agentic model, but 9.55s latency is 9x slower than nemotron-3-ultra."
+    },
+    {
+      "rank": 7,
+      "tier": "tier_3_avoid",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+      "status": "works",
+      "probe_latency_ms": 726,
+      "active_params": "3B",
+      "total_params": "30B",
+      "unsql_fit_reason": "Fast (726 ms), but omni-modal perception sub-agent rather than a dedicated code/SQL generator."
+    },
+    {
+      "rank": 8,
+      "tier": "tier_3_avoid",
+      "model": "mistralai/mistral-large-4-1t-a52b",
+      "status": "works",
+      "probe_latency_ms": 22185,
+      "active_params": "52B",
+      "total_params": "1050B",
+      "unsql_fit_reason": "High frontier capability (1.05T/52B), but 22.19s ping latency is too slow for primary benchmark loops."
+    },
+    {
+      "rank": 9,
+      "tier": "tier_3_avoid",
+      "model": "google/gemma-4-31b-it",
+      "status": "works",
+      "probe_latency_ms": 55095,
+      "active_params": "30.7B",
+      "total_params": "30.7B",
+      "unsql_fit_reason": "Works, but 55.10s latency makes it impractical for multi-turn test suites."
+    },
+    {
+      "rank": 10,
+      "tier": "tier_3_avoid",
+      "model": "meta/muse-glimmer-30b",
+      "status": "works",
+      "probe_latency_ms": 88877,
+      "active_params": "30B",
+      "total_params": "30B",
+      "unsql_fit_reason": "Barely completed before 90s timeout (88.88s); do not use in automated suites."
+    },
+    {
+      "rank": null,
+      "tier": "fails_empty_reply",
+      "model": "google/diffusiongemma-26b-a4b-it",
+      "status": "fails",
+      "probe_latency_ms": 13040,
+      "failure_reason": "empty_reply_http_200",
+      "unsql_fit_reason": "Returned empty message content after 13.04s; do not call."
+    },
+    {
+      "rank": null,
+      "tier": "fails_timeout",
+      "model": "openai/gpt-oss-20b",
+      "status": "fails",
+      "probe_latency_ms": 90028,
+      "failure_reason": "timeout_90s",
+      "unsql_fit_reason": "Timed out at 90s; do not call."
+    },
+    {
+      "rank": null,
+      "tier": "fails_timeout",
+      "model": "z-ai/glm-5.3-flash",
+      "status": "fails",
+      "probe_latency_ms": 90012,
+      "failure_reason": "timeout_90s",
+      "unsql_fit_reason": "Timed out at 90s; do not call."
+    },
+    {
+      "rank": null,
+      "tier": "fails_timeout",
+      "model": "deepseek-ai/deepseek-v4.1-flash",
+      "status": "fails",
+      "probe_latency_ms": 90012,
+      "failure_reason": "timeout_90s",
+      "unsql_fit_reason": "Timed out at 30s and 90s; do not call."
+    },
+    {
+      "rank": null,
+      "tier": "fails_timeout",
+      "model": "meta/llama-3.2-90b-vision-instruct",
+      "status": "fails",
+      "probe_latency_ms": 90006,
+      "failure_reason": "timeout_90s",
+      "unsql_fit_reason": "Timed out at 90s; do not call."
+    },
+    {
+      "rank": null,
+      "tier": "fails_timeout",
+      "model": "minimaxai/minimax-m3.1-flash",
+      "status": "fails",
+      "probe_latency_ms": 90004,
+      "failure_reason": "timeout_90s",
+      "unsql_fit_reason": "Timed out at 30s and 90s; do not call."
+    }
+  ],
+  "nvidia_dead_404_410_never_call": [
+    {"model": "01-ai/yi-large", "status": "fails", "http_status": 404, "probe_latency_ms": 307},
+    {"model": "ai21labs/jamba-1.5-large-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": null},
+    {"model": "aisingapore/sea-lion-7b-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 83},
+    {"model": "bigcode/starcoder2-15b", "status": "fails", "http_status": 404, "probe_latency_ms": 66},
+    {"model": "databricks/dbrx-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 86},
+    {"model": "deepseek-ai/deepseek-coder-6.7b-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": null},
+    {"model": "google/codegemma-1.1-7b", "status": "fails", "http_status": 404, "probe_latency_ms": 152},
+    {"model": "google/codegemma-7b", "status": "fails", "http_status": 404, "probe_latency_ms": 99},
+    {"model": "google/gemma-2b", "status": "fails", "http_status": 404, "probe_latency_ms": 94},
+    {"model": "google/gemma-3-12b-it", "status": "fails", "http_status": 404, "probe_latency_ms": 130},
+    {"model": "google/gemma-3-4b-it", "status": "fails", "http_status": 404, "probe_latency_ms": 92},
+    {"model": "google/recurrentgemma-2b", "status": "fails", "http_status": 404, "probe_latency_ms": 95},
+    {"model": "ibm/granite-3.0-3b-a800m-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 84},
+    {"model": "ibm/granite-3.0-8b-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 95},
+    {"model": "ibm/granite-34b-code-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 97},
+    {"model": "ibm/granite-8b-code-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 151},
+    {"model": "meta/codellama-70b", "status": "fails", "http_status": 404, "probe_latency_ms": 101},
+    {"model": "meta/llama2-70b", "status": "fails", "http_status": 404, "probe_latency_ms": 105},
+    {"model": "meta/llama-3.1-8b-instruct", "status": "fails", "http_status": 410, "probe_latency_ms": null},
+    {"model": "meta/llama-3.3-70b-instruct", "status": "fails", "http_status": 410, "probe_latency_ms": null},
+    {"model": "microsoft/phi-3.5-moe-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": 95},
+    {"model": "mistralai/codestral-22b-instruct-v0.1", "status": "fails", "http_status": 404, "probe_latency_ms": null},
+    {"model": "mistralai/mistral-7b-instruct-v0.3", "status": "fails", "http_status": 404, "probe_latency_ms": null},
+    {"model": "mistralai/mistral-large", "status": "fails", "http_status": 404, "probe_latency_ms": null},
+    {"model": "mistralai/mistral-large-2-instruct", "status": "fails", "http_status": 404, "probe_latency_ms": null}
+  ]
+}

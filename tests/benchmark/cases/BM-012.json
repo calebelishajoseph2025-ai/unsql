@@ -1,0 +1,98 @@
+{
+  "canonical_prompt": "Find any orders that have no matching rows in order_items so we can spot header-only orders.",
+  "case_id": "BM-012",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Unmatched rows identified via LEFT JOIN ... WHERE child key IS NULL",
+      "Results sorted deterministically by primary key ascending"
+    ],
+    "expected_reads": [
+      "orders",
+      "order_items"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_relational_gaps",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "orders",
+      "order_items"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "family": "relational_gaps_outer_joins",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Orders Without Line Items Gap Check",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "orders",
+        "order_items"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT o.order_id, o.customer_id, o.order_status, o.total_cents FROM orders o LEFT JOIN order_items oi ON o.order_id = oi.order_id WHERE oi.item_id IS NULL ORDER BY o.order_id ASC;",
+      "step_id": "step_01_gap_query",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_gap_query"
+      ],
+      "description": "Check row count of archived_orders for completeness.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "archived_orders"
+      ],
+      "requires_approval": false,
+      "sql_postgres": null,
+      "sql_sqlite": "SELECT COUNT(*) AS archived_count FROM archived_orders;",
+      "step_id": "step_02_verify_empty_archived",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "relational_gaps_outer_joins"
+  ],
+  "title": "Orders Without Line Items Gap Check",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "Find any orders that have no matching rows in order_items so we can spot header-only orders. (tbl/fk check) (for 'top' or 'recent', pick deterministic tie-breakers and explain)",
+      "seed": 121,
+      "semantic_equivalence_hash": "abbb3e074025a5cd746f0d1545de0b2320528c7d8e773699b57d1c74a718788c",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "typo"
+      ],
+      "prompt_text": "(need this asap pls). haeds up, need u to Find any ordesr that have no matching rows in order_items so we can spot header-only orders.",
+      "seed": 122,
+      "semantic_equivalence_hash": "abbb3e074025a5cd746f0d1545de0b2320528c7d8e773699b57d1c74a718788c",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}

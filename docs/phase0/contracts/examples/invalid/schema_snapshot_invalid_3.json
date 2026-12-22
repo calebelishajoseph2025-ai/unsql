@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "connection_id": "con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "capture_time": "2026-11-06T12:00:00Z",
+  "schema_fingerprint": "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+  "tables": [],
+  "views": [],
+  "triggers": [
+    {
+      "name": "trg_bad",
+      "table_name": "users",
+      "timing": "midway",
+      "events": ["insert"],
+      "when_clause": null,
+      "source_hash": "d591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
+      "object_fingerprint": "e591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e"
+    }
+  ],
+  "routines": []
+}

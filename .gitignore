@@ -1,0 +1,29 @@
+# Secrets and local state - never commit
+.env
+.env.*
+!env.example
+tests/docker/.env
+.unsql-local/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Local databases and scratch
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+scratch/

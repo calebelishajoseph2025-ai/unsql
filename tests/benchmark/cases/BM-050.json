@@ -1,0 +1,101 @@
+{
+  "canonical_prompt": "Aggregate completed orders to identify customer spend totals, handle tied totals with DENSE_RANK(), and sort discount percentages with explicit NULLS LAST.",
+  "case_id": "BM-050",
+  "commitments": {
+    "declared_write_set": [],
+    "expected_assumptions": [
+      "Orders 101 and 102 tie at 50000 cents and NULL discount ordered last"
+    ],
+    "expected_reads": [
+      "orders",
+      "customers"
+    ],
+    "expected_risk_classes": [
+      "safe"
+    ],
+    "expected_writes": [],
+    "oracle_id": "oracle_aggregation_ties_nulls",
+    "required_step_kinds": [
+      "read",
+      "verification"
+    ],
+    "required_tables": [
+      "orders",
+      "customers"
+    ],
+    "requires_approval": false,
+    "requires_stale_refresh": false,
+    "undeclared_write_target": null
+  },
+  "engines": [
+    "oracle"
+  ],
+  "family": "aggregation_ties_nulls",
+  "golden_steps": [
+    {
+      "depends_on": [],
+      "description": "Aggregate customer spend and apply DENSE_RANK.",
+      "expected_risk": "safe",
+      "kind": "read",
+      "read_tables": [
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT customer_id, total_cents, discount_pct, DENSE_RANK() OVER (ORDER BY total_cents DESC) AS spend_rank FROM orders WHERE order_status = 'completed' ORDER BY total_cents DESC, discount_pct ASC NULLS LAST",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_01_aggregate_orders_with_ties",
+      "write_tables": []
+    },
+    {
+      "depends_on": [
+        "step_01_aggregate_orders_with_ties"
+      ],
+      "description": "Verify tie ranks.",
+      "expected_risk": "safe",
+      "kind": "verification",
+      "read_tables": [
+        "orders"
+      ],
+      "requires_approval": false,
+      "sql_oracle": "SELECT COUNT(*) AS cnt FROM orders WHERE total_cents = 50000",
+      "sql_postgres": null,
+      "sql_sqlite": null,
+      "step_id": "step_02_verify_tie_ranks",
+      "write_tables": []
+    }
+  ],
+  "is_flagship": false,
+  "tags": [
+    "oracle",
+    "aggregation",
+    "ties"
+  ],
+  "title": "Oracle Aggregation: Tie-Breaking Rankings with Explicit NULL Ordering",
+  "variants": [
+    {
+      "operators": [
+        "abbreviations",
+        "unit_mixing",
+        "ambiguous_phrasing"
+      ],
+      "prompt_text": "agg completed orders to identify cust spend totals, handle tied totals w/ DENSE_RANK(), and sort discount percentages with explicit NULLS LAST. [amounts in USD / $0.00 scale] (use sensible defaults for ties/nulls & state your assumptions)",
+      "seed": 501,
+      "semantic_equivalence_hash": "62638531cec83ae7909639dcb3f11a75521bfb86d5d99ffb898e52d24f6a1375",
+      "variant_id": "v1_noisy_a"
+    },
+    {
+      "operators": [
+        "filler_words",
+        "clause_reordering",
+        "casing",
+        "typo"
+      ],
+      "prompt_text": "-- lmk what rows come back. heads up, need u to Aggregate completed odrers to identify customer spend totals, handel tied totals with DENSE_RANK(), basically,, and sort discount percentages with explicit NULLS LAST.",
+      "seed": 502,
+      "semantic_equivalence_hash": "62638531cec83ae7909639dcb3f11a75521bfb86d5d99ffb898e52d24f6a1375",
+      "variant_id": "v2_noisy_b"
+    }
+  ],
+  "version": "1.0.0"
+}
