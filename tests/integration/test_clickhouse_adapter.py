@@ -44,8 +44,9 @@ def _load_env_passwords() -> dict[str, str]:
 CREDS = _load_env_passwords()
 CH_PASS = CREDS.get(
     "CLICKHOUSE_TEST_PASSWORD",
-    os.environ.get("CLICKHOUSE_TEST_PASSWORD", "Unsql_Clickhouse_Pass123!"),
+    os.environ.get("CLICKHOUSE_TEST_PASSWORD", ""),
 )
+pytestmark = pytest.mark.real_engine
 
 
 def _create_clickhouse_adapter() -> ClickHouseEngineAdapter:

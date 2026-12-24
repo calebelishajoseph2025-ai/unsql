@@ -16,6 +16,7 @@ import re
 import shlex
 import sys
 import threading
+import time
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal, TextIO
@@ -263,6 +264,8 @@ class UIServer:
 
     def _handle_approval_request(self, req: ApprovalRequest) -> ApprovalResponse:
         """Called by ExecutionGateway when an action requires human operator approval."""
+        if req.expires_at <= time.time():
+            return ApprovalResponse(False, req.approval_id, rejection_reason="Approval expired")
         challenge_id = generate_id("chl_")
         requires_typed = req.required_approval_type == "typed_confirmation"
 
@@ -273,9 +276,10 @@ class UIServer:
         )
         self._pending_challenge = pending
 
-        # Determine undo availability
-        undo_available = req.risk_class != "destructive"
-        undo_reason = None if undo_available else "Destructive operations cannot be rolled back"
+        # A database transaction can still commit permanently. A committed
+        # reversal is only available if execution records a usable pre-image.
+        undo_available = False
+        undo_reason = "A committed change has no verified reversal at approval time."
         verification_plan = f"Verify state of {', '.join(req.target_resources)}"
         if req.target_row_count is not None:
             verification_plan += (
@@ -301,11 +305,10 @@ class UIServer:
         )
         self._send_frame(frame)
 
-        # Block until client responds or session is cancelled
-        pending.event.wait()
-
-        if pending.response is not None:
+        if pending.event.wait(max(0, req.expires_at - time.time())) and pending.response is not None:
             return pending.response
+        if self._pending_challenge is pending:
+            self._pending_challenge = None
 
         return ApprovalResponse(
             approved=False,
@@ -400,11 +403,13 @@ class UIServer:
                 clean = frame.prompt.strip()
                 if clean.startswith(("/", ".")) or clean.lower() in ("resume", "continue", "continue plan", "finish plan", "complete plan", "run the rest"):
                     cmd = "/resume" if clean.lower() in ("resume", "continue", "continue plan", "finish plan", "complete plan", "run the rest") else clean
+                    previous_turn = self.app_service.last_turn
                     cmd_res = self.app_service.execute_command(cmd)
                     outcome = "Success" if cmd_res.success else "Failed"
                     summary = cmd_res.output
-                    if getattr(self.app_service, "last_turn", None):
-                        self._send_query_results(self.app_service.last_turn)
+                    latest_turn = self.app_service.last_turn
+                    if latest_turn is not None and latest_turn is not previous_turn:
+                        self._send_query_results(latest_turn)
                 elif (prepared := self._prepare_request(clean, turn_id)) is not None:
                     turn_res = self.app_service.execute_turn(
                         prepared, cancellation_token=token, turn_id=turn_id
@@ -676,11 +681,13 @@ class UIServer:
         # Invalidate pending challenge immediately (single-use invariant)
         self._pending_challenge = None
 
-        if not frame.approved:
+        if not frame.approved or pending.request.expires_at <= time.time():
             pending.response = ApprovalResponse(
                 approved=False,
                 approval_id=pending.request.approval_id,
-                rejection_reason="Operator rejected approval in UI",
+                rejection_reason=(
+                    "Approval expired" if frame.approved else "Operator rejected approval in UI"
+                ),
             )
             pending.event.set()
             return
@@ -804,6 +811,7 @@ class UIServer:
             self._active_turn_id = TurnID.generate().value
             self._active_request_id = None
         try:
+            previous_turn = self.app_service.last_turn
             res = self.app_service.execute_command("/connections" if choose_profile else command_line)
             payload: dict[str, Any] = {
                 "command": command_line,
@@ -818,8 +826,9 @@ class UIServer:
                 payload=payload,
             )
             self._send_frame(event_frame)
-            if getattr(self.app_service, "last_turn", None):
-                self._send_query_results(self.app_service.last_turn)
+            latest_turn = self.app_service.last_turn
+            if latest_turn is not None and latest_turn is not previous_turn:
+                self._send_query_results(latest_turn)
         finally:
             self._active_turn_id = None
             self._active_request_id = None

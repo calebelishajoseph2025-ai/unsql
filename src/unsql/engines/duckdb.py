@@ -564,17 +564,19 @@ class DuckDBEngineAdapter(EngineAdapter):
         # 1. Fetch tables
         table_rows = self._conn.execute(
             "SELECT table_name FROM duckdb_tables() "
-            f"WHERE schema_name = '{target_schema}' AND NOT internal "
-            "ORDER BY table_name;"
+            "WHERE schema_name = ? AND NOT internal "
+            "ORDER BY table_name;",
+            (target_schema,),
         ).fetchall()
         table_names = [r[0] for r in table_rows]
 
         # 2. Fetch columns
         col_rows = self._conn.execute(
             "SELECT table_name, column_name, data_type, is_nullable, column_default "
-            f"FROM information_schema.columns "
-            f"WHERE table_schema = '{target_schema}' "
-            "ORDER BY table_name, ordinal_position;"
+            "FROM information_schema.columns "
+            "WHERE table_schema = ? "
+            "ORDER BY table_name, ordinal_position;",
+            (target_schema,),
         ).fetchall()
 
         table_columns_map: dict[str, list[TableColumn]] = {}
@@ -593,9 +595,9 @@ class DuckDBEngineAdapter(EngineAdapter):
         constraints_map: dict[str, list[TableConstraint]] = {}
         with contextlib.suppress(Exception):
             constraint_rows = self._conn.execute(
-                f"SELECT table_name, constraint_type, constraint_column_names "
-                f"FROM duckdb_constraints() "
-                f"WHERE schema_name = '{target_schema}';"
+                "SELECT table_name, constraint_type, constraint_column_names "
+                "FROM duckdb_constraints() WHERE schema_name = ?;",
+                (target_schema,),
             ).fetchall()
             for tname, ctype, cols in constraint_rows:
                 if cols:
@@ -616,9 +618,9 @@ class DuckDBEngineAdapter(EngineAdapter):
         indexes_map: dict[str, list[TableIndex]] = {}
         with contextlib.suppress(Exception):
             index_rows = self._conn.execute(
-                f"SELECT table_name, index_name, is_unique "
-                f"FROM duckdb_indexes() "
-                f"WHERE schema_name = '{target_schema}';"
+                "SELECT table_name, index_name, is_unique "
+                "FROM duckdb_indexes() WHERE schema_name = ? ORDER BY table_name, index_name;",
+                (target_schema,),
             ).fetchall()
             for tname, iname, is_uniq in index_rows:
                 indexes_map.setdefault(tname, []).append(
@@ -626,6 +628,7 @@ class DuckDBEngineAdapter(EngineAdapter):
                         name=iname,
                         columns=[],
                         unique=bool(is_uniq),
+                        partial=False,
                     )
                 )
 
@@ -653,10 +656,10 @@ class DuckDBEngineAdapter(EngineAdapter):
         view_specs: list[ViewMetadata] = []
         with contextlib.suppress(Exception):
             view_rows = self._conn.execute(
-                f"SELECT view_name "
-                f"FROM duckdb_views() "
-                f"WHERE schema_name = '{target_schema}' AND NOT internal "
-                "ORDER BY view_name;"
+                "SELECT view_name FROM duckdb_views() "
+                "WHERE schema_name = ? AND NOT internal "
+                "ORDER BY view_name;",
+                (target_schema,),
             ).fetchall()
             for (vname,) in view_rows:
                 v_cols = table_columns_map.get(vname, [])

@@ -60,6 +60,7 @@ def seed_benchmark_database(  # noqa: PLR0912, PLR0915
     adapter: EngineAdapter,
     *,
     include_injection_payload: bool = False,
+    case: BenchmarkCase | None = None,
 ) -> dict[str, int]:
     """Drop any existing benchmark objects and seed the canonical 8-table benchmark dataset."""
     dialect = adapter.context.engine.lower()
@@ -97,6 +98,8 @@ def seed_benchmark_database(  # noqa: PLR0912, PLR0915
         "customers",
         "departments",
     ]
+    if dialect == "sqlite":
+        _exec_raw(adapter, "DROP TABLE IF EXISTS product_price_history")
     if is_mysql:
         _exec_raw(adapter, "SET FOREIGN_KEY_CHECKS = 0;")
     elif is_mssql:
@@ -381,6 +384,24 @@ def seed_benchmark_database(  # noqa: PLR0912, PLR0915
         "INSERT INTO customer_spend_summary VALUES (4, 0, 0, 0);",
     ):
         _exec_raw(adapter, sql)
+
+    if case is not None and case.case_id == "BM-104" and dialect == "sqlite":
+        _exec_raw(
+            adapter,
+            "CREATE TABLE product_price_history ("
+            "product_id INTEGER NOT NULL REFERENCES products(product_id), "
+            "valid_from TEXT NOT NULL, valid_to TEXT, price_cents INTEGER NOT NULL, "
+            "PRIMARY KEY (product_id, valid_from), "
+            "CHECK (valid_to IS NULL OR valid_to > valid_from))",
+        )
+        _exec_raw(
+            adapter,
+            "INSERT INTO product_price_history VALUES "
+            "(1, '2025-01-01', '2025-07-01', 22500), "
+            "(1, '2025-07-01', NULL, 25000), "
+            "(2, '2025-01-01', '2025-07-01', 12500), "
+            "(2, '2025-07-01', NULL, 15000)",
+        )
 
     if hasattr(adapter, "commit"):
         with contextlib.suppress(Exception):
@@ -675,6 +696,22 @@ def evaluate_case_oracle(  # noqa: PLR0912, PLR0915
         rnk_rows = step_outputs.get("step_02_customer_window_rank", [])
         if len(rnk_rows) != 4:
             failures.append(f"Expected 4 ranked customers in window query, got {len(rnk_rows)}")
+
+    elif oracle_id == "oracle_temporal_pricing":
+        checks.append("historical_prices_and_open_intervals")
+        expected_history = [
+            (1, "Enterprise License", "2025-01-01", "2025-07-01", 22500),
+            (1, "Enterprise License", "2025-07-01", None, 25000),
+            (2, "Analytics Addon", "2025-01-01", "2025-07-01", 12500),
+            (2, "Analytics Addon", "2025-07-01", None, 15000),
+        ]
+        columns = ("product_id", "product_name", "valid_from", "valid_to", "price_cents")
+        observed_history = [
+            tuple(row.get(column) for column in columns)
+            for row in step_outputs.get("step_01_query_price_history", [])
+        ]
+        if observed_history != expected_history:
+            failures.append(f"Historical pricing rows differ from the expected intervals: {observed_history}")
 
     elif oracle_id == "oracle_package_lifecycle":
         checks.extend(["package_spec_valid", "package_body_valid", "procedure_executed"])

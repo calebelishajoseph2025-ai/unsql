@@ -141,7 +141,7 @@ def run_single_case_on_live_model(
     db_adapter = SqliteEngineAdapter(make_context(":memory:"))
     db_adapter.connect()
     try:
-        seed_benchmark_database(db_adapter)
+        seed_benchmark_database(db_adapter, case=case)
         grounding = GroundingManager().capture(db_adapter)
         table_summaries = ", ".join(
             f"{t.name}({', '.join(c.name for c in t.columns)})"

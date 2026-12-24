@@ -33,10 +33,11 @@ def _get_ch_password() -> str:
         for line in env_file.read_text().splitlines():
             if line.startswith("CLICKHOUSE_TEST_PASSWORD="):
                 return line.split("=", 1)[1].strip()
-    return os.environ.get("CLICKHOUSE_TEST_PASSWORD", "Unsql_Clickhouse_Pass123!")
+    return os.environ.get("CLICKHOUSE_TEST_PASSWORD", "")
 
 
 CH_PASS = _get_ch_password()
+pytestmark = pytest.mark.real_engine
 
 
 def _create_clickhouse_adapter() -> ClickHouseEngineAdapter:

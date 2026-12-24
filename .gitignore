@@ -6,6 +6,16 @@ tests/docker/.env
 .unsql-local/
 *.pem
 *.key
+/CONVERSATION_EXPORT*.md
+/CASES/
+
+# Local editor and agent configuration
+/.agents/
+/.claude/
+/.tessl/
+/.vscode/
+/.github/mcp.json
+/.github/skills/
 
 # Python
 .venv/
@@ -20,6 +30,8 @@ dist/
 .hypothesis/
 .coverage
 htmlcov/
+/unsql-tui.exe
+/unsql-tui.exe~
 
 # Local databases and scratch
 *.db
@@ -27,3 +39,14 @@ htmlcov/
 *.sqlite3
 *.duckdb
 scratch/
+
+# Private planning and release notes
+/AGENT-PROMPT.md
+/AGENTS.md
+/PROMPT.md
+/ROADMAP.md
+/CHANGELOG.md
+/docs/DECISIONS.md
+/docs/HANDOFF.md
+/docs/evidence/**/*.md
+/.gemini/

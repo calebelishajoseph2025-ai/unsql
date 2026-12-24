@@ -19,6 +19,7 @@ import contextlib
 import re
 import time
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from typing import Any, Literal
 
 from unsql.domain.contracts import (
@@ -529,7 +530,11 @@ class ExecutionGateway:
                 "risk_class": analyzed.risk_class,
                 "approval_id": approval_id,
                 "raw_sql": raw_sql,
-                "parameters": parameters,
+                "parameters": (
+                    {key: str(value) if isinstance(value, Decimal) else value
+                     for key, value in parameters.items()}
+                    if parameters is not None else None
+                ),
                 "target_resources": analyzed.write_resources or analyzed.read_resources,
             },
             step_id=sid,

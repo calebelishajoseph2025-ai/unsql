@@ -23,7 +23,7 @@ from unsql.engines.db2 import Db2ConnectionConfig, Db2EngineAdapter
 
 DB2_HOST = "127.0.0.1"
 DB2_PORT = 50000
-DB2_PASS = os.environ.get("DB2_TEST_PASSWORD", "Unsql_Db2_Pass123!")
+DB2_PASS = os.environ.get("DB2_TEST_PASSWORD", "")
 USER_PASS = "Unsql_Test_123!"  # noqa: S105
 
 
@@ -81,12 +81,12 @@ def _create_adapter(
     return Db2EngineAdapter(context=context, config=config)
 
 
-@pytest.fixture(scope="module", autouse=True)
-def setup_db2_privilege_environment() -> None:
+@pytest.fixture
+def setup_db2_privilege_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Ensure test users and test table exist before running privilege tests."""
     _ensure_container_users()
 
-    os.environ["UNSQL_TEST_ALLOW_DB2INST1"] = "1"
+    monkeypatch.setenv("UNSQL_TEST_ALLOW_DB2INST1", "1")
     admin = _create_adapter("db2inst1", DB2_PASS)
     try:
         admin.connect()
@@ -125,10 +125,11 @@ def setup_db2_privilege_environment() -> None:
         admin.disconnect()
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_db2_privilege_environment")
 def test_session_tagging_via_wlm_client_info() -> None:
     """Db2 connection tags session using SYSPROC.WLM_SET_CLIENT_INFO."""
     conn_id = str(ConnectionID.generate())
-    os.environ["UNSQL_TEST_ALLOW_DB2INST1"] = "1"
     adapter = _create_adapter("db2inst1", DB2_PASS, conn_id=conn_id)
     adapter.connect()
     try:
@@ -145,6 +146,8 @@ def test_session_tagging_via_wlm_client_info() -> None:
         adapter.disconnect()
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_db2_privilege_environment")
 def test_ro_user_native_denial_on_mutation() -> None:
     """unsql_ro user can select but mutation fails natively with POLICY_DENIED."""
     ro_adapter = _create_adapter("unsql_ro", USER_PASS, read_only=True)
@@ -166,6 +169,8 @@ def test_ro_user_native_denial_on_mutation() -> None:
         ro_adapter.disconnect()
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_db2_privilege_environment")
 def test_rw_user_permitted_crud_operations() -> None:
     """unsql_rw user has granted privileges to perform insert, update, and delete."""
     rw_adapter = _create_adapter("unsql_rw", USER_PASS, read_only=False)

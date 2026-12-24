@@ -1,3 +1,0 @@
-Running validate_contracts self-test (negative controls)...
-Self-test controls: missing-required=True, forbid-extra=True, pattern-check=True -> ALL CAUGHT
-Contract Schema Validation: 37 checks passed, 0 failed.

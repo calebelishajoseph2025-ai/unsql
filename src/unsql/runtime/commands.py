@@ -43,6 +43,17 @@ def compute_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def validate_explain_query(sql: str, snapshot: SchemaSnapshot, dialect: str) -> None:
+    """Validate the single read that will be passed to native estimated-plan tooling."""
+    parsed = parse_statement(sql, dialect=dialect)
+    analyzed = analyze_statement(parsed, schema_snapshot=snapshot, dialect=dialect)
+    if analyzed.risk_class != "read":
+        raise PolicyError(
+            "Explain requires a single read-only query.", error_code=ErrorCode.POLICY_DENIED
+        )
+    ensure_valid_for_execution(analyzed, snapshot, parsed_statement=parsed)
+
+
 # Strictly prohibited script-running or host-executing commands (D-128)
 PROHIBITED_COMMANDS: frozenset[str] = frozenset(
     {
@@ -889,15 +900,7 @@ class CommandHandler:
 
         try:
             dialect = adapter.context.engine
-            parsed = parse_statement(stmt, dialect=dialect)
-            analyzed = analyze_statement(parsed, schema_snapshot=snapshot, dialect=dialect)
-            if analyzed.risk_class != "read":
-                return CommandResult(
-                    success=False,
-                    output="Explain requires a single read-only query.",
-                    command_name=cmd,
-                )
-            ensure_valid_for_execution(analyzed, snapshot, parsed_statement=parsed)
+            validate_explain_query(stmt, snapshot, dialect)
             result = explain(stmt)
             if dialect == "sqlite":
                 details = "\n".join(" | ".join(line.split("|", 3)) for line in result)

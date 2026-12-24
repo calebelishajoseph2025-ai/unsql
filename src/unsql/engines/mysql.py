@@ -338,15 +338,6 @@ class MySQLEngineAdapter(EngineAdapter):
 
     def connect(self) -> None:
         """Establish connection to MySQL / MariaDB server."""
-        if pymysql is None:
-            raise EngineError(
-                message=(
-                    "MySQL driver 'PyMySQL' is not installed. "
-                    "Install with: pip install 'unsql[mysql]'"
-                ),
-                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
-            )
-
         # Enforce refusal of privileged 'root' role (D-165)
         user = self.config.user
         env_allow = os.environ.get("UNSQL_TEST_ALLOW_ROOT", "").strip().lower() in (
@@ -358,6 +349,15 @@ class MySQLEngineAdapter(EngineAdapter):
             raise PolicyError(
                 message="Refusing connection as privileged role 'root' on MySQL/MariaDB (D-165)",
                 error_code=ErrorCode.POLICY_DENIED,
+            )
+
+        if pymysql is None:
+            raise EngineError(
+                message=(
+                    "MySQL driver 'PyMySQL' is not installed. "
+                    "Install with: pip install 'unsql[mysql]'"
+                ),
+                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
             )
 
         try:

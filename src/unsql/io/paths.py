@@ -9,7 +9,7 @@ import hashlib
 import os
 from dataclasses import dataclass, field
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Literal
 
 from platformdirs import user_data_dir
@@ -302,7 +302,12 @@ def resolve_export_path(  # noqa: PLR0913
 ) -> PathResolutionResult:
     """Canonicalize, confine to export_dir, and check overwrite policy for export (D-42, D-99)."""
     raw_str = str(raw_path).strip()
-    if not raw_str or "\x00" in raw_str:
+    windows_path = PureWindowsPath(raw_str)
+    foreign_path = os.name != "nt" and ("\\" in raw_str or bool(windows_path.drive))
+    partial_windows_path = (
+        os.name == "nt" and bool(windows_path.anchor) and not windows_path.is_absolute()
+    )
+    if not raw_str or "\x00" in raw_str or foreign_path or partial_windows_path:
         _audit_path_event(
             audit_writer,
             event_type="io.export_path_denied",
@@ -311,10 +316,10 @@ def resolve_export_path(  # noqa: PLR0913
             raw_path=raw_str,
             canonical_path=None,
             operation=PathOperation.EXPORT,
-            reason="Empty or null-byte export path",
+            reason="Empty, invalid, or ambiguous export path",
         )
         raise ValidationError(
-            message="Export path must be a non-empty valid file path.",
+            message="Export path must be a non-empty valid path for this platform.",
             error_code=ErrorCode.VALIDATION_SCHEMA_INVALID,
         )
 

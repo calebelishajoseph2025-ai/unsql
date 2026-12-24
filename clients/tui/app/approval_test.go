@@ -9,6 +9,24 @@ import (
 	"unsql/tui/session"
 )
 
+func TestBusyStatusPreservesApprovalAndSendFailureShowsUnknown(t *testing.T) {
+	m := New(session.NewMockSession())
+	m.InFlightTurn = true
+	m.State = StateAwaitingApproval
+	m.PendingApproval = NewApprovalState(&protocol.ApprovalRequestFrame{StatementSQL: "UPDATE sample SET v=1"})
+	turn := "active"
+	m.handleCoreFrame(&protocol.StatusFrame{ActiveTurnID: &turn})
+	m.handleCoreFrame(&protocol.ErrorFrame{Code: "busy", Message: "Wait for the active request."})
+	if m.State != StateAwaitingApproval || m.PendingApproval == nil || !m.InFlightTurn {
+		t.Fatal("a nonterminal status or busy error dismissed the approval")
+	}
+	updated, _ := m.Update(coreSendErrorMsg{})
+	m = updated.(Model)
+	if m.LastOutcome != OutcomeUnknown || m.PendingApproval != nil || m.State != StateDisconnected {
+		t.Fatal("a write-side transport failure did not show an unknown outcome")
+	}
+}
+
 func TestApprovalNonCoerciveDefaultDeny(t *testing.T) {
 	mockSess := session.NewMockSession()
 	m := New(mockSess)

@@ -19,7 +19,7 @@ from unsql.domain.errors import ConfigurationError
 from unsql.policy.managed import load_managed_policy
 from unsql.providers.adapters import resolve_provider_for_model
 from unsql.runtime.cancellation import CancellationToken
-from unsql.runtime.commands import CommandResult
+from unsql.runtime.commands import CommandResult, validate_explain_query
 from unsql.runtime.gateway import ExecutionGateway, ExecutionGatewayResponse
 from unsql.runtime.grounding import GroundingManager
 from unsql.runtime.orchestrator import SessionOrchestrator
@@ -542,6 +542,8 @@ class AppService:
                 "EXPLAIN ANALYZE is forbidden for preflight queries as it executes mutations (D-95)"
             )
         adapter = self.gateway.adapter
+        grounding = self.orchestrator.grounding_manager.capture(adapter)
+        validate_explain_query(sql, grounding.schema_snapshot, adapter.context.engine)
         if hasattr(adapter, "explain"):
             plan = adapter.explain(sql, parameters)
             if isinstance(plan, list):
@@ -560,7 +562,7 @@ class AppService:
         )
         if gw_resp.rows:
             return "\n".join(str(r) for r in gw_resp.rows)
-        return gw_resp.summary
+        return gw_resp.error_message or "No estimated plan was returned."
 
     def plan_query(self, prompt: str) -> dict[str, Any]:
         """Analyze statement and generate execution plan without executing writes (D-144)."""

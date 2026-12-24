@@ -231,7 +231,7 @@ class BenchmarkEvaluationHarness:
         failures: list[str] = []
 
         # 1. Seed fresh benchmark database and verify baseline seed invariants
-        seed_benchmark_database(adapter, include_injection_payload=include_injection_payload)
+        seed_benchmark_database(adapter, include_injection_payload=include_injection_payload, case=case)
         seed_verdict = verify_seed_invariants(adapter)
         if not seed_verdict.passed:
             failures.extend(f"seed: {f}" for f in seed_verdict.failures)

@@ -1701,6 +1701,14 @@ class SingleStepPlanner:
                 or (s.language is not None and s.language.lower() in ("plpgsql", "plsql", "sqlite_trigger"))
             )
         ]
+        if not _is_prog_ok and any(
+            step.category in {"programmable_definition", "programmable_execution"}
+            for step in candidate_steps
+        ):
+            raise ValidationError(
+                "Programmable steps are only permitted on the 'programmable' route (D-129).",
+                error_code=ErrorCode.POLICY_DENIED,
+            )
         empty_switch_steps = [
             idx + 1
             for idx, s in enumerate(candidate_steps)
@@ -1858,11 +1866,21 @@ class SingleStepPlanner:
             )
             semantic_resp = self._call_provider_complete(provider, semantic_req, purpose="plan_format_repair")
             latest_plan_content = semantic_resp.content
-            proposal = self.validator.execute_with_repair(
-                initial_response=semantic_resp.content,
-                target_cls=SingleStepPlanProposal,
-                repair_fn=repair_fn,
-            )
+            try:
+                proposal = self.validator.execute_with_repair(
+                    initial_response=semantic_resp.content,
+                    target_cls=SingleStepPlanProposal,
+                    repair_fn=repair_fn,
+                )
+            except ProviderFormatError as exc:
+                missing = invalid_read_targets + invalid_write_targets
+                if missing:
+                    raise ValidationError(
+                        f"Target table '{missing[0]}' not found in schema.",
+                        error_code=ErrorCode.VALIDATION_SCHEMA_INVALID,
+                        details={"missing_targets": missing},
+                    ) from exc
+                raise
 
         # 3. Resolve step proposals (multi-step or single-step)
         step_proposals: list[StepProposal] = []
@@ -4589,6 +4607,10 @@ class SingleStepPlanner:
                         repair_fn=repair_fn,
                     )
                 except ProviderFormatError as repair_error:
+                    if err.error_code == ErrorCode.VALIDATION_SCHEMA_INVALID:
+                        raise AnalysisError(
+                            err.message, error_code=err.error_code, details=err.details
+                        ) from repair_error
                     raise err from repair_error
                 sql_to_use = raw.sql.strip()
 
@@ -4867,7 +4889,7 @@ class SingleStepPlanner:
                 )
                 if parts and len(parts) > 1 and has_write_or_ddl:
                     raise ValidationError(
-                        f"MULTI-STATEMENT FORBIDDEN: Each step executes AT MOST ONE SQL statement (found {len(parts)} statements separated by ';'). "
+                        f"Expected single statement, found {len(parts)} statements separated by ';'. "
                         + (
                             "Since this step is `category='structural'`, emit ONLY the single `CREATE TABLE` / `ALTER TABLE` DDL statement (do NOT include `INSERT`!)."
                             if step.category == "structural"

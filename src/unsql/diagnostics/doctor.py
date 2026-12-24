@@ -63,7 +63,10 @@ def _check_driver(engine: str, pkg_name: str) -> DriverDiagnostic:
                 details=f"Package '{pkg_name}' not installed",
             )
         mod = importlib.import_module(pkg_name)
-        ver = getattr(mod, "__version__", None) or getattr(mod, "version", "available")
+        if pkg_name == "sqlite3":
+            ver = mod.sqlite_version
+        else:
+            ver = getattr(mod, "__version__", None) or getattr(mod, "version", "available")
         return DriverDiagnostic(
             engine=engine,
             driver_package=pkg_name,

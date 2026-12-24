@@ -354,7 +354,8 @@ def parse_statement(sql: str, dialect: str = "sqlite") -> ParsedStatement:
         try:
             expressions = sqlglot.parse(parse_sql, read=read_dialect)
         except (ParseError, TokenError) as exc:
-            if re.match(r"^\s*(?:CREATE|DROP|ALTER|GRANT|REVOKE)\b", clean_sql, re.IGNORECASE):
+            native_command = _NATIVE_COMMANDS.get(norm_dialect)
+            if native_command and native_command.match(clean_sql):
                 expressions = [exp.Command(this=clean_sql)]
             else:
                 raise AnalysisError(

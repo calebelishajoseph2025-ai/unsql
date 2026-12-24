@@ -17,6 +17,7 @@ from __future__ import annotations
 import os
 from collections.abc import Generator
 from pathlib import Path
+from unittest.mock import Mock
 
 import psycopg
 import pytest
@@ -75,7 +76,9 @@ def create_postgres_context(
     connection_id: str = "con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
     schema_name: str = "public",
 ) -> ConnectionContext:
-    dsn = get_test_pg_dsn() or "postgresql://unsql_admin:dummy@127.0.0.1:5432/unsql_test_db"
+    dsn = get_test_pg_dsn() or (
+        "postgresql://unsql_admin:dummy@127.0.0.1:5432/unsql_test_db?connect_timeout=2"
+    )
     return ConnectionContext(
         connection_id=connection_id,
         engine="postgres",
@@ -94,6 +97,26 @@ def create_postgres_context(
         ),
         secret_references={},
     )
+
+
+@pytest.mark.parametrize("dsn_timeout", ["", "?connect_timeout=7"])
+def test_postgres_uses_bounded_default_connection_timeout(
+    dsn_timeout: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("PGCONNECT_TIMEOUT", raising=False)
+    connect = Mock(side_effect=psycopg.OperationalError("connection timed out"))
+    monkeypatch.setattr(psycopg, "connect", connect)
+    dsn = f"postgresql://operator@127.0.0.1/sample{dsn_timeout}"
+    ctx = create_postgres_context().model_copy(update={"database_name": dsn})
+
+    with pytest.raises(EngineError) as exc_info:
+        PostgresEngineAdapter(ctx).connect()
+    assert exc_info.value.error_code == ErrorCode.ENGINE_CONNECT_FAILED
+    assert connect.call_args.kwargs["conninfo"] == dsn
+    if dsn_timeout:
+        assert "connect_timeout" not in connect.call_args.kwargs
+    else:
+        assert connect.call_args.kwargs["connect_timeout"] == 10
 
 
 @pytest.fixture

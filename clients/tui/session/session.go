@@ -45,6 +45,9 @@ func FindCoreCommand() (string, []string, error) {
 				args = parts[1:]
 			}
 		}
+	} else if python := os.Getenv("UNSQL_CORE_PYTHON"); python != "" {
+		exe = python
+		args = []string{"-m", "unsql.cli", "ui-server"}
 	} else if p, err := exec.LookPath("unsql"); err == nil {
 		exe = p
 		args = []string{"ui-server"}

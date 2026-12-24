@@ -132,7 +132,6 @@ scalar = [
     "justify_days",
     "justify_hours",
     "justify_interval",
-    "date_bin",
     "date_add",
     "date_subtract",
     "isfinite",

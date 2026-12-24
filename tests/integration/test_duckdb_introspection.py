@@ -93,3 +93,29 @@ def test_duckdb_introspection_tables_and_columns(
     assert len(table_map["employees"].columns) + 1 == len(
         {t.name: t for t in snapshot3.tables}["employees"].columns
     )
+
+
+def test_duckdb_introspection_binds_schema_name(
+    duckdb_introspection_adapter: DuckDBEngineAdapter,
+) -> None:
+    adapter = duckdb_introspection_adapter
+    adapter.execute_unit("""CREATE SCHEMA "team's data";""", raise_on_error=True)
+    adapter.execute_unit(
+        """CREATE TABLE "team's data".departments (id INT PRIMARY KEY);""",
+        raise_on_error=True,
+    )
+    adapter.execute_unit(
+        """CREATE INDEX department_id ON "team's data".departments (id);""",
+        raise_on_error=True,
+    )
+    adapter.execute_unit(
+        """CREATE VIEW "team's data".active AS SELECT * FROM "team's data".departments;""",
+        raise_on_error=True,
+    )
+
+    snapshot = adapter.introspect("team's data")
+    assert [table.name for table in snapshot.tables] == ["departments"]
+    assert [column.name for column in snapshot.tables[0].columns] == ["id"]
+    assert [c.columns for c in snapshot.tables[0].constraints if c.type == "primary_key"] == [["id"]]
+    assert [index.name for index in snapshot.tables[0].indexes] == ["department_id"]
+    assert [view.name for view in snapshot.views] == ["active"]

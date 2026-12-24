@@ -375,11 +375,16 @@ class PostgresEngineAdapter(EngineAdapter):
         dsn = self.context.database_name
         # D-130: Session tagging application_name='unsql'
         try:
+            options = psycopg.conninfo.conninfo_to_dict(dsn)
+            timeout = {}
+            if "connect_timeout" not in options and not os.environ.get("PGCONNECT_TIMEOUT"):
+                timeout["connect_timeout"] = 10
             self._conn = psycopg.connect(
                 conninfo=dsn,
                 autocommit=True,
                 application_name="unsql",
                 row_factory=dict_row,
+                **timeout,
             )
 
             # D-165: Flavour detection and capability adaptation
@@ -399,9 +404,12 @@ class PostgresEngineAdapter(EngineAdapter):
             )
             with self._conn.cursor() as cur:
                 for stmt in stmts:
-                    # Adjust search_path to configured schema
-                    if "search_path" in stmt and self.context.schema_name:
-                        cur.execute(f"SET search_path = {self.context.schema_name};")
+                    if stmt == "SET search_path = public;" and self.context.schema_name:
+                        cur.execute(
+                            "SELECT pg_catalog.set_config("
+                            "'search_path', pg_catalog.quote_ident(%s), false);",
+                            (self.context.schema_name,),
+                        )
                     else:
                         cur.execute(stmt)
 
@@ -409,7 +417,7 @@ class PostgresEngineAdapter(EngineAdapter):
             self.disconnect()
             raise
         except Exception as exc:
-            self._conn = None
+            self.disconnect()
             raise EngineError(
                 message=f"PostgreSQL connection failed: {exc}",
                 error_code=ErrorCode.ENGINE_CONNECT_FAILED,

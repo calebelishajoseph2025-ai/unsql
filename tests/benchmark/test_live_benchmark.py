@@ -29,6 +29,7 @@ def test_extract_sql_from_json_and_reasoning_blocks() -> None:
     )
 
 
+@pytest.mark.live_provider
 @pytest.mark.invariant("INV-01", "positive")
 def test_free_model_benchmark_runs_and_updates_matrix() -> None:
     """Run live free-model benchmark suite on working Tier-1 models and verify matrix & caps."""

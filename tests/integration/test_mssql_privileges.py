@@ -1,6 +1,8 @@
 """Integration tests for Microsoft SQL Server session tagging and least privilege (D-130, D-165)."""
 
 import os
+import shutil
+import subprocess
 
 import pytest
 
@@ -11,7 +13,7 @@ from unsql.engines.mssql import MSSQLConnectionConfig, MSSQLEngineAdapter
 
 MSSQL_HOST = "127.0.0.1"
 MSSQL_PORT = 1433
-MSSQL_PASS = os.environ.get("MSSQL_TEST_PASSWORD", "Unsql_MSSQL_Pass123!")
+MSSQL_PASS = os.environ.get("MSSQL_TEST_PASSWORD", "")
 USER_PASS = "Unsql_Test_123!"  # noqa: S105
 
 
@@ -54,9 +56,25 @@ def _create_adapter(
     return MSSQLEngineAdapter(context=context, config=config)
 
 
-@pytest.fixture(scope="module", autouse=True)
+@pytest.fixture(scope="module")
 def setup_mssql_privilege_environment() -> None:
     """Ensure test users and test table exist before running privilege tests."""
+    docker = shutil.which("docker")
+    if not docker:
+        pytest.skip("The SQL Server privilege suite requires the disposable Docker fixture.")
+    result = subprocess.run(  # noqa: S603
+        [
+            docker, "ps", "--filter", "name=^/unsql-test-mssql$",
+            "--filter", "label=com.unsql.test=true",
+            "--filter", "label=com.unsql.engine=mssql", "--format", "{{.Ports}}",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    if result.returncode or "127.0.0.1:1433->1433/tcp" not in result.stdout:
+        pytest.skip("The labelled SQL Server fixture is not bound to 127.0.0.1:1433.")
     os.environ["UNSQL_TEST_ALLOW_SA"] = "1"
     admin = _create_adapter("sa", MSSQL_PASS)
     admin.connect()
@@ -95,6 +113,8 @@ def setup_mssql_privilege_environment() -> None:
     admin.disconnect()
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_mssql_privilege_environment")
 def test_session_tagging_and_invariants() -> None:
     """SQL Server connection tags session with APP=unsql and SESSION_CONTEXT (D-130)."""
     conn_id = "con_01ARZ3NDEKTSV4RRFFQ69G5FAV"
@@ -131,6 +151,8 @@ def test_refuse_sa_without_explicit_flag(monkeypatch: pytest.MonkeyPatch) -> Non
     assert "privileged role 'sa'" in exc_info.value.message
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_mssql_privilege_environment")
 def test_read_only_user_native_denial() -> None:
     """User unsql_ro can SELECT but mutations and DDL are denied natively."""
     adapter = _create_adapter("unsql_ro", USER_PASS, read_only=True)
@@ -177,6 +199,8 @@ def test_read_only_user_native_denial() -> None:
         adapter.disconnect()
 
 
+@pytest.mark.real_engine
+@pytest.mark.usefixtures("setup_mssql_privilege_environment")
 def test_read_write_user_permissions_and_ddl_denial() -> None:
     """User unsql_rw can mutate data but DDL operations are denied natively."""
     adapter = _create_adapter("unsql_rw", USER_PASS)

@@ -202,6 +202,7 @@ def run_nvidia_core() -> int:
         raise RuntimeError("A configured NVIDIA test credential is required.")
     transport = NVIDIAReplayTransport(provider.api_key, Path.cwd())
     provider.transport = transport
+    provider.key_pool = None
     try:
         with httpx.Client(transport=transport, timeout=20, trust_env=False) as client:
             catalog = client.get(
@@ -386,6 +387,13 @@ def read_cases(terminal: Terminal, path: Path, *, smoke: bool) -> None:
         else:
             terminal.wait("0 rows returned")
         terminal.capture(name)
+        if name == "grouped":
+            terminal.key("\x1b[A")
+            terminal.key("\r")
+            terminal.wait("Order Details")
+            terminal.capture("row-inspector")
+            terminal.dismiss()
+            terminal.dismiss()
         attempts = provider_attempts(terminal.directory)[before:]
         assert any(
             call["kind"] == "completion" and call.get("status") == "200" for call in attempts

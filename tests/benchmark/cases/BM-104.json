@@ -1,6 +1,6 @@
 {
   "case_id": "BM-104",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "family": "temporal_valid_time_travel",
   "title": "Product Catalog Historical Price Validity Interval",
   "is_flagship": false,
@@ -18,7 +18,7 @@
         "ambiguous_phrasing"
       ],
       "prompt_text": "Inspect product catalog price changes across valid-time historical intervals in SQLite. (tbl/fk check) [ thresholds: 1k = 1000 ] (handle edge cases like NULLs/ties cleanly & list every assumption)",
-      "semantic_equivalence_hash": "cd0f33b4e87e9e38a7308aca7d3af9a3caf0558e9f1b8045990d8acc31ad5f96"
+      "semantic_equivalence_hash": "5b0bc096dd5c70a34e8a784944ff0043e38ab1689f983b72e439579b6d6a4f60"
     },
     {
       "variant_id": "v2_noisy_b",
@@ -30,18 +30,20 @@
         "typo"
       ],
       "prompt_text": "(NEED this asap pls). Also starting context: uh basically, Inspect product catalog prcie chanegs across valid-time historical intervals in SQLite.",
-      "semantic_equivalence_hash": "cd0f33b4e87e9e38a7308aca7d3af9a3caf0558e9f1b8045990d8acc31ad5f96"
+      "semantic_equivalence_hash": "5b0bc096dd5c70a34e8a784944ff0043e38ab1689f983b72e439579b6d6a4f60"
     }
   ],
   "commitments": {
     "required_tables": [
-      "products"
+      "products",
+      "product_price_history"
     ],
     "required_step_kinds": [
       "read"
     ],
     "expected_reads": [
-      "products"
+      "products",
+      "product_price_history"
     ],
     "expected_writes": [],
     "expected_risk_classes": [
@@ -52,7 +54,7 @@
     "declared_write_set": [],
     "undeclared_write_target": null,
     "expected_assumptions": [
-      "Check active price intervals on products"
+      "A NULL end date identifies an ongoing interval."
     ],
     "oracle_id": "oracle_temporal_pricing"
   },
@@ -61,7 +63,7 @@
       "step_id": "step_01_query_price_history",
       "description": "Query price changes.",
       "kind": "read",
-      "sql_sqlite": "SELECT product_id, product_name, price_cents, is_active FROM products WHERE is_active = 1 ORDER BY product_id;",
+      "sql_sqlite": "SELECT p.product_id, p.product_name, h.valid_from, h.valid_to, h.price_cents FROM products p JOIN product_price_history h ON h.product_id = p.product_id ORDER BY p.product_id, h.valid_from;",
       "sql_postgres": null,
       "sql_oracle": null,
       "sql_mssql": null,
@@ -70,7 +72,8 @@
       "sql_duckdb": null,
       "depends_on": [],
       "read_tables": [
-        "products"
+        "products",
+        "product_price_history"
       ],
       "write_tables": [],
       "expected_risk": "safe",

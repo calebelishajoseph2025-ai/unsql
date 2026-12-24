@@ -77,6 +77,7 @@ def managed_pg_db() -> Generator[ManagedPostgresEngineAdapter, None, None]:
     adapter.disconnect()
 
 
+@pytest.mark.real_engine
 def test_seed_benchmark_database_managed_pg(managed_pg_db: ManagedPostgresEngineAdapter) -> None:
     """Canonical 8-table dataset seeds deterministically with exact expected row counts."""
     counts = seed_benchmark_database(managed_pg_db)
@@ -97,6 +98,7 @@ def test_seed_benchmark_database_managed_pg(managed_pg_db: ManagedPostgresEngine
         )
 
 
+@pytest.mark.real_engine
 def test_verify_seed_invariants_managed_pg(managed_pg_db: ManagedPostgresEngineAdapter) -> None:
     """Verify baseline relationships, intentional gaps, ties, NULLs, and empty tables pass."""
     seed_benchmark_database(managed_pg_db)
@@ -105,11 +107,15 @@ def test_verify_seed_invariants_managed_pg(managed_pg_db: ManagedPostgresEngineA
     assert len(verdict.failures) == 0
 
 
-def test_managed_pg_benchmark_cases_execution(managed_pg_db: ManagedPostgresEngineAdapter) -> None:
-    """All 10 Managed PostgreSQL benchmark cases execute each golden step successfully."""
-    paths = dump_managed_pg_benchmark_cases()
+def test_managed_pg_benchmark_cases_export(tmp_path: Path) -> None:
+    """Export canonical case files without modifying tracked fixtures."""
+    paths = dump_managed_pg_benchmark_cases(tmp_path)
     assert len(paths) == 10
 
+
+@pytest.mark.real_engine
+def test_managed_pg_benchmark_cases_execution(managed_pg_db: ManagedPostgresEngineAdapter) -> None:
+    """All 10 Managed PostgreSQL benchmark cases execute each golden step successfully."""
     cases = build_managed_pg_benchmark_cases()
     assert len(cases) == 10
 

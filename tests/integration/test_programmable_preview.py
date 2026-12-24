@@ -498,3 +498,29 @@ def test_sqlite_preview_schema_change_tracked(tmp_path: Path) -> None:
 
     finally:
         adapter.disconnect()
+
+
+def test_sqlite_preview_counts_quoted_table_names(tmp_path: Path) -> None:
+    adapter = SqliteEngineAdapter(create_sqlite_context(str(tmp_path / "quoted.db")))
+    adapter.connect()
+    try:
+        conn = adapter.raw_connection
+        assert conn is not None
+        conn.execute('CREATE TABLE "Team ""A""" (id INTEGER PRIMARY KEY);')
+        conn.execute('CREATE INDEX "Team ""A"" Index" ON "Team ""A""" (id);')
+
+        snapshot = adapter.introspect()
+        assert snapshot.tables[0].columns[0].name == "id"
+        assert snapshot.tables[0].indexes[0].name == 'Team "A" Index'
+        result = PreviewRunner(adapter).execute_preview(
+            'INSERT INTO "Team ""A""" VALUES (1);',
+            target_tables=['Team "A"'],
+            schema_snapshot=snapshot,
+        )
+
+        assert result.is_observed
+        assert result.rolled_back
+        assert result.table_deltas[0].inserted == 1
+        assert conn.execute('SELECT * FROM "Team ""A""";').fetchall() == []
+    finally:
+        adapter.disconnect()

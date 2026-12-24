@@ -1,4 +1,0 @@
-Clean working tree for Phase 2 completion.
-All Phase 2 packets (2.1 to 2.7) completed, verified across Python 3.11-3.14, fully documented.
-Status table and exit criteria verified.
-Ready for annotated tag phase-02.

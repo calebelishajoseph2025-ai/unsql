@@ -106,6 +106,7 @@ class Terminal:
         *,
         record_title: str | None = None,
         live: bool = False,
+        checkout_launcher: bool = False,
     ) -> None:
         self.directory = directory
         self.live = live
@@ -121,8 +122,9 @@ class Terminal:
         self.frames: list[tuple[float, str, str]] = []
         # A dedicated shell prints a sentinel after the binary returns.
         launcher = directory / "launch.cmd"
+        command = f'call "{binary}"' if checkout_launcher else f'"{binary}" --color'
         launcher.write_text(
-            f'@echo off\n"{binary}" --color\nif errorlevel 1 exit /b 1\n'
+            f'@echo off\n{command}\nif errorlevel 1 exit /b 1\n'
             "echo UNSQL_E2E_SHELL_RESTORED\n",
             encoding="utf-8",
         )

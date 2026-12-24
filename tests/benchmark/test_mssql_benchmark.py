@@ -9,56 +9,18 @@ Verifies:
 
 from __future__ import annotations
 
-import os
-
 import pytest
 
 from tests.benchmark.oracles import seed_benchmark_database
-from unsql.domain.contracts import ConnectionCapabilities, ConnectionContext
-from unsql.domain.ids import ConnectionID
-from unsql.engines.mssql import MSSQLConnectionConfig, MSSQLEngineAdapter
+from tests.mssql_target import create_mssql_test_adapter
+from unsql.engines.mssql import MSSQLEngineAdapter
 
-MSSQL_HOST = "127.0.0.1"
-MSSQL_PORT = 1433
-MSSQL_PASS = os.environ.get("MSSQL_TEST_PASSWORD", "Unsql_MSSQL_Pass123!")
-
-
-def _create_mssql_adapter() -> MSSQLEngineAdapter:
-    os.environ["UNSQL_TEST_ALLOW_SA"] = "1"
-    config = MSSQLConnectionConfig(
-        host=MSSQL_HOST,
-        port=MSSQL_PORT,
-        user="sa",
-        password=MSSQL_PASS,
-        database="master",
-        schema_name="dbo",
-        trust_server_certificate=True,
-    )
-    caps = ConnectionCapabilities(
-        transactional_ddl=True,
-        savepoints=True,
-        cancellation=True,
-        preview_rollback_safe=True,
-        write_observation=True,
-    )
-    context = ConnectionContext(
-        connection_id=ConnectionID.generate().value,
-        engine="mssql",
-        server_version="2022",
-        database_name="master",
-        schema_name="dbo",
-        role_name="sa",
-        read_only=False,
-        policy_set_id="pol_default",
-        capabilities=caps,
-        secret_references={"password": "env:MSSQL_TEST_PASSWORD"},
-    )
-    return MSSQLEngineAdapter(context=context, config=config)
+pytestmark = pytest.mark.real_engine
 
 
 @pytest.fixture
 def mssql_db() -> MSSQLEngineAdapter:
-    ad = _create_mssql_adapter()
+    ad = create_mssql_test_adapter()
     try:
         ad.connect()
     except Exception as exc:

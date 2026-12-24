@@ -147,6 +147,7 @@ def test_root_refusal_without_flag(engine_type: str, monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.parametrize("engine_type", ["mariadb", "mysql"])
+@pytest.mark.real_engine
 def test_session_read_only_enforcement(engine_type: str) -> None:
     """Connection initialized with read_only=True blocks mutations at engine level."""
     # 1. Setup table as admin
@@ -185,6 +186,7 @@ def test_session_read_only_enforcement(engine_type: str) -> None:
 
 
 @pytest.mark.parametrize("engine_type", ["mariadb", "mysql"])
+@pytest.mark.real_engine
 def test_native_read_only_user_permissions(
     engine_type: str,
     monkeypatch: pytest.MonkeyPatch,

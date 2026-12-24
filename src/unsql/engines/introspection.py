@@ -74,10 +74,15 @@ def _parse_trigger_sql(
     return timing, events, when
 
 
+def quote_sqlite_identifier(name: str) -> str:
+    """Quote one SQLite identifier, including any embedded quote or dot."""
+    return '"' + name.replace('"', '""') + '"'
+
+
 def _introspect_table_columns(
     cursor: sqlite3.Cursor, t_name: str
 ) -> tuple[list[TableColumn], list[str]]:
-    cursor.execute(f"PRAGMA table_info({t_name});")
+    cursor.execute(f"PRAGMA main.table_info({quote_sqlite_identifier(t_name)});")
     col_rows = cursor.fetchall()
     columns: list[TableColumn] = []
     pk_cols: list[str] = []
@@ -104,7 +109,7 @@ def _introspect_table_columns(
 
 
 def _introspect_table_fks(cursor: sqlite3.Cursor, t_name: str) -> list[TableConstraint]:
-    cursor.execute(f"PRAGMA foreign_key_list({t_name});")
+    cursor.execute(f"PRAGMA main.foreign_key_list({quote_sqlite_identifier(t_name)});")
     fk_rows = cursor.fetchall()
     fks_by_id: dict[int, dict[str, Any]] = {}
     for fk in fk_rows:
@@ -143,7 +148,7 @@ def _introspect_table_fks(cursor: sqlite3.Cursor, t_name: str) -> list[TableCons
 
 
 def _introspect_table_indexes(cursor: sqlite3.Cursor, t_name: str) -> list[TableIndex]:
-    cursor.execute(f"PRAGMA index_list({t_name});")
+    cursor.execute(f"PRAGMA main.index_list({quote_sqlite_identifier(t_name)});")
     idx_rows = cursor.fetchall()
     indexes: list[TableIndex] = []
     for idx in idx_rows:
@@ -151,7 +156,7 @@ def _introspect_table_indexes(cursor: sqlite3.Cursor, t_name: str) -> list[Table
         is_unique = bool(idx[2])
         is_partial = bool(idx[4]) if len(idx) > _MIN_PARTIAL_INDEX_FIELDS else False
 
-        cursor.execute(f"PRAGMA index_info({idx_name});")
+        cursor.execute(f"PRAGMA main.index_info({quote_sqlite_identifier(idx_name)});")
         idx_cols = [str(r[2]) for r in cursor.fetchall()]
 
         indexes.append(
@@ -223,7 +228,7 @@ def _introspect_views(cursor: sqlite3.Cursor) -> list[ViewMetadata]:
 
     for v_row in view_rows:
         v_name = str(v_row[0])
-        cursor.execute(f"PRAGMA table_info({v_name});")
+        cursor.execute(f"PRAGMA main.table_info({quote_sqlite_identifier(v_name)});")
         v_cols = [
             TableColumn(
                 name=str(c[1]),

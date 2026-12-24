@@ -43,9 +43,7 @@ scalar = [
     "sqlite_compileoption_used",
     "sqlite_compileoption_get",
     "current_version",
-    "last_insert_rowid",
     "changes",
-    "total_changes",
     # Date and time functions
     "date",
     "time",

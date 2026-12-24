@@ -12,76 +12,26 @@ Verifies against live SQL Server 2022 container on 127.0.0.1:1433:
 
 from __future__ import annotations
 
-import os
 import threading
 import time
-from pathlib import Path
 
 import pytest
 
-from unsql.domain.contracts import ConnectionCapabilities, ConnectionContext
+from tests.mssql_target import create_mssql_test_adapter
 from unsql.domain.errors import EngineError, ErrorCode
 from unsql.engines.mssql import (
-    MSSQLConnectionConfig,
     MSSQLEngineAdapter,
     diagnose_mssql_connection,
     diagnose_mssql_driver,
 )
 
-
-def _load_env_passwords() -> dict[str, str]:
-    env_file = Path(__file__).resolve().parent.parent / "docker" / ".env"
-    creds = {}
-    if env_file.exists():
-        for line in env_file.read_text().splitlines():
-            raw_line = line.strip()
-            if "=" in raw_line and not raw_line.startswith("#"):
-                k, v = raw_line.split("=", 1)
-                creds[k.strip()] = v.strip()
-    return creds
-
-
-CREDS = _load_env_passwords()
-MSSQL_PASS = CREDS.get("MSSQL_TEST_PASSWORD", os.environ.get("MSSQL_TEST_PASSWORD", ""))
-
-
-def _create_mssql_adapter() -> MSSQLEngineAdapter:
-    os.environ["UNSQL_TEST_ALLOW_SA"] = "1"
-    config = MSSQLConnectionConfig(
-        host="127.0.0.1",
-        port=1433,
-        user="sa",
-        password=MSSQL_PASS,
-        database="master",
-        schema_name="dbo",
-        trust_server_certificate=True,
-    )
-    caps = ConnectionCapabilities(
-        transactional_ddl=True,
-        savepoints=True,
-        cancellation=True,
-        preview_rollback_safe=True,
-        write_observation=True,
-    )
-    context = ConnectionContext(
-        connection_id="con_01ARZ3NDEKTSV4RRFFQ69G5FAV",
-        engine="mssql",
-        server_version="2022",
-        database_name="master",
-        schema_name="dbo",
-        role_name="sa",
-        read_only=False,
-        policy_set_id="pol_default",
-        capabilities=caps,
-        secret_references={"password": "env:MSSQL_TEST_PASSWORD"},
-    )
-    return MSSQLEngineAdapter(context=context, config=config)
+pytestmark = pytest.mark.real_engine
 
 
 @pytest.fixture
 def mssql_db() -> MSSQLEngineAdapter:
     """Fixture providing connected MSSQLEngineAdapter against live test instance."""
-    adapter = _create_mssql_adapter()
+    adapter = create_mssql_test_adapter()
     try:
         adapter.connect()
     except Exception as exc:

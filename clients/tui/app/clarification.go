@@ -60,8 +60,11 @@ func groupOptions(question protocol.ClarificationQuestion) []string {
 	return options
 }
 
-func (c *ClarificationState) updateGroup(msg tea.KeyPressMsg) (submit, cancel bool, cmd tea.Cmd) {
-	key := msg.String()
+func (c *ClarificationState) updateGroup(msg tea.Msg) (submit, cancel bool, cmd tea.Cmd) {
+	key := ""
+	if pressed, ok := msg.(tea.KeyPressMsg); ok {
+		key = pressed.String()
+	}
 	if key == "esc" {
 		if c.CustomInput != nil {
 			c.CustomInput = nil

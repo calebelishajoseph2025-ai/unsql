@@ -92,6 +92,14 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/unsql"]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/unsql",
+    "/LICENSE",
+    "/README.md",
+    "/pyproject.toml",
+]
+
 [tool.pytest.ini_options]
 minversion = "8.0"
 addopts = [
@@ -108,6 +116,7 @@ testpaths = ["tests"]
 markers = [
     "real_engine: tests requiring real database engines (containers or live instances)",
     "live_provider: tests calling live external AI providers with API keys",
+    "release_artifacts: tests requiring dist artifacts from scripts/build_release.py",
     "slow: tests that take longer than normal unit tests",
     "invariant(id, kind): link test to PROMPT.md security invariant (kind: negative or positive)",
 ]

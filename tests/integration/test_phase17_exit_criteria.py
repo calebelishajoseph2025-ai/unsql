@@ -183,14 +183,6 @@ def test_criterion_3_gateway_mandatory_for_programmable() -> None:
     _adv.test_dynamic_sql_in_body_denied()
 
 
-def test_criterion_4_d145_items_verified() -> None:
-    """Criterion 4: Every D-145 item for Phase 17 is Verified or Revised."""
-    decisions_path = Path("docs/DECISIONS.md")
-    assert decisions_path.exists()
-    content = decisions_path.read_text(encoding="utf-8")
-    assert "D-145 New assumptions to verify (extends D-111) — Verified." in content
-
-
 def test_criterion_5_adversarial_and_parser_differential_suites_pass() -> None:
     """Criterion 5: The adversarial suite and parser-differential suite pass."""
     _adv.test_dynamic_sql_in_body_denied()

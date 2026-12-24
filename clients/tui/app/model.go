@@ -151,6 +151,7 @@ type Model struct {
 	PendingClarificationQuestionID string
 	CommandPopoverIndex            int
 	CommandPanel                   *commandPanel
+	InspectorOffset                int
 
 	// Text input component
 	Input textinput.Model
@@ -179,6 +180,10 @@ func New(sess session.Session) Model {
 	ti := textinput.New()
 	ti.Prompt = ""
 	ti.Placeholder = "Type a request or SQL…"
+	styles := ti.Styles()
+	styles.Focused.Placeholder = StyleMuted
+	styles.Focused.Text = StylePrimary
+	ti.SetStyles(styles)
 	ti.Focus()
 	ti.CharLimit = 16000
 	ti.SetWidth(70)
@@ -304,25 +309,35 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Input.SetWidth(w)
 		return m, nil
 
-	case tea.KeyPressMsg:
-		if m.CommandPanel != nil {
-			switch msg.String() {
+	case tea.KeyPressMsg, tea.PasteMsg:
+		key := ""
+		if pressed, ok := msg.(tea.KeyPressMsg); ok {
+			key = pressed.String()
+		}
+		if m.CommandPanel != nil && m.PendingApproval == nil {
+			width, height := min(m.Width-4, 104), m.Height-6
+			switch key {
+			case "ctrl+c":
+				m.Done = true
+				return m, tea.Quit
 			case "esc", "q", "enter":
 				m.CommandPanel = nil
 			case "up":
-				m.CommandPanel.offset = max(0, m.CommandPanel.offset-1)
+				m.CommandPanel.scroll(width, height, -1)
 			case "down":
-				m.CommandPanel.offset++
+				m.CommandPanel.scroll(width, height, 1)
 			case "pgup":
-				m.CommandPanel.offset = max(0, m.CommandPanel.offset-8)
+				_, page := m.CommandPanel.viewport(width, height)
+				m.CommandPanel.scroll(width, height, -page)
 			case "pgdown":
-				m.CommandPanel.offset += 8
+				_, page := m.CommandPanel.viewport(width, height)
+				m.CommandPanel.scroll(width, height, page)
 			}
 			return m, nil
 		}
 		// 1. Model Picker Modal
 		if m.ActiveModelPicker != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -339,7 +354,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		if m.ActiveProfilePicker != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -356,7 +371,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// Legacy cores accepted the connection form by profile alias.
 		if m.ActiveConnectionForm != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -374,7 +389,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// 3. Export Query to CSV Modal
 		if m.ActiveExportDialog != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -393,7 +408,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// 4. Clarification Modal (Packet 10.13(e),(f))
 		if m.ActiveClarification != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -442,9 +457,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// 5. Operator Approval Gate Modal (D-168, D-100)
 		if m.State == StateAwaitingApproval && m.PendingApproval != nil {
-			if msg.String() == "ctrl+c" {
+			if key == "ctrl+c" {
 				m.Done = true
 				return m, tea.Quit
+			}
+			if m.Width < 36 || m.Height < 14 {
+				if key != "esc" {
+					return m, nil
+				}
+			}
+			if m.PendingApproval.scroll(key, min(m.Width-4, 104), m.Height-2) {
+				return m, nil
 			}
 			res, cmd := m.PendingApproval.Update(msg)
 			if res != nil {
@@ -482,26 +505,63 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// 6. Focus Engine: Record Inspector Modal (EXECUTION.md §5.1)
 		if !m.InFlightTurn && m.Focus != FocusInspector && m.Input.Value() == "" {
-			switch msg.String() {
+			switch key {
 			case "[", "]":
-				if m.browseResults(msg.String() == "[") {
+				if m.browseResults(key == "[") {
 					return m, nil
 				}
 			}
 		}
 
+		switch key {
+		case "f3", "f4":
+			title, content := "Generated SQL", m.findLatestSQLCode()
+			if key == "f4" {
+				title, content = "Request", m.findLatestUserPrompt()
+			}
+			if content != "" {
+				m.CommandPanel = &commandPanel{command: title, output: content, ok: true}
+			}
+			return m, nil
+		case "ctrl+y":
+			if sql := m.findLatestSQLCode(); sql != "" && m.Stage == StageWorkstation {
+				return m, tea.SetClipboard(sql)
+			}
+			return m, nil
+		}
+
 		if m.Focus == FocusInspector {
-			switch msg.String() {
+			switch key {
 			case "c":
 				return m, tea.SetClipboard(m.findLatestSQLCode())
+			case "y":
+				record, err := json.Marshal(struct {
+					Columns []string `json:"columns"`
+					Values  []string `json:"values"`
+				}{m.Grid.Columns, m.Grid.SelectedRowData()})
+				if err == nil {
+					return m, tea.SetClipboard(string(record))
+				}
+				return m, nil
 			case "esc", "q":
 				m.Focus = FocusTable
 				return m, nil
 			case "up", "k":
 				m.Grid.CursorUp()
+				m.InspectorOffset = 0
 				return m, nil
 			case "down", "j":
 				m.Grid.CursorDown()
+				m.InspectorOffset = 0
+				return m, nil
+			case "pgup", "pgdown":
+				fields := recordInspectorFields(m.Grid.Columns, m.Grid.SelectedRowData(), min(m.Width-4, 104))
+				page := recordInspectorPage(fields, m.Height-2)
+				last := len(fields) - page
+				if key == "pgup" {
+					page = -page
+				}
+				m.InspectorOffset = min(last, max(0, min(last, m.InspectorOffset)+page))
 				return m, nil
 			case "ctrl+c":
 				m.Done = true
@@ -512,7 +572,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		// 7. Focus Engine: 2D Data Grid Navigation (EXECUTION.md §5.1, §5.2)
 		if m.Focus == FocusTable {
-			switch msg.String() {
+			switch key {
 			case "c":
 				return m, tea.SetClipboard(m.findLatestSQLCode())
 			case "esc", "i":
@@ -522,6 +582,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "enter":
 				if m.Grid.TotalRows() > 0 {
 					m.Focus = FocusInspector
+					m.InspectorOffset = 0
 				}
 				return m, nil
 			case "up", "k":
@@ -548,7 +609,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "end":
 				m.Grid.End()
 				return m, nil
-			case "t":
+			case "t", "f2":
 				m.ThoughtExpanded = !m.ThoughtExpanded
 				return m, nil
 			case "x":
@@ -574,7 +635,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if strings.HasPrefix(currTrimmed, "/") && !strings.Contains(currTrimmed, " ") {
 			matched := FilterSlashCommands(currTrimmed)
 			if len(matched) > 0 {
-				switch msg.String() {
+				switch key {
 				case "up":
 					if m.CommandPopoverIndex > 0 {
 						m.CommandPopoverIndex--
@@ -602,12 +663,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 
-		keyStr := msg.String()
-		switch keyStr {
-		case "ctrl+y":
-			if sql := m.findLatestSQLCode(); sql != "" && m.Stage == StageWorkstation {
-				return m, tea.SetClipboard(sql)
-			}
+		switch key {
 		case "ctrl+m":
 			m.ActiveModelPicker = NewModelPickerState(nil)
 			return m, nil
@@ -623,8 +679,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.ActiveExportDialog = NewExportDialogState(m.getLastSelectQuery(), "export.csv")
 			return m, nil
 
-		case "t":
-			if m.Input.Value() == "" && m.Stage == StageWorkstation {
+		case "f2":
+			if m.Stage == StageWorkstation {
 				m.ThoughtExpanded = !m.ThoughtExpanded
 				return m, nil
 			}
@@ -640,7 +696,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.OutcomeMessage = "[cancellation requested — press ctrl+c again to quit]"
 				return m, sendCancelCmd(m.Sess, m.requestID())
 			}
-			m.OutcomeMessage = "[press ctrl+c again or q to quit]"
+			m.OutcomeMessage = "[press Ctrl+C again to quit]"
 			return m, nil
 
 		case "tab":
@@ -690,16 +746,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 				// Local /clear resets back to StageHome Launchpad
 				if bare == "clear" {
-					m.Stage = StageHome
-					m.Cards = nil
-					m.ActivePlan = nil
-					m.Grid = NewGridModel(nil, nil, m.Mode)
-					m.Focus = FocusInput
-					m.LastPrompt = ""
-					m.LastSQL = ""
-					m.OutcomeMessage = ""
-					m.LastOutcome = ""
-					m.ExecutionMessages = nil
+					m.resetWorkspace(m.Mode)
 					return m, nil
 				}
 
@@ -909,8 +956,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 
-		case "q":
-			if !m.InFlightTurn && m.Input.Value() == "" {
+		case "ctrl+q":
+			if !m.InFlightTurn {
 				m.Done = true
 				return m, tea.Quit
 			}
@@ -939,31 +986,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, waitForFrameCmd(m.Sess.Incoming())
 
 	case coreSendErrorMsg:
-		m.InFlightTurn = false
-		m.ActiveTurnID = ""
-		m.ActiveRequestID = ""
-		m.State = StateDisconnected
-		m.OutcomeMessage = "[DISCONNECTED] Could not send request to the core."
+		m.disconnectCore("Could not send a request to the core.")
 		return m, nil
 
 	case CoreDisconnectedMsg:
-		m.State = StateDisconnected
-		if m.InFlightTurn {
-			// CRITICAL INVARIANT (D-168): Core death during mutation/query is an unknown outcome.
-			m.LastOutcome = OutcomeUnknown
-			m.OutcomeMessage = "[UNKNOWN OUTCOME] Lost connection to the core during the turn (D-168). Use /quit to exit."
-			m.Cards = append(m.Cards, Card{
-				ID:      generateID("crd"),
-				Type:    CardEvent,
-				Header:  "[UNKNOWN OUTCOME] Core connection closed during the turn",
-				Summary: "The turn stopped before its final outcome was confirmed. No automatic retry will occur.",
-			})
-			m.InFlightTurn = false
-		} else {
-			if m.OutcomeMessage == "" {
-				m.OutcomeMessage = "[DISCONNECTED] Core session closed. Use /quit to exit."
-			}
-		}
+		m.disconnectCore("Core session closed.")
 		return m, nil
 	}
 
@@ -981,6 +1008,56 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
+func (m *Model) disconnectCore(reason string) {
+	if m.InFlightTurn || m.PendingApproval != nil {
+		m.LastOutcome = OutcomeUnknown
+		m.OutcomeMessage = "[UNKNOWN OUTCOME] Lost connection to the core during the turn (D-168). Use /quit to exit."
+		m.Cards = append(m.Cards, Card{
+			ID:      generateID("crd"),
+			Type:    CardEvent,
+			Header:  "[UNKNOWN OUTCOME] Core connection closed during the turn",
+			Summary: "The turn stopped before its final outcome was confirmed. No automatic retry will occur.",
+		})
+	} else if m.State != StateDisconnected {
+		m.OutcomeMessage = "[DISCONNECTED] " + reason + " Use /quit to exit."
+	}
+	m.State = StateDisconnected
+	m.Focus = FocusInput
+	m.Grid.HasFocus = false
+	m.InFlightTurn = false
+	m.ActiveTurnID = ""
+	m.ActiveRequestID = ""
+	m.PendingApproval = nil
+	m.ActiveClarification = nil
+	m.PendingClarificationQuestionID = ""
+	m.ActiveModelPicker = nil
+	m.ActiveProfilePicker = nil
+	m.ActiveConnectionForm = nil
+	m.ActiveExportDialog = nil
+	m.CommandPanel = nil
+}
+
+func (m *Model) resetWorkspace(mode string) {
+	m.Stage = StageHome
+	m.Focus = FocusInput
+	m.Cards = nil
+	m.SelectedCard = -1
+	m.ResultOffset = 0
+	m.InspectorOffset = 0
+	m.Grid = NewGridModel(nil, nil, mode)
+	m.ActivePlan = nil
+	m.LastPrompt = ""
+	m.LastSQL = ""
+	m.OutcomeMessage = ""
+	m.LastOutcome = ""
+	m.ThoughtExpanded = false
+	m.ThoughtTrace = ""
+	m.ThoughtDetails = nil
+	m.ExecutionMessages = nil
+	m.CommandPanel = nil
+	m.PendingClarificationQuestionID = ""
+}
+
 func (m *Model) handleCoreFrame(frame protocol.CoreFrame) {
 	switch f := frame.(type) {
 	case *protocol.CoreHelloAckFrame:
@@ -996,10 +1073,9 @@ func (m *Model) handleCoreFrame(frame protocol.CoreFrame) {
 		m.EngineName, m.EngineVersion, m.DatabaseUser = f.Engine, f.EngineVersion, f.DatabaseUser
 
 	case *protocol.StatusFrame:
-		if m.ConnectionID != "" && m.ConnectionID != f.ConnectionID {
-			m.Grid = NewGridModel(nil, nil, f.Mode)
-			m.LastSQL = ""
-			m.ActivePlan = nil
+		if m.ConnectionID != "" &&
+			(m.ConnectionID != f.ConnectionID || m.DatabaseName != f.DatabaseName) {
+			m.resetWorkspace(f.Mode)
 		}
 		m.ConnectionID = f.ConnectionID
 		m.DatabaseName = f.DatabaseName
@@ -1014,7 +1090,9 @@ func (m *Model) handleCoreFrame(frame protocol.CoreFrame) {
 		if f.ActiveTurnID != nil && *f.ActiveTurnID != "" {
 			m.InFlightTurn = true
 			m.ActiveTurnID = *f.ActiveTurnID
-			m.State = StateInFlight
+			if m.PendingApproval == nil {
+				m.State = StateInFlight
+			}
 		} else {
 			if m.InFlightTurn {
 				m.InFlightTurn = false
@@ -1075,11 +1153,16 @@ func (m *Model) handleCoreFrame(frame protocol.CoreFrame) {
 		})
 
 	case *protocol.ErrorFrame:
+		if f.Code == "busy" && m.InFlightTurn {
+			m.OutcomeMessage = "[BUSY] " + f.Message
+			return
+		}
 		m.LastOutcome = OutcomeFailed
 		m.OutcomeMessage = fmt.Sprintf("[FAILED] %s", f.Message)
 		m.InFlightTurn = false
 		m.ActiveTurnID = ""
 		m.ActiveRequestID = ""
+		m.PendingApproval = nil
 		if m.HandshakeDone && m.State != StateDisconnected {
 			m.State = StateConnected
 		}
@@ -1117,6 +1200,7 @@ func (m *Model) processEventFrame(f *protocol.EventFrame) {
 		m.ActiveTurnID = ""
 		m.ActiveRequestID = ""
 		m.State = StateConnected
+		m.PendingApproval = nil
 		m.LastOutcome = outcome
 		m.OutcomeMessage = "[" + strings.ToUpper(outcome) + "] " + summary
 		m.CancellationRequested = false
@@ -1342,6 +1426,7 @@ func (m *Model) processEventFrame(f *protocol.EventFrame) {
 		m.InFlightTurn = false
 		m.ActiveTurnID = ""
 		m.State = StateConnected
+		m.PendingApproval = nil
 		m.Stage = StageWorkstation
 		hasFailedStep := false
 		for _, s := range m.ActivePlan {

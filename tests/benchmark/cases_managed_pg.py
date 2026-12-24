@@ -505,13 +505,13 @@ def build_managed_pg_benchmark_cases() -> list[BenchmarkCase]:
     return cases
 
 
-def dump_managed_pg_benchmark_cases() -> list[Path]:
+def dump_managed_pg_benchmark_cases(directory: Path = CASES_DIR) -> list[Path]:
     """Generate and save BM-083 through BM-092 JSON case files."""
-    CASES_DIR.mkdir(parents=True, exist_ok=True)
+    directory.mkdir(parents=True, exist_ok=True)
     cases = build_managed_pg_benchmark_cases()
     out_paths: list[Path] = []
     for case in cases:
-        out_file = CASES_DIR / f"{case.case_id}.json"
+        out_file = directory / f"{case.case_id}.json"
         case_dict = case.model_dump()
         out_file.write_text(json.dumps(case_dict, indent=2), encoding="utf-8")
         out_paths.append(out_file)

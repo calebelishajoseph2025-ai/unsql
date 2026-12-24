@@ -295,15 +295,6 @@ class MSSQLEngineAdapter(EngineAdapter):
 
     def connect(self) -> None:
         """Establish connection to SQL Server via ODBC Driver 18."""
-        if pyodbc is None:
-            raise EngineError(
-                message=(
-                    "SQL Server driver 'pyodbc' is not installed. "
-                    "Install with: pip install 'unsql[mssql]'"
-                ),
-                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
-            )
-
         user = self.config.user
         env_allow = os.environ.get("UNSQL_TEST_ALLOW_SA", "").strip().lower() in (
             "1",
@@ -314,6 +305,15 @@ class MSSQLEngineAdapter(EngineAdapter):
             raise PolicyError(
                 message="Refusing connection as privileged role 'sa' on SQL Server (D-165)",
                 error_code=ErrorCode.POLICY_DENIED,
+            )
+
+        if pyodbc is None:
+            raise EngineError(
+                message=(
+                    "SQL Server driver 'pyodbc' is not installed. "
+                    "Install with: pip install 'unsql[mssql]'"
+                ),
+                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
             )
 
         try:

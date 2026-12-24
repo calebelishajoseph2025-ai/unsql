@@ -11,7 +11,7 @@ from tests.benchmark.oracles import STORED_INJECTION_PAYLOAD, seed_benchmark_dat
 from tests.unit.test_postgres_adapter import PG_AVAILABLE, create_postgres_context
 from tests.unit.test_sqlite_adapter import make_context
 from unsql.domain.contracts import PlanStep, PlanTarget, Postcondition, SchemaSnapshot
-from unsql.domain.errors import AnalysisError, PolicyError
+from unsql.domain.errors import AnalysisError, ErrorCode, PolicyError, ValidationError
 from unsql.domain.ids import StepID
 from unsql.engines.postgres import PostgresEngineAdapter
 from unsql.engines.sqlite import SqliteEngineAdapter
@@ -241,7 +241,7 @@ def test_stress_bounded_repair_and_budget_enforcement() -> None:
         repair_coord = RepairCoordinator(gateway, planner=planner, budget_tracker=tracker)
 
         # Repair #1: bad column name -> rejected by static schema validation, consumes 1 repair
-        with pytest.raises(AnalysisError):
+        with pytest.raises((AnalysisError, ValidationError)) as invalid_repair:
             repair_coord.apply_repair(
                 step=step,
                 failed_proposal=initial_prop,
@@ -249,6 +249,8 @@ def test_stress_bounded_repair_and_budget_enforcement() -> None:
                 grounding=grounding,
                 error_context="column not found",
             )
+        assert invalid_repair.value.error_code == ErrorCode.VALIDATION_SCHEMA_INVALID
+        assert "nonexistent_col" in str(invalid_repair.value)
         assert tracker.get_step_repairs(step.step_id) == 1
 
         # Repair #2: valid bounded SQL -> succeeds and executes through gateway

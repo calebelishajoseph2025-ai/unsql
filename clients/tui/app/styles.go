@@ -8,6 +8,22 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+// fillSurface gives each terminal cell a background while retaining explicit
+// highlights. Nested ANSI resets otherwise leave default-colored holes.
+func fillSurface(content string, width int, background color.Color) string {
+	canvas := lipgloss.NewCanvas(width, lipgloss.Height(content))
+	canvas.Compose(lipgloss.NewLayer(content))
+	for y := 0; y < canvas.Height(); y++ {
+		for x := 0; x < width; x++ {
+			cell := canvas.CellAt(x, y)
+			if cell != nil && cell.Width > 0 && cell.Style.Bg == nil {
+				cell.Style.Bg = background
+			}
+		}
+	}
+	return canvas.Render()
+}
+
 var (
 	// Canvas & Surface Layers (HOMESCREEN.md §2, EXECUTION.md §2)
 	BgTerminal  = lipgloss.Color("#000000")

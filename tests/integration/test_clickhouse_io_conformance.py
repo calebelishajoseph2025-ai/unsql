@@ -38,7 +38,7 @@ def _get_ch_password() -> str:
         for line in env_file.read_text().splitlines():
             if line.startswith("CLICKHOUSE_TEST_PASSWORD="):
                 return line.split("=", 1)[1].strip()
-    return os.environ.get("CLICKHOUSE_TEST_PASSWORD", "Unsql_Clickhouse_Pass123!")
+    return os.environ.get("CLICKHOUSE_TEST_PASSWORD", "")
 
 
 CH_PASS = _get_ch_password()
@@ -90,6 +90,7 @@ def _drop_table_quietly(adapter: ClickHouseEngineAdapter, table_name: str) -> No
         adapter.execute_unit(f"DROP TABLE IF EXISTS {table_name}")
 
 
+@pytest.mark.real_engine
 def test_csv_export_neutralizes_formula_injection(
     ch_db: ClickHouseEngineAdapter, tmp_path: Path
 ) -> None:
@@ -142,6 +143,7 @@ def test_csv_export_neutralizes_formula_injection(
     _drop_table_quietly(ch_db, table)
 
 
+@pytest.mark.real_engine
 def test_json_export_conformance(ch_db: ClickHouseEngineAdapter, tmp_path: Path) -> None:
     """JSON export produces compliant structure without formula mangling (D-99)."""
     table = "test_export_json_ch"
@@ -178,6 +180,7 @@ def test_json_export_conformance(ch_db: ClickHouseEngineAdapter, tmp_path: Path)
     _drop_table_quietly(ch_db, table)
 
 
+@pytest.mark.real_engine
 def test_batched_insert_conformance(ch_db: ClickHouseEngineAdapter) -> None:
     """Multi-row batched insert inserts multiple tuples in a single statement."""
     table = "test_batch_ch"

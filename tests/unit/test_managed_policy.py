@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest.mock import patch
 
 import pytest
@@ -63,7 +63,9 @@ class TestManagedPolicyPaths:
             patch.dict(os.environ, {"PROGRAMDATA": r"C:\ProgramData"}),
         ):
             path = get_default_managed_policy_path()
-            assert path == Path(r"C:\ProgramData\unsql\policy.toml")
+            assert PureWindowsPath(path.as_posix()) == PureWindowsPath(
+                r"C:\ProgramData\unsql\policy.toml"
+            )
 
         with patch("sys.platform", "linux"):
             path = get_default_managed_policy_path()

@@ -35,7 +35,7 @@ def _load_env_passwords() -> dict[str, str]:
 
 
 CREDS = _load_env_passwords()
-DB2_PASS = CREDS.get("DB2_TEST_PASSWORD", os.environ.get("DB2_TEST_PASSWORD", "Unsql_Db2_Pass123!"))
+DB2_PASS = CREDS.get("DB2_TEST_PASSWORD", os.environ.get("DB2_TEST_PASSWORD", ""))
 
 
 def _create_db2_adapter() -> Db2EngineAdapter:

@@ -224,6 +224,22 @@ def test_search_path_isolation() -> None:
         adapter_b.disconnect()
 
 
+def test_search_path_accepts_one_quoted_schema(pg_session: PostgresEngineAdapter) -> None:
+    conn = pg_session.raw_connection
+    assert conn is not None
+    conn.execute('CREATE SCHEMA "Sales ""East""";')
+    adapter = PostgresEngineAdapter(create_postgres_context(schema_name='Sales "East"'))
+    try:
+        adapter.connect()
+        result = adapter.execute_unit(
+            "SELECT current_schema() AS schema_name;", _ticket_verified=True
+        )
+        assert result.rows == [{"schema_name": 'Sales "East"'}]
+    finally:
+        adapter.disconnect()
+        conn.execute('DROP SCHEMA "Sales ""East""";')
+
+
 def test_rls_introspection_truth(pg_session: PostgresEngineAdapter) -> None:
     """Row-level security (RLS) flags on tables are detected and introspected honestly (INV-09)."""
     assert pg_session.raw_connection is not None

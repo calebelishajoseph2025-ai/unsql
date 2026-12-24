@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import tomllib
@@ -19,6 +20,23 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = REPO_ROOT / "dist"
 CLIENTS_TUI_DIR = REPO_ROOT / "clients" / "tui"
+MIN_RELEASE_GO = (1, 27, 5)
+
+
+def verify_release_go_version() -> None:
+    """Require a patched compiler before building distributable binaries."""
+    env = dict(os.environ, GOTOOLCHAIN="local")
+    output = subprocess.check_output(
+        ["go", "env", "GOVERSION"],  # noqa: S607
+        cwd=CLIENTS_TUI_DIR,
+        env=env,
+        text=True,
+    ).strip()
+    version = re.fullmatch(r"go(\d+)\.(\d+)\.(\d+)", output)
+    if version is None or tuple(map(int, version.groups())) < MIN_RELEASE_GO:
+        raise RuntimeError(
+            f"Release builds require Go 1.27.5 or newer (GO-2026-7038). Found {output}."
+        )
 
 
 def verify_version_consistency() -> str:
@@ -73,6 +91,7 @@ def build_go_binaries() -> list[Path]:
     ]
     built_paths = []
     env_base = dict(os.environ)
+    env_base["GOTOOLCHAIN"] = "local"
 
     for goos, goarch, out_name in targets:
         out_path = DIST_DIR / out_name
@@ -106,6 +125,7 @@ def generate_sha256_sums(artifacts: list[Path]) -> Path:
 
 
 def main() -> None:
+    verify_release_go_version()
     version = verify_version_consistency()
     print(f"Building UNSQL Release v{version}...")
 

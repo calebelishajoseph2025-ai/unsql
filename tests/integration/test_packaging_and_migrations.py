@@ -17,7 +17,7 @@ from unsql.config.migrations import (
 from unsql.domain.contracts import ConnectionCapabilities, ConnectionContext
 from unsql.domain.errors import ConfigurationError, EngineError
 from unsql.domain.ids import ConnectionID
-from unsql.engines.mssql import MSSQLEngineAdapter
+from unsql.engines.mssql import MSSQLConnectionConfig, MSSQLEngineAdapter
 from unsql.engines.mysql import MySQLEngineAdapter
 from unsql.engines.postgres import PostgresEngineAdapter
 
@@ -56,7 +56,7 @@ def test_missing_driver_actionable_errors() -> None:
         assert "pip install 'unsql[mysql]'" in str(exc_mysql.value)
 
     with patch("unsql.engines.mssql.pyodbc", None):
-        adapter_mssql = MSSQLEngineAdapter(ctx_pg)
+        adapter_mssql = MSSQLEngineAdapter(ctx_pg, MSSQLConnectionConfig(user="unsql_app"))
         with pytest.raises(EngineError) as exc_mssql:
             adapter_mssql.connect()
         assert "pip install 'unsql[mssql]'" in str(exc_mssql.value)
@@ -101,6 +101,7 @@ def test_config_migrations_additive_backup_and_rollback(tmp_path: Path) -> None:
     assert 'schema_version = "1.1"' in config_file.read_text(encoding="utf-8")
 
 
+@pytest.mark.release_artifacts
 def test_release_artifacts_integrity_and_sha256() -> None:
     """Release directory contains wheel, sdist, Go binaries and matching SHA256SUMS.txt."""
     repo_root = Path(__file__).resolve().parent.parent.parent

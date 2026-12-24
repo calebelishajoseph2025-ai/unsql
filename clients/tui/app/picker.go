@@ -8,6 +8,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"unsql/tui/protocol"
 	"unsql/tui/session"
 )
@@ -130,23 +131,22 @@ func (p *ModelPickerState) refilter() {
 
 // Render formats the fixed-height scrollable model picker modal (Packet 10.13(d)).
 func (p *ModelPickerState) Render(width int) string {
-	boxWidth := width
-	if boxWidth < 56 {
-		boxWidth = 56
-	}
-	if boxWidth > 84 {
-		boxWidth = 84
-	}
-	innerW := boxWidth - 2
+	return p.render(width, p.VisibleRows+6)
+}
 
-	headerLeft := "┌─ " + p.Title + " "
-	headerRight := " [Esc] Cancel ─┐"
+func (p *ModelPickerState) render(width, height int) string {
+	boxWidth := max(12, min(84, width))
+	innerW := boxWidth - 2
+	visible := max(1, min(p.VisibleRows, height-6))
+	offset := max(p.ScrollOffset, p.SelectedIndex-visible+1)
+	offset = min(offset, max(0, len(p.FilteredIndices)-visible))
+
+	headerRight := " ─┐"
+	headerLeft := "┌─ " + ansi.Truncate(p.Title, boxWidth-7, "…") + " "
 	midFill := boxWidth - lipgloss.Width(headerLeft) - lipgloss.Width(headerRight)
-	if midFill < 1 {
-		midFill = 1
-	}
 
 	boxLine := func(content string) string {
+		content = ansi.Truncate(content, innerW, "…")
 		cw := lipgloss.Width(content)
 		pad := innerW - cw
 		if pad < 0 {
@@ -156,8 +156,10 @@ func (p *ModelPickerState) Render(width int) string {
 	}
 
 	var lines []string
+	input := p.FilterInput
+	input.SetWidth(max(1, innerW-10))
 	lines = append(lines, StylePrimaryBold.Render(headerLeft)+StyleMuted.Render(strings.Repeat("─", midFill)+headerRight))
-	lines = append(lines, boxLine("  "+StyleSecondary.Render("Filter: ")+StylePrimary.Render(p.FilterInput.View())))
+	lines = append(lines, boxLine("  "+StyleSecondary.Render("Filter: ")+StylePrimary.Render(input.View())))
 	lines = append(lines, StyleMuted.Render("├"+strings.Repeat("─", innerW)+"┤"))
 
 	totalFiltered := len(p.FilteredIndices)
@@ -167,19 +169,19 @@ func (p *ModelPickerState) Render(width int) string {
 			emptyText = "No matching profiles. Configure UNSQL_CONNECTION_PROFILES locally."
 		}
 		lines = append(lines, boxLine("  "+StyleMuted.Render(emptyText)))
-		for i := 1; i < p.VisibleRows; i++ {
+		for i := 1; i < visible; i++ {
 			lines = append(lines, boxLine(""))
 		}
 	} else {
-		for r := 0; r < p.VisibleRows; r++ {
-			itemIdx := p.ScrollOffset + r
+		for r := 0; r < visible; r++ {
+			itemIdx := offset + r
 			if itemIdx < totalFiltered {
 				actualIdx := p.FilteredIndices[itemIdx]
-				modelName := p.AllModels[actualIdx]
+				modelName := displayCell(p.AllModels[actualIdx])
 
 				if itemIdx == p.SelectedIndex {
-					rowText := fmt.Sprintf(" > [%d/%d] %-44s ", itemIdx+1, totalFiltered, modelName)
-					lines = append(lines, boxLine(" "+StylePeachPill.Render(rowText)))
+					rowText := fmt.Sprintf(" > [%d/%d] %s", itemIdx+1, totalFiltered, modelName)
+					lines = append(lines, boxLine(" "+StylePeachPill.Width(innerW-1).Render(ansi.Truncate(rowText, innerW-1, "…"))))
 				} else {
 					rowText := fmt.Sprintf("   [%d/%d] %s", itemIdx+1, totalFiltered, modelName)
 					lines = append(lines, boxLine(StylePrimary.Render(rowText)))
@@ -192,11 +194,14 @@ func (p *ModelPickerState) Render(width int) string {
 
 	lines = append(lines, StyleMuted.Render("├"+strings.Repeat("─", innerW)+"┤"))
 	posMsg := fmt.Sprintf("Scroll: [%d-%d of %d]",
-		p.ScrollOffset+1, min(p.ScrollOffset+p.VisibleRows, totalFiltered), totalFiltered)
+		offset+1, min(offset+visible, totalFiltered), totalFiltered)
 	if totalFiltered == 0 {
 		posMsg = "Scroll: [0 of 0]"
 	}
-	footerLine := fmt.Sprintf("  %s | (up/down: navigate | enter: select | esc: cancel)", posMsg)
+	footerLine := "Esc  Cancel"
+	if innerW >= 34 {
+		footerLine = posMsg + "  ·  Esc  Cancel"
+	}
 	lines = append(lines, boxLine(StyleMuted.Render(footerLine)))
 	lines = append(lines, StyleMuted.Render("└"+strings.Repeat("─", innerW)+"┘"))
 

@@ -115,7 +115,7 @@ def test_all_10_family_oracles_pass_on_sqlite() -> None:
     for case in selected:
         adapter = _create_sqlite_adapter()
         try:
-            seed_benchmark_database(adapter)
+            seed_benchmark_database(adapter, case=case)
             outputs = _run_case_steps_with_undeclared_guard(case, adapter)
             verdict = evaluate_case_oracle(case, adapter, outputs)
             assert verdict.passed is True, f"{case.case_id} failed oracle: {verdict.failures}"

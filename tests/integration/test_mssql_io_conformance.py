@@ -12,61 +12,23 @@ from __future__ import annotations
 import csv
 import io
 import json
-import os
 from pathlib import Path
 
 import pytest
 
+from tests.mssql_target import create_mssql_test_adapter
 from tests.unit.test_io_import_executor import _make_gateway
-from unsql.domain.contracts import Actor, ConnectionCapabilities, ConnectionContext
+from unsql.domain.contracts import Actor
 from unsql.domain.errors import EngineError
-from unsql.domain.ids import ConnectionID
-from unsql.engines.mssql import MSSQLConnectionConfig, MSSQLEngineAdapter
+from unsql.engines.mssql import MSSQLEngineAdapter
 from unsql.io.exporter import ExportFormat, export_query_results
 from unsql.io.paths import PathPolicy
 from unsql.io.schema_proposal import LogicalColumnType, sql_type_for_engine
 
-MSSQL_HOST = "127.0.0.1"
-MSSQL_PORT = 1433
-MSSQL_PASS = os.environ.get("MSSQL_TEST_PASSWORD", "Unsql_MSSQL_Pass123!")
-
-
-def _create_mssql_adapter() -> MSSQLEngineAdapter:
-    os.environ["UNSQL_TEST_ALLOW_SA"] = "1"
-    config = MSSQLConnectionConfig(
-        host=MSSQL_HOST,
-        port=MSSQL_PORT,
-        user="sa",
-        password=MSSQL_PASS,
-        database="master",
-        schema_name="dbo",
-        trust_server_certificate=True,
-    )
-    caps = ConnectionCapabilities(
-        transactional_ddl=True,
-        savepoints=True,
-        cancellation=True,
-        preview_rollback_safe=True,
-        write_observation=True,
-    )
-    context = ConnectionContext(
-        connection_id=ConnectionID.generate().value,
-        engine="mssql",
-        server_version="2022",
-        database_name="master",
-        schema_name="dbo",
-        role_name="sa",
-        read_only=False,
-        policy_set_id="pol_default",
-        capabilities=caps,
-        secret_references={"password": "env:MSSQL_TEST_PASSWORD"},
-    )
-    return MSSQLEngineAdapter(context=context, config=config)
-
 
 @pytest.fixture
 def mssql_db() -> MSSQLEngineAdapter:
-    ad = _create_mssql_adapter()
+    ad = create_mssql_test_adapter()
     try:
         ad.connect()
     except Exception as exc:
@@ -75,6 +37,7 @@ def mssql_db() -> MSSQLEngineAdapter:
     ad.disconnect()
 
 
+@pytest.mark.real_engine
 def test_csv_export_neutralizes_formula_injection(
     mssql_db: MSSQLEngineAdapter, tmp_path: Path
 ) -> None:
@@ -140,6 +103,7 @@ def test_csv_export_neutralizes_formula_injection(
     assert rows[5][1] == "Safe payload"
 
 
+@pytest.mark.real_engine
 def test_json_export_conformance(mssql_db: MSSQLEngineAdapter, tmp_path: Path) -> None:
     """JSON export produces compliant structure without formula mangling (D-99)."""
     mssql_db.execute_unit(
@@ -182,6 +146,7 @@ def test_json_export_conformance(mssql_db: MSSQLEngineAdapter, tmp_path: Path) -
     assert data["rows"][1]["title"] == "Beta"
 
 
+@pytest.mark.real_engine
 def test_mid_batch_dml_rollback_on_conflict(mssql_db: MSSQLEngineAdapter) -> None:
     """Mid-batch error in a DML transaction cleanly rolls back all preceding rows (INV-04)."""
     mssql_db.execute_unit(

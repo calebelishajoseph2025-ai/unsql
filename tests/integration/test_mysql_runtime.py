@@ -109,6 +109,7 @@ def _create_gateway(
 
 
 @pytest.mark.parametrize("engine_type", ["mariadb", "mysql"])
+@pytest.mark.real_engine
 def test_gateway_read_execution(tmp_path: Path, engine_type: str) -> None:
     """SELECT query executes seamlessly through the gateway without prompt."""
     gw, adapter = _create_gateway(tmp_path, engine_type, mode="ask-on-mutation")
@@ -121,6 +122,7 @@ def test_gateway_read_execution(tmp_path: Path, engine_type: str) -> None:
 
 
 @pytest.mark.parametrize("engine_type", ["mariadb", "mysql"])
+@pytest.mark.real_engine
 def test_gateway_mode_blocks_writes(tmp_path: Path, engine_type: str) -> None:
     """Read-only mode blocks mutation statements fail-closed before execution."""
     gw, adapter = _create_gateway(tmp_path, engine_type, mode="read-only")
@@ -133,6 +135,7 @@ def test_gateway_mode_blocks_writes(tmp_path: Path, engine_type: str) -> None:
 
 
 @pytest.mark.parametrize("engine_type", ["mariadb", "mysql"])
+@pytest.mark.real_engine
 def test_gateway_approval_flow(tmp_path: Path, engine_type: str) -> None:
     """Approval broker approval allows mutation, while broker denial blocks mutation."""
     # 1. Denying broker blocks write

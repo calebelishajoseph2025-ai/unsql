@@ -352,12 +352,6 @@ class Db2EngineAdapter(EngineAdapter):
 
     def connect(self) -> None:
         """Establish connection to IBM Db2."""
-        if ibm_db_dbi is None:
-            raise EngineError(
-                message="ibm_db / ibm_db_dbi driver is not installed",
-                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
-            )
-
         user = self.config.user
         env_allow = os.environ.get("UNSQL_TEST_ALLOW_DB2INST1", "").strip().lower() in (
             "1",
@@ -368,6 +362,12 @@ class Db2EngineAdapter(EngineAdapter):
             raise PolicyError(
                 message="Refusing connection as privileged role 'db2inst1' on IBM Db2 (D-165)",
                 error_code=ErrorCode.POLICY_DENIED,
+            )
+
+        if ibm_db_dbi is None:
+            raise EngineError(
+                message="ibm_db / ibm_db_dbi driver is not installed",
+                error_code=ErrorCode.ENGINE_CONNECT_FAILED,
             )
 
         try:

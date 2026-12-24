@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func displayCell(cell any) string {
@@ -206,12 +207,12 @@ func (g *GridModel) Render(availWidth int) string {
 			colW = 1
 		}
 
-		addedW := colW
+		addedW := min(colW, max(1, availWidth-cursorPrefixLen))
 		if len(fittedCols) > 0 {
 			addedW += 3 // 3ch whitespace gap between columns (EXECUTION.md §1.3)
 		}
 
-		if len(fittedCols) > 0 && availWidth > 40 && currentW+cursorPrefixLen+addedW > availWidth {
+		if len(fittedCols) > 0 && currentW+cursorPrefixLen+addedW > availWidth {
 			break
 		}
 
@@ -241,7 +242,7 @@ func (g *GridModel) Render(availWidth int) string {
 		if colW < 1 {
 			colW = 1
 		}
-		visColWidths[i] = colW
+		visColWidths[i] = min(colW, max(1, availWidth-cursorPrefixLen))
 		upperCol := strings.ToUpper(strings.TrimSpace(g.Columns[c]))
 		if upperCol == "ID" && i == 0 {
 			// Primary ID column is left-anchored per EXECUTION.md §4.5
@@ -260,8 +261,8 @@ func (g *GridModel) Render(availWidth int) string {
 		if i > 0 {
 			b.WriteString("   ")
 		}
-		colName := g.Columns[c]
 		w := visColWidths[i]
+		colName := ansi.Truncate(g.Columns[c], w, "…")
 		pad := w - lipgloss.Width(colName)
 		if pad < 0 {
 			pad = 0
@@ -285,9 +286,7 @@ func (g *GridModel) Render(availWidth int) string {
 		}
 		tableContentWidth += w
 	}
-	if tableContentWidth < 24 {
-		tableContentWidth = 24
-	}
+	tableContentWidth = min(max(24, tableContentWidth), max(1, availWidth-cursorPrefixLen))
 	b.WriteString("  ")
 	b.WriteString(StyleMuted.Render(strings.Repeat("─", tableContentWidth)))
 	b.WriteString("\n")
@@ -314,6 +313,7 @@ func (g *GridModel) Render(availWidth int) string {
 				val = row[c]
 			}
 			w := visColWidths[i]
+			val = ansi.Truncate(val, w, "…")
 			pad := w - lipgloss.Width(val)
 			if pad < 0 {
 				pad = 0
@@ -352,7 +352,10 @@ func (g *GridModel) Render(availWidth int) string {
 		navTracker += fmt.Sprintf(" (showing rows %d-%d of %d; PgUp/PgDn to page)", rowStart, rowEnd, totalRows)
 	}
 
-	actionsHint := "[Enter] Inspect · [x] Export"
+	actionsHint := "[↑] Browse · Ctrl+E Export"
+	if g.HasFocus {
+		actionsHint = "Enter Inspect · x Export · Esc Query"
+	}
 	spacePad := tableContentWidth - lipgloss.Width(navTracker) - lipgloss.Width(actionsHint)
 	if spacePad < 2 {
 		spacePad = 2
@@ -378,11 +381,11 @@ func formatStatusCell(text string, isSelected bool, mode string) string {
 	case strings.Contains(text, "○"):
 		return strings.Replace(text, "○", StyleSecondary.Render("○"), 1)
 	case trimmed == "active":
-		return strings.Replace(text, "active", StyleSuccess.Render("●")+" "+StylePrimary.Render("active"), 1)
+		return StyleSuccess.Render(text)
 	case trimmed == "pending":
-		return strings.Replace(text, "pending", StyleWarning.Render("▲")+" "+StylePrimary.Render("pending"), 1)
+		return StyleWarning.Render(text)
 	case trimmed == "completed":
-		return strings.Replace(text, "completed", StyleSecondary.Render("○")+" "+StyleSecondary.Render("completed"), 1)
+		return StyleSecondary.Render(text)
 	}
 	if isSelected {
 		return StylePrimaryBold.Render(text)
@@ -444,106 +447,49 @@ func isNumericValue(val string) bool {
 	return true
 }
 
-// RenderRecordInspector renders the centered 2-column Key-Value Record Inspector modal
-// on elevated surface #1A1D24 (EXECUTION.md §3.3).
+// RenderRecordInspector shows column values in their original order.
 func RenderRecordInspector(columns []string, row []string, rowIndex, totalRows, width int) string {
-	boxWidth := width - 6
-	if boxWidth < 56 {
-		boxWidth = 56
-	}
-	if boxWidth > 88 {
-		boxWidth = 88
-	}
-	innerW := boxWidth - 2
+	return renderRecordInspector(columns, row, rowIndex, totalRows, width, 0, 0)
+}
 
-	headerLeft := fmt.Sprintf("┌─ Order Details: Row %d of %d ", rowIndex+1, totalRows)
-	headerRight := " [Esc] Close · [y] Copy ─┐"
-	midFill := boxWidth - lipgloss.Width(headerLeft) - lipgloss.Width(headerRight)
-	if midFill < 1 {
-		midFill = 1
-	}
-
-	overlayBg := lipgloss.NewStyle().Background(BgOverlay)
-	overlayKey := lipgloss.NewStyle().Foreground(FgSecondary).Background(BgOverlay)
-	overlayVal := lipgloss.NewStyle().Foreground(FgPrimary).Background(BgOverlay).Bold(true)
-	overlayHint := lipgloss.NewStyle().Foreground(FgMuted).Background(BgOverlay)
-
-	var b strings.Builder
-	b.WriteString(StyleMuted.Render(headerLeft + strings.Repeat("─", midFill) + headerRight))
-	b.WriteString("\n")
-
-	blankOverlayRow := StyleMuted.Render("│") + overlayBg.Render(strings.Repeat(" ", innerW)) + StyleMuted.Render("│\n")
-	b.WriteString(blankOverlayRow)
-
-	half := (len(columns) + 1) / 2
-	leftCols := columns[:half]
-	rightCols := columns[half:]
-	colHalfW := (innerW - 4) / 2
-
-	for i := 0; i < half; i++ {
-		leftKey := leftCols[i] + ":"
-		leftVal := ""
+func recordInspectorFields(columns []string, row []string, width int) []string {
+	inner := max(1, width-4)
+	var fields []string
+	for i, column := range columns {
+		value := ""
 		if i < len(row) {
-			leftVal = row[i]
+			value = row[i]
 		}
-		if len(leftVal) > colHalfW-16 && colHalfW > 18 {
-			leftVal = leftVal[:colHalfW-16]
-		}
-		leftKeyFormatted := fmt.Sprintf("%-15s ", leftKey)
-		leftPad := colHalfW - len(leftKeyFormatted) - lipgloss.Width(leftVal)
-		if leftPad < 1 {
-			leftPad = 1
-		}
-		leftCell := overlayBg.Render("  ") +
-			overlayKey.Render(leftKeyFormatted) +
-			overlayVal.Render(leftVal) +
-			overlayBg.Render(strings.Repeat(" ", leftPad))
-
-		rightCell := ""
-		rightRawW := 0
-		if i < len(rightCols) {
-			rightKey := rightCols[i] + ":"
-			rightVal := ""
-			if half+i < len(row) {
-				rightVal = row[half+i]
-			}
-			if len(rightVal) > colHalfW-16 && colHalfW > 18 {
-				rightVal = rightVal[:colHalfW-16]
-			}
-			rightKeyFormatted := fmt.Sprintf("%-15s ", rightKey)
-			rightCell = overlayKey.Render(rightKeyFormatted) + overlayVal.Render(rightVal)
-			rightRawW = len(rightKeyFormatted) + lipgloss.Width(rightVal)
-		}
-
-		totalRowW := 2 + colHalfW + rightRawW
-		remPad := innerW - totalRowW
-		if remPad < 0 {
-			remPad = 0
-		}
-
-		b.WriteString(StyleMuted.Render("│"))
-		b.WriteString(leftCell)
-		b.WriteString(rightCell)
-		b.WriteString(overlayBg.Render(strings.Repeat(" ", remPad)))
-		b.WriteString(StyleMuted.Render("│\n"))
+		fields = append(fields, strings.Split(ansi.Wrap(displayCell(column)+": "+displayCell(value), inner, ""), "\n")...)
 	}
+	return fields
+}
 
-	b.WriteString(blankOverlayRow)
-
-	hints := "  [j/k] Next/Prev Row          [y] Copy JSON          [c] Copy SQL          [Esc]"
-	if len(hints) > innerW {
-		hints = "  [j/k] Row   [y] Copy JSON   [c] Copy SQL   [Esc] Close"
+func recordInspectorPage(fields []string, height int) int {
+	if height > 0 {
+		return min(len(fields), max(1, height-5))
 	}
-	padHints := innerW - lipgloss.Width(hints)
-	if padHints < 0 {
-		padHints = 0
-	}
-	b.WriteString(StyleMuted.Render("│"))
-	b.WriteString(overlayHint.Render(hints + strings.Repeat(" ", padHints)))
-	b.WriteString(StyleMuted.Render("│\n"))
+	return len(fields)
+}
 
-	b.WriteString(StyleMuted.Render("└" + strings.Repeat("─", innerW) + "┘\n"))
-	return b.String()
+func renderRecordInspector(columns []string, row []string, rowIndex, totalRows, width, height, offset int) string {
+	if height > 0 && height < 6 {
+		return "Esc  Back"
+	}
+	inner := max(1, width-4)
+	fields := recordInspectorFields(columns, row, width)
+	page := recordInspectorPage(fields, height)
+	start := min(max(0, offset), len(fields)-page)
+	end := start + page
+	header := fmt.Sprintf("Order Details: Row %d of %d", rowIndex+1, totalRows)
+	lines := []string{centerLine(StylePlan.Render(header), inner)}
+	lines = append(lines, fields[start:end]...)
+	if page < len(fields) {
+		lines = append(lines, StyleMuted.Render(fmt.Sprintf("PgUp/PgDn  Fields  %d–%d/%d", start+1, end, len(fields))))
+	}
+	lines = append(lines, StyleMuted.Render(ansi.Truncate("↑/↓  Row   y  Copy JSON   Esc  Back", inner, "…")))
+	return lipgloss.NewStyle().Width(width).Padding(0, 1).Border(lipgloss.NormalBorder()).
+		BorderForeground(ColorPlan).Render(strings.Join(lines, "\n"))
 }
 
 // RenderTable renders tabular SQL results as a whitespace-aligned table.

@@ -5,9 +5,43 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"unsql/tui/protocol"
 	"unsql/tui/session"
 )
+
+func TestCompactPickerKeepsSelectionAndExitVisible(t *testing.T) {
+	picker := NewModelPickerState([]string{"first", "second", "third", strings.Repeat("名", 30)})
+	for i := 0; i < 3; i++ {
+		_, _, _ = picker.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	}
+	view := picker.render(30, 8)
+	if lipgloss.Width(view) != 30 || lipgloss.Height(view) != 8 {
+		t.Fatalf("picker overflowed its bounds: %q", view)
+	}
+	if !strings.Contains(view, "> [4/4]") || !strings.Contains(view, "Esc  Cancel") {
+		t.Fatalf("selection or escape hint is hidden: %q", view)
+	}
+}
+
+func TestPasteRoutesToFocusedModal(t *testing.T) {
+	m := New(session.NewMockSession())
+	m.Input.SetValue("unfinished query")
+	m.ActiveModelPicker = NewModelPickerState([]string{"first", "second"})
+	updated, _ := m.Update(tea.PasteMsg{Content: "second"})
+	m = updated.(Model)
+	if m.Input.Value() != "unfinished query" || m.ActiveModelPicker.FilterInput.Value() != "second" {
+		t.Fatal("paste was not scoped to the active picker")
+	}
+	m.ActiveModelPicker = nil
+	m.PendingApproval = NewApprovalState(&protocol.ApprovalRequestFrame{RequiresTypedConfirmation: true})
+	m.State = StateAwaitingApproval
+	updated, _ = m.Update(tea.PasteMsg{Content: "confirm_sample"})
+	m = updated.(Model)
+	if m.PendingApproval.TypedInput.Value() != "confirm_sample" || m.PendingApproval.Choice != "deny" {
+		t.Fatal("pasting a confirmation did not preserve the selected decision")
+	}
+}
 
 func TestModelPickerFixed7RowsAndScrollPosition(t *testing.T) {
 	// 8 models available

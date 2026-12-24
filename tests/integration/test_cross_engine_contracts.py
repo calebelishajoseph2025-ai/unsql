@@ -255,7 +255,7 @@ def test_cross_engine_capabilities_no_lowest_common_denominator() -> None:
 
     # 3. Supported languages: PostgreSQL includes plpgsql, SQLite is sql only
     assert "plpgsql" in pg_adapter.capabilities.supported_languages
-    assert sqlite_adapter.capabilities.supported_languages == ["sql"]
+    assert sqlite_adapter.capabilities.supported_languages == ["sql", "sqlite_trigger"]
 
     # 4. Default schemas differ
     assert sqlite_adapter.capabilities.default_schema == "main"

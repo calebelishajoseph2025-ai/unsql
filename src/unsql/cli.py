@@ -12,7 +12,9 @@ import argparse
 import io
 import json
 import os
+import shutil
 import sqlite3
+import subprocess
 import sys
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -86,9 +88,9 @@ def build_cli_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Terminal UI Client (D-168):\n"
-            "  unsql ui                        Launch or show how to start the Go terminal UI\n"
+            "  unsql                           Launch the Go terminal UI\n"
             "  unsql-tui                       Direct executable command\n"
-            "  go run ./clients/tui            Run terminal client from source\n\n"
+            "  go -C clients/tui run .         Run terminal client from source\n\n"
             "UI Server (Core Protocol Stdio):\n"
             "  unsql ui-server                 Start local UI stdio protocol server\n"
         ),
@@ -688,10 +690,10 @@ def _handle_ui(
     """Print instructions on how to start the Go terminal UI client (D-168, Packet 10.12)."""
     out.write(
         "UNSQL Terminal UI is a native Go client communicating over local stdio (D-168).\n\n"
-        "To start the client:\n"
-        "  1. Installed binary:   unsql-tui\n"
-        "  2. Run from source:    go run ./clients/tui\n"
-        "  3. Custom core binary: UNSQL_CORE=unsql unsql-tui\n\n"
+        "To start the client in a terminal:\n"
+        "  1. Installed launcher: unsql\n"
+        "  2. Direct binary:       unsql-tui\n"
+        "  3. Run from source:     go -C clients/tui run .\n\n"
         "To start the core UI server directly:\n"
         "  unsql ui-server\n"
     )
@@ -815,6 +817,8 @@ def run_cli(
 def main(argv: Sequence[str] | None = None) -> int:
     """Standard console script entry point."""
     raw_args = list(argv) if argv is not None else sys.argv[1:]
+    if (not raw_args or raw_args == ["ui"]) and sys.stdin.isatty() and sys.stdout.isatty():
+        return _launch_terminal()
     if raw_args and raw_args[0] == "ui-server":
         parser = build_cli_parser()
         parsed = parser.parse_args(raw_args)
@@ -830,3 +834,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     if err:
         sys.stderr.write(err)
     return code
+
+
+def _launch_terminal() -> int:
+    filename = "unsql-tui.exe" if os.name == "nt" else "unsql-tui"
+    sibling = Path(sys.executable).with_name(filename)
+    binary = str(sibling) if sibling.is_file() else shutil.which(filename)
+    if not binary:
+        sys.stderr.write(
+            "UNSQL terminal client is missing. Install unsql-tui on PATH, "
+            "or build it beside the Python executable. See README.md.\n"
+        )
+        return 1
+    env = dict(os.environ)
+    env["UNSQL_CORE_PYTHON"] = sys.executable
+    try:
+        return subprocess.call([binary], env=env)  # noqa: S603
+    except OSError:
+        sys.stderr.write("Could not start the UNSQL terminal client. Check its installation.\n")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

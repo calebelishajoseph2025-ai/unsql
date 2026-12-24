@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import sqlite3
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,7 +23,8 @@ def test_doctor_diagnostics_collection(tmp_path: Path) -> None:
 
     # Check driver entries
     engine_names = {d.engine for d in report.drivers}
-    assert "sqlite" in engine_names
+    sqlite = next(d for d in report.drivers if d.engine == "sqlite")
+    assert sqlite.version == sqlite3.sqlite_version
     assert "postgres" in engine_names
     assert "duckdb" in engine_names
     assert "clickhouse" in engine_names

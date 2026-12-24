@@ -2,14 +2,85 @@ package app
 
 import (
 	"fmt"
+	"image/color"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/exp/teatest/v2"
 	"unsql/tui/protocol"
 	"unsql/tui/session"
 )
+
+func TestCommandPanelScrollReversesImmediatelyAtEnd(t *testing.T) {
+	panel := commandPanel{output: "a\nb\nc\nd\ne\nf"}
+	for i := 0; i < 25; i++ {
+		panel.scroll(60, 10, 1)
+	}
+	if panel.offset != 3 {
+		t.Fatalf("offset past end: %d", panel.offset)
+	}
+	panel.scroll(60, 10, -1)
+	if panel.offset != 2 {
+		t.Fatalf("scroll did not reverse at end: %d", panel.offset)
+	}
+}
+
+func TestInspectorPagesWrappedFieldsAndReversesAtEnd(t *testing.T) {
+	m := New(session.NewMockSession())
+	m.Width, m.Height = 46, 13
+	m.Focus = FocusInspector
+	m.Grid = NewGridModel([]string{"notes"}, [][]string{{strings.Repeat("wide field ", 45)}}, "plan")
+	for i := 0; i < 20; i++ {
+		updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+		m = updated.(Model)
+	}
+	previous := m.InspectorOffset
+	updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyPgUp})
+	m = updated.(Model)
+	if previous == 0 || m.InspectorOffset >= previous {
+		t.Fatal("PgUp did not immediately move the inspector back from its final page")
+	}
+}
+
+func TestDialogAndSurfaceStayInsideTerminal(t *testing.T) {
+	m := New(session.NewMockSession())
+	m.Width, m.Height = 60, 18
+	m.State = StateAwaitingApproval
+	m.PendingApproval = NewApprovalState(&protocol.ApprovalRequestFrame{
+		StatementSQL: "INSERT INTO shipments VALUES (" + strings.Repeat("名", 300) + ",\n'END_OF_STATEMENT')",
+	})
+	for i := 0; i < 5; i++ {
+		for _, line := range strings.Split(m.View().Content, "\n") {
+			if lipgloss.Width(line) > m.Width {
+				t.Fatalf("dialog exceeded the terminal width: %q", ansi.Strip(line))
+			}
+		}
+		dialog := ansi.Strip(m.overlay(m.Width, m.Height))
+		if !strings.Contains(dialog, ">> [ DENY ] <<") || lipgloss.Height(dialog) > m.Height-2 {
+			t.Fatalf("dialog hid the decision controls: %s", dialog)
+		}
+		if strings.Contains(dialog, "END_OF_STATEMENT") {
+			break
+		}
+		updated, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyPgDown})
+		m = updated.(Model)
+		if i == 4 {
+			t.Fatal("could not scroll to the end of the statement")
+		}
+	}
+
+	line := StylePlan.Render("SELECT") + "   " + StylePrimary.Render("name")
+	canvas := lipgloss.NewCanvas(20, 1).Compose(lipgloss.NewLayer(fillSurface(line, 20, BgContainer)))
+	for x := 0; x < 20; x++ {
+		bg := canvas.CellAt(x, 0).Style.Bg
+		if bg == nil || color.NRGBAModel.Convert(bg) != color.NRGBAModel.Convert(BgContainer) {
+			t.Fatalf("background dropped at cell %d", x)
+		}
+	}
+}
 
 func TestRenderTableFormatAndWindowing(t *testing.T) {
 	cols := []string{"id", "username", "department"}
@@ -265,7 +336,7 @@ func TestTeatestLayoutGoldenFrames(t *testing.T) {
 	m80x24.ActiveModel = "nvidia/nemotron-3-ultra-550b-a55b"
 
 	tm := teatest.NewTestModel(t, m80x24, teatest.WithInitialTermSize(80, 24))
-	tm.Send(tea.KeyPressMsg{Code: 'q', Text: "q"})
+	tm.Send(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl})
 	tm.WaitFinished(t)
 
 	// Compact mode (<80x24, e.g. 60x18)

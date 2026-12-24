@@ -9,6 +9,22 @@ import (
 	"unsql/tui/session"
 )
 
+func TestConnectionChangeClearsOldResultsAndKeepsDraft(t *testing.T) {
+	m := New(session.NewMockSession())
+	m.ConnectionID, m.DatabaseName = "previous", "old_database"
+	m.Stage, m.Focus = StageWorkstation, FocusInspector
+	m.LastSQL = "SELECT private_value"
+	m.LastPrompt = "old request"
+	m.Cards = []Card{{Type: CardTable, Columns: []string{"private_value"}, Rows: [][]string{{"old row"}}}}
+	m.Grid = NewGridModel(m.Cards[0].Columns, m.Cards[0].Rows, "plan")
+	m.Input.SetValue("draft")
+	m.handleCoreFrame(&protocol.StatusFrame{ConnectionID: "current", DatabaseName: "next_database", Mode: "plan"})
+	if m.Stage != StageHome || m.Focus != FocusInput || m.Grid.TotalRows() != 0 ||
+		len(m.Cards) != 0 || m.findLatestSQLCode() != "" || m.Input.Value() != "draft" {
+		t.Fatal("connection switch kept old workspace data or lost the editor draft")
+	}
+}
+
 // TestTabPlanBuildToggle verifies that pressing Tab toggles workflow mode between
 // "plan" and "build" and dispatches a CommandFrame to the core while staying on StageHome (D-115, HOMESCREEN.md §5.1).
 func TestTabPlanBuildToggle(t *testing.T) {

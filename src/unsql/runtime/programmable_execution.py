@@ -33,7 +33,7 @@ from unsql.domain.errors import ErrorCode, PolicyError
 from unsql.domain.ids import ApprovalID, SessionID, StepID, TurnID
 from unsql.domain.tickets import mint_execution_ticket
 from unsql.engines.base import EngineAdapter
-from unsql.engines.introspection import compute_sha256
+from unsql.engines.introspection import compute_sha256, quote_sqlite_identifier
 from unsql.events.audit import AuditWriter
 from unsql.events.bus import Event, EventBus
 from unsql.policy.broker import ApprovalBroker, ApprovalRequest, ApprovalResponse
@@ -620,15 +620,16 @@ class ProgrammableExecutionCoordinator:
                 error_code=ErrorCode.ENGINE_CONNECT_FAILED,
             )
 
-        snapshot = self.adapter.introspect()
-        all_tables = [t.name for t in snapshot.tables]
-        before_rows: dict[str, list[Any]] = {}
-        for tbl in all_tables:
-            cur = conn.execute(f'SELECT * FROM "{tbl}";')  # noqa: S608
-            before_rows[tbl.lower()] = cur.fetchall()
-
         self.adapter.begin()
         try:
+            all_tables = [table.name for table in self.adapter.introspect().tables]
+            before_rows: dict[str, list[Any]] = {}
+            for tbl in all_tables:
+                quoted = quote_sqlite_identifier(tbl)
+                query = f"SELECT * FROM main.{quoted};"  # noqa: S608
+                with contextlib.closing(conn.execute(query)) as cur:
+                    before_rows[tbl.lower()] = cur.fetchall()
+
             ticket = mint_execution_ticket(
                 statement_fingerprint=source_sha256,
                 parameter_digest="",
@@ -650,8 +651,10 @@ class ProgrammableExecutionCoordinator:
             undeclared_tables: list[str] = []
             for tbl in all_tables:
                 t_low = tbl.lower()
-                cur = conn.execute(f'SELECT * FROM "{tbl}";')  # noqa: S608
-                after = cur.fetchall()
+                quoted = quote_sqlite_identifier(tbl)
+                query = f"SELECT * FROM main.{quoted};"  # noqa: S608
+                with contextlib.closing(conn.execute(query)) as cur:
+                    after = cur.fetchall()
                 if after != before_rows.get(t_low, []) and t_low not in allowed_write_set:
                     undeclared_tables.append(tbl)
 

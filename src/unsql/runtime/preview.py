@@ -10,7 +10,6 @@ Implements D-122, D-145 (items 3, 4, 5, 6), and INV-05, INV-09, INV-11:
   - Schema fingerprint baseline comparison inside transaction.
 - SQLite static write set observation:
   - Exact static write set from target and closure of trigger bodies (depth cap 32).
-  - PRAGMA recursive_triggers = OFF.
   - Before/after row-count confirmation and total_changes() cross-check.
 - Acknowledge rollback by driver or mark outcome_unknown.
 """
@@ -29,6 +28,7 @@ from unsql.domain.contracts import (
     TableDelta,
 )
 from unsql.engines.base import EngineAdapter
+from unsql.engines.introspection import quote_sqlite_identifier
 from unsql.sql.analyzer import analyze_statement
 from unsql.sql.outline_analyzer import OutlineAnalyzer
 from unsql.sql.parser import parse_statement
@@ -580,76 +580,42 @@ class PreviewRunner:
                 depth += 1
 
         cursor = raw_conn.cursor()
-        cursor.execute("PRAGMA recursive_triggers = OFF;")
-
-        counts_before: dict[str, int] = {}
-        for tbl in sorted(write_set):
-            with contextlib.suppress(Exception):
-                cursor.execute(f'SELECT COUNT(*) FROM "{tbl}";')  # noqa: S608
-                row = cursor.fetchone()
-                counts_before[tbl] = int(row[0]) if row else 0
-
-        cursor.execute("SELECT total_changes();")
-        tc_row = cursor.fetchone()
-        tc_before = int(tc_row[0]) if tc_row else 0
-
-        fp_before = adapter.introspect().schema_fingerprint
-
-        cursor.execute("BEGIN IMMEDIATE;")
-        counts_after: dict[str, int] = {}
-        tc_after = tc_before
-        fp_after = fp_before
+        fp_before = ""
+        owns_transaction = False
         rolled_back = False
 
         try:
+            cursor.execute("BEGIN IMMEDIATE;")
+            owns_transaction = True
+            snapshot_before = adapter.introspect()
+            fp_before = snapshot_before.schema_fingerprint
+            counts_before = self._sqlite_table_counts(cursor, snapshot_before, write_set)
+            tc_before = raw_conn.total_changes
+
             sql_to_run = (
                 sql or getattr(analyzed, "canonical_sql", None) or getattr(analyzed, "raw_sql", "")
             )
             cursor.execute(sql_to_run, parameters or {})
 
-            for tbl in sorted(write_set):
-                with contextlib.suppress(Exception):
-                    cursor.execute(f'SELECT COUNT(*) FROM "{tbl}";')  # noqa: S608
-                    row = cursor.fetchone()
-                    counts_after[tbl] = int(row[0]) if row else 0
-
-            cursor.execute("SELECT total_changes();")
-            tc_row = cursor.fetchone()
-            tc_after = int(tc_row[0]) if tc_row else tc_before
-
-            fp_after = adapter.introspect().schema_fingerprint
+            snapshot_after = adapter.introspect()
+            fp_after = snapshot_after.schema_fingerprint
+            counts_after = self._sqlite_table_counts(cursor, snapshot_after, write_set)
+            tc_diff = raw_conn.total_changes - tc_before
 
             cursor.execute("ROLLBACK;")
             rolled_back = True
 
-            # Verify post-rollback counts match before
-            for tbl, c_before in counts_before.items():
-                cursor.execute(f'SELECT COUNT(*) FROM "{tbl}";')  # noqa: S608
-                row = cursor.fetchone()
-                cur_count = int(row[0]) if row else 0
-                if cur_count != c_before:
-                    return PreviewResult(
-                        status="outcome_unknown",
-                        is_observed=False,
-                        rolled_back=False,
-                        table_deltas=[],
-                        total_rows_affected=0,
-                        total_changes=0,
-                        schema_fingerprint_before=fp_before,
-                        schema_fingerprint_after=fp_after,
-                        schema_changed=False,
-                        notices=[],
-                        sequence_advances=[],
-                        duration_ms=(time.perf_counter() - start_time) * 1000.0,
-                        execution_time_ms=(time.perf_counter() - start_time) * 1000.0,
-                        error=f"Rollback verification failed on table '{tbl}'",
-                        failure_reason=f"Rollback verification failed on table '{tbl}'",
-                    )
+            restored = adapter.introspect()
+            if (
+                restored.schema_fingerprint != fp_before
+                or self._sqlite_table_counts(cursor, restored, write_set) != counts_before
+            ):
+                raise RuntimeError("SQLite state did not match the preview baseline after rollback")
 
             deltas: list[TableDelta] = []
             total_delta_rows = 0
             for tbl, c_before in counts_before.items():
-                c_after = counts_after.get(tbl, c_before)
+                c_after = counts_after[tbl]
                 diff = c_after - c_before
                 if diff > 0:
                     deltas.append(
@@ -678,48 +644,36 @@ class PreviewRunner:
                     )
                     total_delta_rows += abs(diff)
 
-            tc_diff = max(0, tc_after - tc_before)
-            if tc_diff > 0 and total_delta_rows == 0 and write_set:
-                for tbl in sorted(write_set):
-                    deltas.append(
-                        TableDelta(
-                            table_name=tbl,
-                            inserted=0,
-                            updated=tc_diff,
-                            deleted=0,
-                            inserts=0,
-                            updates=tc_diff,
-                            deletes=0,
-                        )
-                    )
-                    total_delta_rows += tc_diff
-                    break
+            observed = tc_diff <= total_delta_rows
+            reason = None if observed else "SQLite row counts do not attribute every change to a table."
 
             duration_ms = (time.perf_counter() - start_time) * 1000.0
             schema_changed = fp_before != fp_after
 
             return PreviewResult(
-                status="observed",
-                is_observed=True,
+                status="observed" if observed else "unobserved",
+                is_observed=observed,
                 rolled_back=True,
                 table_deltas=deltas,
-                total_rows_affected=total_delta_rows,
+                total_rows_affected=max(total_delta_rows, tc_diff),
                 total_changes=tc_diff,
                 schema_fingerprint_before=fp_before,
                 schema_fingerprint_after=fp_after,
                 schema_changed=schema_changed,
-                notices=[],
+                notices=[reason] if reason else [],
                 sequence_advances=[],
                 duration_ms=duration_ms,
                 execution_time_ms=duration_ms,
                 error=None,
-                failure_reason=None,
+                failure_reason=reason,
             )
 
         except Exception as exc:
             try:
-                cursor.execute("ROLLBACK;")
-                rolled_back = True
+                if owns_transaction and not rolled_back:
+                    if raw_conn.in_transaction:
+                        cursor.execute("ROLLBACK;")
+                    rolled_back = True
             except Exception:
                 return PreviewResult(
                     status="outcome_unknown",
@@ -758,3 +712,17 @@ class PreviewRunner:
             )
         finally:
             cursor.close()
+
+    @staticmethod
+    def _sqlite_table_counts(
+        cursor: Any, snapshot: SchemaSnapshot, write_set: set[str]
+    ) -> dict[str, int]:
+        tables = {table.name.lower(): table.name for table in snapshot.tables}
+        counts = dict.fromkeys(sorted(write_set), 0)
+        for target in counts:
+            name = tables.get(target, tables.get(target.removeprefix("main.")))
+            if name is not None:
+                quoted = quote_sqlite_identifier(name)
+                row = cursor.execute(f"SELECT COUNT(*) FROM main.{quoted};").fetchone()  # noqa: S608
+                counts[target] = int(row[0])
+        return counts

@@ -131,7 +131,7 @@ def test_provider_error_messages_scrubbed_cleanly() -> None:
 
 
 @pytest.mark.invariant("INV-15", "positive")
-def test_negative_controls_ordinary_content_not_redacted() -> None:
+def test_negative_controls_ordinary_content_not_redacted(monkeypatch: pytest.MonkeyPatch) -> None:
     """Ordinary bylines, non-credential messages, and DSNs without passwords are preserved."""
     redactor = Redactor()
 
@@ -150,7 +150,13 @@ def test_negative_controls_ordinary_content_not_redacted() -> None:
     assert redacted["model"] == "nvidia/nemotron-3-ultra-550b-a55b"
     assert redacted["dsn"] == "postgres://unsql_user@db.internal:5432/prod_db"
 
-    # Notification with clean text works
+    # Verify the text delivered to the transport independently of the OS notifier.
+    def send(title: str, message: str) -> tuple[str, bool, str]:
+        assert title == "UNSQL Clean Title"
+        assert message == "Everything is operational"
+        return "test-notifier", True, ""
+
+    monkeypatch.setattr("scripts.notify._try_os_notifier", send)
     res = notify(title="UNSQL Clean Title", message="Everything is operational")
     assert res["ok"] is True
-    assert res["method"] in ("windows-toast", "windows-balloon", "terminal-fallback")
+    assert res["method"] == "test-notifier"

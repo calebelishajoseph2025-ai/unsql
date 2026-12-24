@@ -1,9 +1,0 @@
-=== UNSQL Packet 0.4 Verification Experiments (Python 3.14.8 (main, Oct  3 2026, 01:05:10) [MSC v.1944 64 bit (AMD64)]) ===
-[PASS] D-20: sqlglot license and parser rules -- sqlglot 30.30.0, MIT: True, multi-stmt: True, placeholders: ['user_id']
-[PASS] D-22/D-73: SQLite transactional DDL, savepoints, interrupt() -- DDL rollback: True, Savepoint: True, interrupt: True
-[PASS] D-42: openpyxl read-only, data-only, keep_links=False -- openpyxl 3.1.5 supports read_only, data_only, keep_links=False
-[PASS] D-44/D-101: mcp Python SDK types and stdio interfaces -- mcp 2.3.0, has Tool type: True
-[PASS] D-111: Platform and library assumptions check -- Python 3.14.8, forms: True, Textual: True, TOML/replace/O_EXCL: True
-[PASS] D-145: Advanced SQL lexing and trigger behavior -- sqlglot splits trigger body: True (proves D-119 own lexer needed); complete_statement semi=True, no_semi=False
-
-Overall Result: ALL PASS

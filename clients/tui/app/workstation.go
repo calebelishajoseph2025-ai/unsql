@@ -9,10 +9,7 @@ import (
 )
 
 // renderActiveModalBlock returns the lines of any active modal dialog, or nil if none is active.
-func (m Model) renderActiveModalBlock(boxWidth int) []string {
-	if boxWidth < 54 {
-		boxWidth = 54
-	}
+func (m Model) renderActiveModalBlock(boxWidth, height int) []string {
 	var raw string
 	switch {
 	case m.State == StateAwaitingApproval && m.PendingApproval != nil:
@@ -20,9 +17,9 @@ func (m Model) renderActiveModalBlock(boxWidth int) []string {
 	case m.ActiveClarification != nil:
 		raw = m.ActiveClarification.Render(boxWidth)
 	case m.ActiveModelPicker != nil:
-		raw = m.ActiveModelPicker.Render(boxWidth)
+		raw = m.ActiveModelPicker.render(boxWidth, height)
 	case m.ActiveProfilePicker != nil:
-		raw = m.ActiveProfilePicker.Render(boxWidth)
+		raw = m.ActiveProfilePicker.render(boxWidth, height)
 	case m.ActiveConnectionForm != nil:
 		raw = m.ActiveConnectionForm.Render(boxWidth)
 	case m.ActiveExportDialog != nil:

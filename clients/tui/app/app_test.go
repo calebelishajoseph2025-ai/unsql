@@ -58,8 +58,8 @@ func TestHandshakeAndSessionLifecycle(t *testing.T) {
 	mockSess.EmitCoreFrame(status)
 	time.Sleep(50 * time.Millisecond)
 
-	// Send 'q' to quit cleanly
-	tm.Send(tea.KeyPressMsg{Code: 'q', Text: "q"})
+	// Send Ctrl+Q to quit cleanly
+	tm.Send(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl})
 	tm.WaitFinished(t, teatest.WithFinalTimeout(time.Second*3))
 
 	finalM := tm.FinalModel(t).(Model)
@@ -73,7 +73,7 @@ func TestHandshakeAndSessionLifecycle(t *testing.T) {
 		t.Fatalf("expected model nvidia/nemotron-3-ultra-550b-a55b, got %s", finalM.ActiveModel)
 	}
 	if !finalM.Done {
-		t.Fatal("expected model to be marked done after q")
+		t.Fatal("expected model to be marked done after Ctrl+Q")
 	}
 }
 
