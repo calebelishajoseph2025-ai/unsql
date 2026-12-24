@@ -9,7 +9,6 @@ Enforces:
 from __future__ import annotations
 
 import json
-import socket
 import threading
 import time
 from collections.abc import Iterator
@@ -183,13 +182,9 @@ class LocalHTTPFailureServer(HTTPServer):
             self.response_body = json.dumps(body).encode("utf-8")
 
     def __enter__(self) -> LocalHTTPFailureServer:
+        # HTTPServer already binds and listens during construction.
         self._thread = threading.Thread(target=self.serve_forever, daemon=True)
         self._thread.start()
-        # Ensure server socket is ready
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(2.0)
-        sock.connect((self.server_name, self.server_port))
-        sock.close()
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:

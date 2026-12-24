@@ -106,7 +106,10 @@ def test_scripted_provider_streaming() -> None:
 
 def test_local_failure_server_injects_http_errors() -> None:
     """LocalHTTPFailureServer simulates real HTTP 429, 503, and 401 over loopback socket."""
-    with LocalHTTPFailureServer() as server:
+    server = LocalHTTPFailureServer()
+    # The machine name need not resolve to the interface the server is bound to.
+    server.server_name = "fixture.invalid"
+    with server:
         adapter = OpenAICompatibleAdapter(
             provider_name="test-fault-server",
             model_name="test-model",
